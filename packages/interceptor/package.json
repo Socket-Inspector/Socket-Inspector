@@ -1,0 +1,25 @@
+{
+  "name": "@socket-inspector/interceptor",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p src && tsc --noEmit",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.0.0",
+    "@types/ws": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "rolldown": "catalog:",
+    "typescript": "catalog:",
+    "ws": "catalog:"
+  }
+}

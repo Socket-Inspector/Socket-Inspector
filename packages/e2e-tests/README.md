@@ -1,4 +1,4 @@
-# playwright-tests
+# e2e-tests
 
 From the repo root, build the mock extension
 

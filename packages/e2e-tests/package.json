@@ -1,5 +1,5 @@
 {
-  "name": "playwright-tests",
+  "name": "e2e-tests",
   "private": true,
   "type": "module",
   "scripts": {

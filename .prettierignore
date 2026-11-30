@@ -31,7 +31,7 @@ playwright-report
 playwright-report/
 test-results
 test-results/
-packages/playwright-tests/output
+packages/e2e-tests/output
 packages/interceptor/output
 
 # jsonc files

@@ -32,6 +32,7 @@ playwright-report/
 test-results
 test-results/
 packages/playwright-tests/output
+packages/interceptor/output
 
 # jsonc files
 *.jsonc

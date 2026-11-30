@@ -28,7 +28,7 @@ formatter() {
 
 linter() {
     write_log "Running the linter..."
-    pnpm --filter socket-inspector --filter playwright-tests lint
+    pnpm --filter socket-inspector --filter playwright-tests --filter @socket-inspector/interceptor lint
     write_log "Linting successful ✅"
 }
 
@@ -38,6 +38,7 @@ type_checker() {
     pnpm --filter socket-inspector compile
     pnpm --filter @socket-inspector/shadcn typecheck
     pnpm --filter playwright-tests typecheck
+    pnpm --filter @socket-inspector/interceptor typecheck
     write_log "Type checking successful ✅"
 }
 
@@ -45,6 +46,12 @@ unit_tests() {
     write_log "Running the unit tests..."
     pnpm --filter socket-inspector test:unit
     write_log "Unit tests successful ✅"
+}
+
+interceptor_tests() {
+    write_log "Running the interceptor tests..."
+    pnpm --filter @socket-inspector/interceptor test:ci
+    write_log "Interceptor tests successful ✅"
 }
 
 playwright_tests() {
@@ -99,6 +106,9 @@ type_checker
 write_separator
 
 unit_tests
+write_separator
+
+interceptor_tests
 write_separator
 
 playwright_tests

@@ -128,17 +128,14 @@ const patchSocketSync = () => {
     if (packet.type === 'UserInjectedSocketMessagePacket') {
       const { message } = packet.payload;
       const connection = sockets.get(message.socketId);
-
       if (!connection) {
         return;
       }
-
       if (message.destination === 'client') {
         const WEBSOCKET_OPEN = 1;
         if (connection.interceptedSocket.readyState !== WEBSOCKET_OPEN) {
           return;
         }
-
         windowConnector.sendPacket({
           type: 'SocketMessagePacket',
           payload: {
@@ -157,11 +154,9 @@ const patchSocketSync = () => {
         connection.interceptedSocket.sendToClient(message.payload);
       } else if (message.destination === 'server') {
         const result = connection.interceptedSocket.sendToServer(message.payload);
-
         if (!result.ok) {
           return;
         }
-
         windowConnector.sendPacket({
           type: 'SocketMessagePacket',
           payload: {
@@ -181,11 +176,9 @@ const patchSocketSync = () => {
     } else if (packet.type === 'PauseSocketPacket' || packet.type === 'ResumeSocketPacket') {
       const { socketId } = packet.payload;
       const connection = sockets.get(socketId);
-
       if (!connection) {
         return;
       }
-
       connection.socket = {
         ...connection.socket,
         isPaused: packet.type === 'PauseSocketPacket',

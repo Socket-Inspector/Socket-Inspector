@@ -1,11 +1,5 @@
 import type { JSHandle } from '@playwright/test';
-import type {
-  ActionResult,
-  CloseDetails,
-  CloseError,
-  InterceptedMessage,
-  SendError,
-} from '../..';
+import type { ActionResult, CloseDetails, CloseError, InterceptedMessage, SendError } from '../..';
 import type {
   BinaryData,
   ClientCloseDetails,

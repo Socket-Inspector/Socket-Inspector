@@ -48,6 +48,12 @@ unit_tests() {
     write_log "Unit tests successful ✅"
 }
 
+interceptor_tests() {
+    write_log "Running the interceptor tests..."
+    pnpm --filter @socket-inspector/interceptor test:ci
+    write_log "Interceptor tests successful ✅"
+}
+
 playwright_tests() {
     write_log "Running the playwright tests..."
     pnpm --filter socket-inspector build:mock > /dev/null
@@ -100,6 +106,9 @@ type_checker
 write_separator
 
 unit_tests
+write_separator
+
+interceptor_tests
 write_separator
 
 playwright_tests

@@ -62,10 +62,12 @@ export function MessageTable() {
     scrollPaddingStart: TABLE_HEADER_HEIGHT,
     estimateSize: () => TABLE_BODY_ROW_HEIGHT,
     overscan: 10,
-    getItemKey: (index) => filteredMessages[index].id,
+    getItemKey: (index) => filteredMessages[index]?.id ?? index,
   });
 
   const virtualItems = rowVirtualizer.getVirtualItems();
+  const firstVirtualItem = virtualItems[0];
+  const lastVirtualItem = virtualItems.at(-1);
 
   const selectMessage = (messageId: string) => {
     dispatch({
@@ -75,13 +77,14 @@ export function MessageTable() {
   };
 
   const selectNextMessage = () => {
-    if (filteredMessages.length === 0) {
+    const firstMessage = filteredMessages[0];
+    if (!firstMessage) {
       return;
     }
 
     if (!socketState?.selectedSocket?.selectedMessageId) {
       // If no message is selected yet, select the first message
-      selectMessage(filteredMessages[0].id);
+      selectMessage(firstMessage.id);
       return;
     }
 
@@ -92,17 +95,19 @@ export function MessageTable() {
     }
 
     const nextIndex = currentIndex + 1;
+    const nextMessage = filteredMessages[nextIndex];
 
-    if (nextIndex >= filteredMessages.length) {
+    if (!nextMessage) {
       return;
     }
 
     rowVirtualizer.scrollToIndex(nextIndex);
-    selectMessage(filteredMessages[nextIndex].id);
+    selectMessage(nextMessage.id);
   };
 
   const selectPreviousMessage = () => {
-    if (filteredMessages.length === 0) {
+    const firstMessage = filteredMessages[0];
+    if (!firstMessage) {
       return;
     }
 
@@ -117,13 +122,14 @@ export function MessageTable() {
     }
 
     const previousIndex = currentIndex - 1;
+    const previousMessage = filteredMessages[previousIndex];
 
-    if (previousIndex < 0) {
+    if (!previousMessage) {
       return;
     }
 
     rowVirtualizer.scrollToIndex(previousIndex);
-    selectMessage(filteredMessages[previousIndex].id);
+    selectMessage(previousMessage.id);
   };
 
   const getPayloadPreviewId = (messageId: SocketMessage['id']) => `msg-${messageId}-preview`;
@@ -143,7 +149,7 @@ export function MessageTable() {
      * index is mounted.
      */
     const isSelectedIndexMounted = virtualItems.some((item) => {
-      const messageId = filteredMessages[item.index].id;
+      const messageId = filteredMessages[item.index]?.id;
       return messageId === selectedMessageId;
     });
 
@@ -250,13 +256,13 @@ export function MessageTable() {
               </TableRow>
             </TableHeader>
             <TableBody role="rowgroup">
-              {virtualItems.length > 0 && (
+              {firstVirtualItem && (
                 <TableRow aria-hidden role="presentation">
                   <TableCell
                     colSpan={2}
                     className="border-0 p-0"
                     style={{
-                      height: Math.max(0, virtualItems[0].start - TABLE_HEADER_HEIGHT),
+                      height: Math.max(0, firstVirtualItem.start - TABLE_HEADER_HEIGHT),
                     }}
                   ></TableCell>
                 </TableRow>
@@ -264,6 +270,9 @@ export function MessageTable() {
 
               {virtualItems.map((virtualRow) => {
                 const message = filteredMessages[virtualRow.index];
+                if (!message) {
+                  return null;
+                }
                 return (
                   <ContextMenu key={virtualRow.key}>
                     <ContextMenuTrigger asChild>
@@ -332,14 +341,13 @@ export function MessageTable() {
                 );
               })}
 
-              {virtualItems.length > 0 && (
+              {lastVirtualItem && (
                 <TableRow aria-hidden role="presentation">
                   <TableCell
                     colSpan={2}
                     className="border-0 p-0"
                     style={{
-                      height:
-                        rowVirtualizer.getTotalSize() - virtualItems[virtualItems.length - 1].end,
+                      height: rowVirtualizer.getTotalSize() - lastVirtualItem.end,
                     }}
                   ></TableCell>
                 </TableRow>

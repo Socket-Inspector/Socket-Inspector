@@ -16,6 +16,8 @@
     "prepare:e2e": "pnpm --filter socket-inspector build:mock",
     "e2e": "pnpm --filter playwright-tests test",
     "e2e:ui": "pnpm --filter playwright-tests test:ui",
+    "test:interceptor": "pnpm --filter @socket-inspector/interceptor test",
+    "test:interceptor:ui": "pnpm --filter @socket-inspector/interceptor test:ui",
     "prepare:release": "bash ./shell-scripts/release-pipeline.sh"
   },
   "devDependencies": {

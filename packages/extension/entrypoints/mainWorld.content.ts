@@ -136,9 +136,7 @@ const patchSocketSync = () => {
       }
 
       if (message.destination === 'client') {
-        const result = connection.interceptedSocket.sendToClient(message.payload);
-
-        if (!result.ok) {
+        if (connection.interceptedSocket.readyState !== WebSocket.OPEN) {
           return;
         }
 
@@ -158,6 +156,7 @@ const patchSocketSync = () => {
           },
         };
         windowConnector.sendPacket(clientMessagePacket);
+        connection.interceptedSocket.sendToClient(message.payload);
       } else if (message.destination === 'server') {
         const result = connection.interceptedSocket.sendToServer(message.payload);
 

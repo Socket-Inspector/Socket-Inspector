@@ -3,6 +3,8 @@ import type { Packet, SocketDetails, SocketMessagePacket } from '@/utils/sharedT
 import { isSocketIO } from '@/utils/socketIO/isSocketIO';
 import { WindowConnector } from '@/utils/windowMessaging';
 import {
+  type CloseDetails,
+  type InterceptedMessage,
   type InterceptedSocket,
   type SocketObserver,
   patchWebSocket,
@@ -18,7 +20,7 @@ const patchSocketSync = () => {
   const sockets = new Map<SocketDetails['id'], SocketConnection>();
 
   patchWebSocket(window, {
-    onSocket: (interceptedSocket) => {
+    onSocket: (interceptedSocket: InterceptedSocket) => {
       const socketUrl = interceptedSocket.url;
 
       const socketId = crypto.randomUUID();
@@ -47,7 +49,7 @@ const patchSocketSync = () => {
           connection.socket = { ...connection.socket, status: 'OPEN' };
           sendSocketDetailsPacket();
         },
-        onMessage: (message) => {
+        onMessage: (message: InterceptedMessage) => {
           if (connection.socket.isPaused) {
             return 'block';
           }
@@ -96,7 +98,7 @@ const patchSocketSync = () => {
 
           return 'pass';
         },
-        onClose: (closeDetails) => {
+        onClose: (closeDetails: CloseDetails) => {
           connection.socket = {
             ...connection.socket,
             status: 'CLOSED',

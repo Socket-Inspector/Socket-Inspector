@@ -6,6 +6,12 @@ settings:
 
 catalogs:
   default:
+    '@playwright/test':
+      specifier: ^1.57.0
+      version: 1.57.0
+    '@types/node':
+      specifier: ^24.0.0
+      version: 24.10.4
     '@types/react':
       specifier: ^19.2.2
       version: 19.2.7
@@ -149,10 +155,10 @@ importers:
   packages/interceptor:
     devDependencies:
       '@playwright/test':
-        specifier: ^1.57.0
+        specifier: 'catalog:'
         version: 1.57.0
       '@types/node':
-        specifier: ^24.0.0
+        specifier: 'catalog:'
         version: 24.10.4
       '@types/ws':
         specifier: 'catalog:'
@@ -176,13 +182,13 @@ importers:
   packages/playwright-tests:
     devDependencies:
       '@playwright/test':
-        specifier: ^1.57.0
+        specifier: 'catalog:'
         version: 1.57.0
       '@types/node':
-        specifier: ^24.0.0
+        specifier: 'catalog:'
         version: 24.10.4
       '@types/ws':
-        specifier: ^8.18.2
+        specifier: 'catalog:'
         version: 8.18.2
       oxlint:
         specifier: 'catalog:'
@@ -194,7 +200,7 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
       ws:
-        specifier: ^8.22.1
+        specifier: 'catalog:'
         version: 8.22.1
 
   packages/shadcn:

@@ -3,149 +3,132 @@ import type { Packet, SocketDetails, SocketMessagePacket } from '@/utils/sharedT
 import { isSocketIO } from '@/utils/socketIO/isSocketIO';
 import { WindowConnector } from '@/utils/windowMessaging';
 import {
-  type WebSocketClientConnection,
-  type WebSocketClientEventMap,
-  type WebSocketServerConnection,
-  type WebSocketServerEventMap,
-  WebSocketInterceptor,
-} from '@mswjs/interceptors/WebSocket';
+  type InterceptedSocket,
+  type SocketObserver,
+  patchWebSocket,
+} from '@socket-inspector/interceptor';
 
 type SocketConnection = {
   socket: SocketDetails;
-  client: WebSocketClientConnection;
-  server: WebSocketServerConnection;
+  interceptedSocket: InterceptedSocket;
 };
 
 const patchSocketSync = () => {
   const windowConnector = new WindowConnector({ window, location: 'MAIN_WORLD' }).connect();
   const sockets = new Map<SocketDetails['id'], SocketConnection>();
-  const interceptor = new WebSocketInterceptor();
 
-  interceptor.apply();
+  patchWebSocket(window, {
+    onSocket: (interceptedSocket) => {
+      // host page constructed a WebSocket instance
+      const socketUrl = interceptedSocket.url;
 
-  interceptor.on('connection', ({ client, server }) => {
-    // host page constructed a WebSocket instance
-    const socketUrl = client.url.href;
+      const socketId = crypto.randomUUID();
 
-    const socketId = crypto.randomUUID();
+      const connection: SocketConnection = {
+        socket: {
+          id: socketId,
+          url: socketUrl,
+          status: 'CONNECTING',
+          isPaused: false,
+        },
+        interceptedSocket,
+      };
 
-    // initiate the websocket handshake GET request
-    server.connect();
+      sockets.set(socketId, connection);
 
-    const connection: SocketConnection = {
-      socket: {
-        id: socketId,
-        url: socketUrl,
-        status: 'CONNECTING',
-        isPaused: false,
-      },
-      client,
-      server,
-    };
+      const sendSocketDetailsPacket = () => {
+        windowConnector.sendPacket({
+          type: 'SocketDetailsPacket',
+          payload: { socket: connection.socket },
+        });
+      };
 
-    sockets.set(socketId, connection);
+      const observer: SocketObserver = {
+        onOpen: () => {
+          // server responded to the websocket handshake, and the connection is now open
+          connection.socket = { ...connection.socket, status: 'OPEN' };
+          sendSocketDetailsPacket();
+        },
+        onMessage: (message) => {
+          if (connection.socket.isPaused) {
+            // block the message from reaching its destination
+            return 'block';
+          }
 
-    const sendSocketDetailsPacket = () => {
-      windowConnector.sendPacket({
-        type: 'SocketDetailsPacket',
-        payload: { socket: connection.socket },
-      });
-    };
+          if (message.type !== 'text') {
+            return 'pass';
+          }
 
-    server.addEventListener('open', () => {
-      // server responded to the websocket handshake, and the connection is now open
-      connection.socket = { ...connection.socket, status: 'OPEN' };
-      sendSocketDetailsPacket();
-    });
+          if (message.direction === 'client-to-server') {
+            // client sent a message
+            const clientMessagePacket: SocketMessagePacket = {
+              type: 'SocketMessagePacket',
+              payload: {
+                socket: connection.socket,
+                message: {
+                  id: crypto.randomUUID(),
+                  timestampISO: new Date().toISOString(),
+                  endpoints: {
+                    source: 'client',
+                    destination: 'server',
+                  },
+                  payload: message.data,
+                },
+              },
+            };
 
-    client.addEventListener('message', (event: WebSocketClientEventMap['message']) => {
-      // client sent a message
+            windowConnector.sendPacket(clientMessagePacket);
+          } else if (message.direction === 'server-to-client') {
+            // message received from server
+            const serverMessagePacket: SocketMessagePacket = {
+              type: 'SocketMessagePacket',
+              payload: {
+                socket: connection.socket,
+                message: {
+                  id: crypto.randomUUID(),
+                  timestampISO: new Date().toISOString(),
+                  endpoints: {
+                    source: 'server',
+                    destination: 'client',
+                  },
+                  payload: message.data,
+                },
+              },
+            };
 
-      if (connection.socket.isPaused) {
-        // block the message from reaching the server
-        event.preventDefault();
-        return;
-      }
+            windowConnector.sendPacket(serverMessagePacket);
+          }
 
-      if (typeof event.data !== 'string') {
-        return;
-      }
-
-      const clientMessagePacket: SocketMessagePacket = {
-        type: 'SocketMessagePacket',
-        payload: {
-          socket: connection.socket,
-          message: {
-            id: crypto.randomUUID(),
-            timestampISO: new Date().toISOString(),
-            endpoints: {
-              source: 'client',
-              destination: 'server',
+          return 'pass';
+        },
+        onClose: ({ code, reason, wasClean }) => {
+          // socket was closed. fires regardless of whether the client, server,
+          //  network, or extension initiated the closure
+          connection.socket = {
+            ...connection.socket,
+            status: 'CLOSED',
+            closeDetails: {
+              code,
+              reason,
+              wasClean,
+              timestampISO: new Date().toISOString(),
             },
-            payload: event.data,
-          },
+          };
+          sendSocketDetailsPacket();
         },
       };
 
-      windowConnector.sendPacket(clientMessagePacket);
-    });
-
-    server.addEventListener('message', (event: WebSocketServerEventMap['message']) => {
-      // message received from server
-
-      if (connection.socket.isPaused) {
-        // block the message from reaching the client
-        event.preventDefault();
-        return;
-      }
-
-      if (typeof event.data !== 'string') {
-        return;
-      }
-
-      const serverMessagePacket: SocketMessagePacket = {
-        type: 'SocketMessagePacket',
-        payload: {
-          socket: connection.socket,
-          message: {
-            id: crypto.randomUUID(),
-            timestampISO: new Date().toISOString(),
-            endpoints: {
-              source: 'server',
-              destination: 'client',
-            },
-            payload: event.data,
-          },
-        },
-      };
-
-      windowConnector.sendPacket(serverMessagePacket);
-    });
-
-    client.addEventListener('close', (event: WebSocketClientEventMap['close']) => {
-      // socket was closed. fires regardless of whether the client or server
-      //  initiated the closure
-      connection.socket = {
-        ...connection.socket,
-        status: 'CLOSED',
-        closeDetails: {
-          code: event.code,
-          reason: event.reason,
-          wasClean: event.wasClean,
-          timestampISO: new Date().toISOString(),
-        },
-      };
       sendSocketDetailsPacket();
-    });
 
-    sendSocketDetailsPacket();
+      if (isSocketIO(socketUrl)) {
+        windowConnector.sendPacket({
+          type: 'DetectedSocketIOPacket',
+          payload: { socketId },
+        });
+      }
 
-    if (isSocketIO(socketUrl)) {
-      windowConnector.sendPacket({
-        type: 'DetectedSocketIOPacket',
-        payload: { socketId },
-      });
-    }
+      return observer;
+    },
   });
 
   windowConnector.subscribe((packet: Packet) => {
@@ -155,16 +138,14 @@ const patchSocketSync = () => {
 
       if (!connection) {
         return;
-      } else if (connection.socket.status === 'CONNECTING') {
-        return;
-      } else if (connection.socket.status === 'CLOSED') {
-        return;
       }
 
       if (message.destination === 'client') {
-        try {
-          connection.client.send(message.payload);
-        } catch {}
+        const result = connection.interceptedSocket.sendToClient(message.payload);
+
+        if (!result.ok) {
+          return;
+        }
 
         const clientMessagePacket: SocketMessagePacket = {
           type: 'SocketMessagePacket',
@@ -183,9 +164,11 @@ const patchSocketSync = () => {
         };
         windowConnector.sendPacket(clientMessagePacket);
       } else if (message.destination === 'server') {
-        try {
-          connection.server.send(message.payload);
-        } catch {}
+        const result = connection.interceptedSocket.sendToServer(message.payload);
+
+        if (!result.ok) {
+          return;
+        }
 
         const serverMessagePacket: SocketMessagePacket = {
           type: 'SocketMessagePacket',
@@ -227,9 +210,7 @@ const patchSocketSync = () => {
       if (!connection) {
         return;
       }
-      try {
-        connection.client.close(code, reason);
-      } catch {}
+      connection.interceptedSocket.close({ code, reason });
     }
   });
 };

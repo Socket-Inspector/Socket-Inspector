@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@monaco-editor/react": "4.7.0",
-    "@mswjs/interceptors": "0.41.3",
+    "@socket-inspector/interceptor": "workspace:*",
     "@socket-inspector/shadcn": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-virtual": "3.13.12",

@@ -27,8 +27,7 @@ test('the close panel closes both the client and server', async ({
   await closeSocketPopup.locators.submitButton.click();
 
   await connection.client.expectClosed({ code: 1000, reason: '' });
-  // TODO: expect { code: 1000, reason: '' } once @mswjs/interceptors is replaced (it sends 1005)
-  await connection.server.expectClosed();
+  await connection.server.expectClosed({ code: 1000, reason: '' });
   await sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 

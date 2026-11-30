@@ -136,7 +136,8 @@ const patchSocketSync = () => {
       }
 
       if (message.destination === 'client') {
-        if (connection.interceptedSocket.readyState !== WebSocket.OPEN) {
+        const WEBSOCKET_OPEN = 1;
+        if (connection.interceptedSocket.readyState !== WEBSOCKET_OPEN) {
           return;
         }
 

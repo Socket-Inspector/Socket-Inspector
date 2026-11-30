@@ -43,7 +43,8 @@ export function installHarnessConsumer(interceptor: typeof InterceptorModule): v
           timeline.push('interceptor:onMessage');
           report({ type: 'message', id, message });
           const hooked = consumer.hooks.onMessage?.(socket, message);
-          return (hooked ?? consumer.decide(id)) as MessageDecision;
+          // Not `??`: a hook's `null` must reach the interceptor as is.
+          return (hooked !== undefined ? hooked : consumer.decide(id)) as MessageDecision;
         },
         onClose(details) {
           timeline.push('interceptor:onClose');

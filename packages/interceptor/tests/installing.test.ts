@@ -1,3 +1,4 @@
+import type { InterceptedSocket } from '..';
 import { expect, type HarnessWindow, test } from './harness';
 
 test('patching a window twice throws', async ({ page }) => {
@@ -13,7 +14,7 @@ test('patching a window twice throws', async ({ page }) => {
   expect(message).toBe('patchWebSocket: this window is already patched');
 });
 
-test('the patch changes neither function source text nor native constructor errors', async ({
+test('native constructor errors reach the page without calling onSocket', async ({
   page,
   client,
   server,
@@ -68,22 +69,35 @@ test('sockets constructed through a subclass are intercepted', async ({
   expect(await serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'from subclass' });
 });
 
-test('a specific window can be patched, such as a same-origin iframe', async ({ page, server }) => {
+test('a specific window can be patched, such as a same-origin iframe', async ({
+  page,
+  server,
+  // Fails the test if a harness consumer, the top window's or the frame's, reports the
+  // frame's socket.
+  interceptor: _interceptor,
+}) => {
   const result = await page.evaluate(async (url) => {
     const harnessWindow = window as unknown as HarnessWindow;
     const iframe = document.createElement('iframe');
     document.body.append(iframe);
-    const frameWindow = iframe.contentWindow as Window & typeof globalThis;
+    const frameWindow = iframe.contentWindow as HarnessWindow;
+    // Playwright runs the init scripts in the frame too, so it starts out patched by its own
+    // copy of the bundle. Restore that, so this test patches a native `WebSocket`.
+    frameWindow.__harnessPatch?.restore();
     const keysBefore = Reflect.ownKeys(frameWindow).map(String);
 
     const seen: string[] = [];
+    let handle: InterceptedSocket | undefined;
     const patch = harnessWindow.__interceptor?.patchWebSocket(frameWindow, {
       onSocket(socket) {
+        handle = socket;
         seen.push(`onSocket ${socket.url}`);
         return {
           onOpen() {
             seen.push('onOpen');
-            socket.sendToClient('injected');
+          },
+          onClose({ code }) {
+            seen.push(`onClose ${code}`);
           },
         };
       },
@@ -91,33 +105,59 @@ test('a specific window can be patched, such as a same-origin iframe', async ({ 
     const keysAfter = Reflect.ownKeys(frameWindow).map(String);
 
     const socket = new frameWindow.WebSocket(url);
-    const event = await new Promise<MessageEvent>((resolve) => {
-      socket.addEventListener('message', resolve, { once: true });
-    });
-    socket.close(4000);
     await new Promise((resolve) => {
+      socket.addEventListener('open', resolve, { once: true });
+    });
+    const nextMessage = async (inject: () => void) => {
+      const received = new Promise<MessageEvent>((resolve) => {
+        socket.addEventListener('message', resolve, { once: true });
+      });
+      inject();
+      return received;
+    };
+    // Each value the interceptor creates must come from the frame's realm, not the top one.
+    // The buffer is from the top realm, so its copy must not be.
+    const text = await nextMessage(() => handle?.sendToClient('injected'));
+    socket.binaryType = 'blob';
+    const blob = await nextMessage(() => handle?.sendToClient(new Uint8Array([1]).buffer));
+    socket.binaryType = 'arraybuffer';
+    const buffer = await nextMessage(() => handle?.sendToClient(new Uint8Array([2]).buffer));
+    const closed = new Promise<CloseEvent>((resolve) => {
       socket.addEventListener('close', resolve, { once: true });
     });
+    handle?.close({ code: 4000 });
+    const close = await closed;
     patch?.restore();
     iframe.remove();
     return {
       keysUnchanged: JSON.stringify(keysBefore) === JSON.stringify(keysAfter),
       seen,
-      data: event.data as unknown,
-      eventFromFrameRealm: event instanceof frameWindow.MessageEvent,
-      eventFromTopRealm: event instanceof MessageEvent,
+      data: text.data as unknown,
+      realms: {
+        messageEvent: [text instanceof frameWindow.MessageEvent, text instanceof MessageEvent],
+        blob: [blob.data instanceof frameWindow.Blob, blob.data instanceof Blob],
+        arrayBuffer: [
+          buffer.data instanceof frameWindow.ArrayBuffer,
+          buffer.data instanceof ArrayBuffer,
+        ],
+        closeEvent: [close instanceof frameWindow.CloseEvent, close instanceof CloseEvent],
+      },
     };
   }, server.getWsUrl('/frame'));
+  const frameRealmOnly = [true, false];
   expect(result).toEqual({
     keysUnchanged: true,
-    seen: [`onSocket ${server.getWsUrl('/frame')}`, 'onOpen'],
+    seen: [`onSocket ${server.getWsUrl('/frame')}`, 'onOpen', 'onClose 4000'],
     data: 'injected',
-    eventFromFrameRealm: true,
-    eventFromTopRealm: false,
+    realms: {
+      messageEvent: frameRealmOnly,
+      blob: frameRealmOnly,
+      arrayBuffer: frameRealmOnly,
+      closeEvent: frameRealmOnly,
+    },
   });
   const serverSocket = await server.waitForConnection();
   expect(await serverSocket.waitForClose()).toEqual({ code: 4000, reason: '' });
-  // The top window's interceptor never saw the frame's socket.
 });
 
 test('restore puts the natives back and detaches from every socket', async ({
@@ -132,7 +172,7 @@ test('restore puts the natives back and detaches from every socket', async ({
   await clientSocket.waitForOpen();
   await intercepted.waitForOpen();
 
-  const sourceText = await page.evaluate(() => {
+  const { timelineLengthAtRestore, ...sourceText } = await page.evaluate(() => {
     const harnessWindow = window as unknown as HarnessWindow;
     const read = () => ({
       constructor: Function.prototype.toString.call(WebSocket),
@@ -143,7 +183,11 @@ test('restore puts the natives back and detaches from every socket', async ({
     harnessWindow.__harnessPatch?.restore();
     // A second restore does nothing.
     harnessWindow.__harnessPatch?.restore();
-    return { patched, restored: read() };
+    return {
+      patched,
+      restored: read(),
+      timelineLengthAtRestore: harnessWindow.__harnessTimeline?.length ?? 0,
+    };
   });
   // A proxy prints without the function's name.
   expect(sourceText).toEqual({
@@ -178,7 +222,10 @@ test('restore puts the natives back and detaches from every socket', async ({
   await clientSocket.close({ code: 4000 });
   expect(await serverSocket.waitForClose()).toEqual({ code: 4000, reason: '' });
   expect(await clientSocket.waitForClose()).toEqual({ code: 4000, reason: '', wasClean: true });
-  // The harness fails the test if the consumer reported anything after `restore()`.
+  // No callback fired after `restore()`. The harness catches unread sockets and messages,
+  // but not an `onOpen` or `onClose` the test never waited for.
+  const afterRestore = (await interceptor.readTimeline()).slice(timelineLengthAtRestore);
+  expect(afterRestore).toEqual(['page:message', 'page:constructed', 'page:open', 'page:close']);
 });
 
 test('a restored window can be patched again', async ({ page, server }) => {

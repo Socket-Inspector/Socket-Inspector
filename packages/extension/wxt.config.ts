@@ -31,6 +31,7 @@ export default defineConfig({
   vite: () => ({
     plugins: [tailwindcss(), babel({ presets: [reactCompilerPreset()] })],
     build: {
+      chunkSizeWarningLimit: 4000,
       rolldownOptions: {
         output: {
           // Background and content scripts are bundled as classic (non-module) scripts, and Vite 8 no longer

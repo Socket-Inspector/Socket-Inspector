@@ -144,6 +144,12 @@ test('blocking one socket leaves the others alone', async ({ client, server, int
   expect(await blocked.intercepted.waitForMessage()).toMatchObject({ data: 'blocked' });
   expect(await open.intercepted.waitForMessage()).toMatchObject({ data: 'passed' });
   expect(await open.serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'passed' });
+
+  // Messages on one socket arrive in order, so a leaked 'blocked' would arrive first.
+  await blocked.intercepted.setBlocking(false);
+  await blocked.clientSocket.send('after');
+  expect(await blocked.intercepted.waitForMessage()).toMatchObject({ data: 'after' });
+  expect(await blocked.serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'after' });
 });
 
 test("only exactly 'block' blocks; any other decision passes", async ({
@@ -168,14 +174,15 @@ test("only exactly 'block' blocks; any other decision passes", async ({
       message.type === 'text' ? decisions[message.data] : undefined;
   }, undefined);
 
-  for (const data of ['upper', 'true', 'object', 'null', 'block']) {
+  // The hook returns `undefined` for 'after', so the harness passes it.
+  for (const data of ['upper', 'true', 'object', 'null', 'block', 'after']) {
     await clientSocket.send(data);
     expect(await intercepted.waitForMessage()).toMatchObject({ data });
   }
-  for (const data of ['upper', 'true', 'object', 'null']) {
+  // Messages arrive in order, so a leaked 'block' would arrive before 'after'.
+  for (const data of ['upper', 'true', 'object', 'null', 'after']) {
     expect(await serverSocket.waitForMessage()).toEqual({ type: 'text', data });
   }
-  // The harness fails the test if 'block' reached the server.
 });
 
 test('blocking a send that native send rejects still throws to the page', async ({

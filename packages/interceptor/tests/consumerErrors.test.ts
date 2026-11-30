@@ -89,6 +89,33 @@ test('errors in onOpen and onClose are reported, and the page still gets its eve
   expect(await interceptor.waitForError()).toBe('onClose failed');
 });
 
+test('an error in onClose still lets the page get a consumer close', async ({
+  client,
+  server,
+  interceptor,
+}) => {
+  await interceptor.evaluate((consumer) => {
+    consumer.hooks.onClose = () => {
+      throw new Error('onClose failed');
+    };
+  }, undefined);
+
+  const clientSocket = await client.openSocket(server.getWsUrl('/'));
+  const intercepted = await interceptor.waitForSocket();
+  const serverSocket = await server.waitForConnection();
+  await clientSocket.waitForOpen();
+  await intercepted.waitForOpen();
+
+  // The interceptor stops the page's own close event, runs `onClose`, then dispatches
+  // the rewritten one. A throw in between must not lose it.
+  expect(await intercepted.close({ code: 4000, reason: 'consumer' })).toEqual({ ok: true });
+  expect(await serverSocket.waitForClose()).toEqual({ code: 4000, reason: 'consumer' });
+  const pageDetails = await clientSocket.waitForClose();
+  expect(pageDetails).toEqual({ code: 4000, reason: 'consumer', wasClean: true });
+  expect(await intercepted.waitForClose()).toEqual(pageDetails);
+  expect(await interceptor.waitForError()).toBe('onClose failed');
+});
+
 test('an error thrown by onError is swallowed', async ({ page, client, server, interceptor }) => {
   const consoleMessages: string[] = [];
   page.on('console', (message) => {

@@ -339,16 +339,26 @@ test('sends that native send rejects are not reported', async ({ client, server,
         return (caught as Error).name;
       }
     };
-    // WebIDL rejects resizable buffers, and views on them, unless `[AllowResizable]`.
+    // Shared memory from WebAssembly, which needs no `SharedArrayBuffer` global. (The
+    // config exposes that global, for the `SharedArrayBuffer` cases below.)
+    const wasmBuffer = new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true })
+      .buffer as unknown as ArrayBuffer;
+    // WebIDL rejects resizable buffers, and views on them, unless `[AllowResizable]`. It
+    // rejects shared buffers, and views on them, unless `[AllowShared]`.
     const results = [
       attempt(new ArrayBuffer(4, { maxByteLength: 8 })),
       attempt(new Uint8Array(new ArrayBuffer(4, { maxByteLength: 8 }))),
       attempt(new DataView(new ArrayBuffer(4, { maxByteLength: 8 }), 0, 2)),
+      attempt(new SharedArrayBuffer(4)),
+      attempt(new Uint8Array(new SharedArrayBuffer(4))),
+      attempt(new DataView(new SharedArrayBuffer(4), 0, 2)),
+      attempt(wasmBuffer),
+      attempt(new Uint8Array(wasmBuffer, 0, 4)),
     ];
     ws.send('after');
     return results;
   });
-  expect(errors).toEqual(['TypeError', 'TypeError', 'TypeError']);
+  expect(errors).toEqual(Array.from({ length: 8 }, () => 'TypeError'));
   // The first message the consumer sees is the one sent after the failed sends.
   expect(await intercepted.waitForMessage()).toEqual({
     direction: 'client-to-server',

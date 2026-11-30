@@ -24,7 +24,7 @@ export default defineConfig<HarnessOptions>({
     {
       // Baseline: the parity tests against an unpatched, native `WebSocket`.
       name: 'chromium-native',
-      testMatch: 'nativeParity.test.ts',
+      testMatch: 'nativeParity*.test.ts',
       use: { ...devices['Desktop Chrome'], channel: 'chromium', patched: false },
     },
   ],

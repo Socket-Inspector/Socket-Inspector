@@ -52,7 +52,7 @@ export type NativeCloseDetails = {
 export type BinaryInspection =
   /** `send()` would send it as a binary frame of this size. */
   | { kind: 'binary'; byteLength: number }
-  /** `send()` would reject it (a `SharedArrayBuffer`, or a view on one). */
+  /** `send()` would reject it: a shared or resizable buffer, or a view on one. */
   | { kind: 'rejected' }
   /** Not binary: `send()` would convert it to a string. */
   | { kind: 'not-binary' };
@@ -101,28 +101,30 @@ export function captureNatives(targetWindow: Window & typeof globalThis): Native
   const closeWasClean = getGetter<boolean>(CloseEvent.prototype, 'wasClean');
   const urlOrigin = getGetter<string>(URL.prototype, 'origin');
   const arrayBufferByteLength = getGetter<number>(ArrayBuffer.prototype, 'byteLength');
+  const arrayBufferResizable = getGetter<boolean>(ArrayBuffer.prototype, 'resizable');
   const typedArrayBuffer = getGetter<ArrayBufferLike>(typedArrayPrototype, 'buffer');
   const typedArrayByteLength = getGetter<number>(typedArrayPrototype, 'byteLength');
   const dataViewBuffer = getGetter<ArrayBufferLike>(DataView.prototype, 'buffer');
   const dataViewByteLength = getGetter<number>(DataView.prototype, 'byteLength');
   const blobSize = getGetter<number>(Blob.prototype, 'size');
-  // Only cross-origin-isolated windows expose `SharedArrayBuffer`. Elsewhere the page
-  // can't make one, so there's nothing to check for.
-  const SharedArrayBuffer: SharedArrayBufferConstructor | undefined = Reflect.get(
-    targetWindow,
-    'SharedArrayBuffer',
-  );
-  const sharedArrayBufferByteLength = SharedArrayBuffer
-    ? getGetter<number>(SharedArrayBuffer.prototype, 'byteLength')
-    : undefined;
 
   /** `undefined` unless `value` is an `ArrayBuffer` (not a `SharedArrayBuffer`). */
   const tryArrayBufferByteLength = (value: unknown): number | undefined =>
     tryBrandCheck(() => arrayBufferByteLength(value));
 
+  /** Whether `value` is an `ArrayBuffer` that WebIDL accepts: not resizable. */
+  const isSendableArrayBuffer = (value: unknown): boolean =>
+    tryArrayBufferByteLength(value) !== undefined && !arrayBufferResizable(value);
+
+  /**
+   * The `DataView` constructor accepts only an `ArrayBuffer` or a `SharedArrayBuffer`, and
+   * checks that before running any page code. This works even where the window has no
+   * `SharedArrayBuffer` global: a page that isn't cross-origin isolated can still get a
+   * shared buffer from shared `WebAssembly.Memory`.
+   */
   const isSharedArrayBuffer = (value: unknown): boolean =>
-    sharedArrayBufferByteLength !== undefined &&
-    tryBrandCheck(() => sharedArrayBufferByteLength(value)) !== undefined;
+    tryArrayBufferByteLength(value) === undefined &&
+    tryBrandCheck(() => new DataView(value as ArrayBuffer)) !== undefined;
 
   const inspectView = (view: ArrayBufferView): BinaryInspection => {
     const typedArray = tryBrandCheck(() => ({
@@ -133,7 +135,7 @@ export function captureNatives(targetWindow: Window & typeof globalThis): Native
       buffer: dataViewBuffer(view),
       byteLength: dataViewByteLength(view),
     };
-    if (tryArrayBufferByteLength(buffer) === undefined) {
+    if (!isSendableArrayBuffer(buffer)) {
       return { kind: 'rejected' };
     }
     return { kind: 'binary', byteLength };
@@ -170,7 +172,9 @@ export function captureNatives(targetWindow: Window & typeof globalThis): Native
     inspectBinary(value) {
       const bufferByteLength = tryArrayBufferByteLength(value);
       if (bufferByteLength !== undefined) {
-        return { kind: 'binary', byteLength: bufferByteLength };
+        return arrayBufferResizable(value)
+          ? { kind: 'rejected' }
+          : { kind: 'binary', byteLength: bufferByteLength };
       }
       if (isSharedArrayBuffer(value)) {
         return { kind: 'rejected' };
@@ -185,8 +189,13 @@ export function captureNatives(targetWindow: Window & typeof globalThis): Native
       return { kind: 'not-binary' };
     },
     copyArrayBuffer(buffer) {
-      if (tryArrayBufferByteLength(buffer) === undefined) {
+      const byteLength = tryArrayBufferByteLength(buffer);
+      if (byteLength === undefined) {
         throw new TypeError('expected an ArrayBuffer');
+      }
+      if (byteLength === 0) {
+        // Also covers a detached buffer, which reports 0 and can't be viewed.
+        return new ArrayBuffer(0);
       }
       // Copying through the target realm's `Uint8Array` allocates the copy in that realm.
       return typedArrayBuffer(new Uint8Array(new Uint8Array(buffer))) as ArrayBuffer;

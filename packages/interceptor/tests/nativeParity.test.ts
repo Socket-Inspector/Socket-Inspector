@@ -391,3 +391,67 @@ test('subclasses construct and connect', async ({ page, server }) => {
   expect(serverSocket.path).toBe('/subclass');
   expect(await serverSocket.waitForClose()).toEqual({ code: 4000, reason: 'subclass' });
 });
+
+test('send with a Symbol, or a value that converts to one, throws the native error', async ({
+  client,
+  server,
+}) => {
+  const clientSocket = await client.openSocket(server.getWsUrl('/'));
+  const serverSocket = await server.waitForConnection();
+  await clientSocket.waitForOpen();
+  const result = await (
+    await clientSocket.getHandle()
+  ).evaluate((ws) => {
+    const attempt = (data: unknown) => {
+      try {
+        ws.send(data as string);
+        return 'no error';
+      } catch (caught) {
+        return `${(caught as Error).name}: ${(caught as Error).message}`;
+      }
+    };
+    let toPrimitiveCalls = 0;
+    const errors = [
+      attempt(Symbol('data')),
+      attempt({
+        [Symbol.toPrimitive]() {
+          toPrimitiveCalls++;
+          return Symbol('converted');
+        },
+      }),
+    ];
+    ws.send('after');
+    return { errors, toPrimitiveCalls };
+  });
+  const symbolError =
+    "TypeError: Failed to execute 'send' on 'WebSocket': Cannot convert a Symbol value to a string";
+  expect(result).toEqual({ errors: [symbolError, symbolError], toPrimitiveCalls: 1 });
+  expect(await serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'after' });
+});
+
+test('send while connecting converts the value once, then throws', async ({ client, server }) => {
+  const handshake = server.holdNextHandshake();
+  const clientSocket = await client.openSocket(server.getWsUrl('/'));
+  const result = await (
+    await clientSocket.getHandle()
+  ).evaluate((ws) => {
+    let calls = 0;
+    const value = {
+      toString() {
+        calls++;
+        return 'too early';
+      },
+    };
+    let error = 'no error';
+    try {
+      ws.send(value as unknown as string);
+    } catch (caught) {
+      error = (caught as Error).name;
+    }
+    return { calls, error };
+  });
+  expect(result).toEqual({ calls: 1, error: 'InvalidStateError' });
+  handshake.release();
+  await server.waitForConnection();
+  await clientSocket.waitForOpen();
+});

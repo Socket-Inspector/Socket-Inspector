@@ -252,3 +252,32 @@ test('a callback can inject on its own socket without recursing', async ({
   expect(await clientSocket.waitForMessage()).toEqual({ type: 'text', data: 'echo: pong' });
   expect(await clientSocket.waitForMessage()).toEqual({ type: 'text', data: 'pong' });
 });
+
+test('sendToClient delivers a detached ArrayBuffer as an empty message', async ({
+  client,
+  server,
+  interceptor,
+}) => {
+  const { clientSocket, intercepted } = await openSocket({
+    client,
+    server,
+    interceptor,
+    options: { binaryType: 'arraybuffer' },
+  });
+  const result = await interceptor.evaluate((consumer, id) => {
+    const buffer = new ArrayBuffer(4);
+    structuredClone(buffer, { transfer: [buffer] });
+    try {
+      return consumer.sockets[id]?.sendToClient(buffer);
+    } catch (caught) {
+      return `${(caught as Error).name}: ${(caught as Error).message}`;
+    }
+  }, intercepted.id);
+  // A detached buffer is still an `ArrayBuffer`, just an empty one.
+  expect(result).toEqual({ ok: true });
+  expect(await clientSocket.waitForMessage()).toEqual({
+    type: 'binary',
+    data: [],
+    binaryType: 'arraybuffer',
+  });
+});

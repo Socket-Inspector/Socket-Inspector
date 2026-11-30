@@ -321,3 +321,67 @@ test('each concurrent socket gets its own handle and events', async ({
   expect(await serverSocketA.waitForClose()).toEqual({ code: 4000, reason: '' });
   expect(await interceptedB.readyState()).toBe(1);
 });
+
+test('sends that native send rejects are not reported', async ({ client, server, interceptor }) => {
+  const clientSocket = await client.openSocket(server.getWsUrl('/'));
+  const intercepted = await interceptor.waitForSocket();
+  const serverSocket = await server.waitForConnection();
+  await clientSocket.waitForOpen();
+  await intercepted.waitForOpen();
+  const errors = await (
+    await clientSocket.getHandle()
+  ).evaluate((ws) => {
+    const attempt = (data: unknown) => {
+      try {
+        ws.send(data as ArrayBuffer);
+        return 'no error';
+      } catch (caught) {
+        return (caught as Error).name;
+      }
+    };
+    // WebIDL rejects resizable buffers, and views on them, unless `[AllowResizable]`.
+    const results = [
+      attempt(new ArrayBuffer(4, { maxByteLength: 8 })),
+      attempt(new Uint8Array(new ArrayBuffer(4, { maxByteLength: 8 }))),
+      attempt(new DataView(new ArrayBuffer(4, { maxByteLength: 8 }), 0, 2)),
+    ];
+    ws.send('after');
+    return results;
+  });
+  expect(errors).toEqual(['TypeError', 'TypeError', 'TypeError']);
+  // The first message the consumer sees is the one sent after the failed sends.
+  expect(await intercepted.waitForMessage()).toEqual({
+    direction: 'client-to-server',
+    type: 'text',
+    data: 'after',
+  });
+  expect(await serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'after' });
+});
+
+test('a send whose toString closes the socket is not reported', async ({
+  client,
+  server,
+  interceptor,
+}) => {
+  const clientSocket = await client.openSocket(server.getWsUrl('/'));
+  const intercepted = await interceptor.waitForSocket();
+  const serverSocket = await server.waitForConnection();
+  await clientSocket.waitForOpen();
+  await intercepted.waitForOpen();
+  await (
+    await clientSocket.getHandle()
+  ).evaluate((ws) => {
+    // Native converts the argument first, then checks `readyState`: by then the socket
+    // is CLOSING, so the message is discarded.
+    const value = {
+      toString() {
+        ws.close(4000);
+        return 'never sent';
+      },
+    };
+    ws.send(value as unknown as string);
+  });
+  expect(await serverSocket.waitForClose()).toEqual({ code: 4000, reason: '' });
+  expect(await intercepted.waitForClose()).toEqual(await clientSocket.waitForClose());
+  // The harness fails the test if `onMessage` saw the send.
+});

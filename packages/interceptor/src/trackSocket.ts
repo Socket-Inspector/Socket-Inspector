@@ -194,21 +194,25 @@ export function trackSocket({ socket, session }: TrackSocketArgs): void {
 
   const trackedSocket: TrackedSocket = {
     handleSend(args) {
-      if (args.length === 0 || natives.readyState(socket) !== OPEN) {
-        // Native throws (no argument, or CONNECTING) or discards (CLOSING, CLOSED). Either
-        // way nothing reaches the server, so there's nothing to report.
+      if (args.length === 0) {
+        // Native throws.
         natives.send(socket, args);
         return;
       }
+      // Like native, convert the argument before checking `readyState`. The conversion can
+      // run page code (a custom `toString`) that changes the state, e.g. by closing.
       const outgoing = describeOutgoing({ natives, data: args[0] });
-      if (!outgoing) {
-        natives.send(socket, args);
+      const sendArgs = outgoing.sendArgs ?? args;
+      if (!outgoing.message || natives.readyState(socket) !== OPEN) {
+        // Native throws (a rejected argument, or CONNECTING) or discards (CLOSING, CLOSED).
+        // Either way nothing reaches the server, so there's nothing to report.
+        natives.send(socket, sendArgs);
         return;
       }
       if (decide(outgoing.message) === 'block') {
         return;
       }
-      natives.send(socket, outgoing.sendArgs ?? args);
+      natives.send(socket, sendArgs);
     },
     detach() {
       stopTracking();
@@ -263,17 +267,17 @@ function describeIncoming({ natives, data }: DescribeArgs): InterceptedMessage {
 }
 
 type OutgoingMessage = {
-  /** What the consumer is told the server will receive. */
-  message: InterceptedMessage;
-  /** Arguments for native `send` if the message passes, when not the page's own. */
+  /**
+   * What the consumer is told the server will receive, or `undefined` if native `send`
+   * will throw on the argument.
+   */
+  message: InterceptedMessage | undefined;
+  /** Arguments for native `send`, when not the page's own. */
   sendArgs?: readonly unknown[];
 };
 
-/**
- * Describes `send()`'s argument the way native `send` will treat it, or returns
- * `undefined` if native `send` would throw on it.
- */
-function describeOutgoing({ natives, data }: DescribeArgs): OutgoingMessage | undefined {
+/** Describes `send()`'s argument the way native `send` will treat it. */
+function describeOutgoing({ natives, data }: DescribeArgs): OutgoingMessage {
   const direction: MessageDirection = 'client-to-server';
   if (typeof data === 'string') {
     // WebIDL `USVString` conversion: lone surrogates are sent as U+FFFD.
@@ -284,11 +288,28 @@ function describeOutgoing({ natives, data }: DescribeArgs): OutgoingMessage | un
     return { message: { direction, type: 'binary', byteLength: binary.byteLength } };
   }
   if (binary.kind === 'rejected') {
-    return undefined;
+    return { message: undefined };
   }
   // Anything else is converted to a string, as native does. Native is handed the result,
-  // so a custom `toString` runs once, not twice. If the conversion throws, the error
-  // reaches the page as native's would, and nothing is sent.
-  const text = `${data as string}`;
-  return { message: { direction, type: 'text', data: text.toWellFormed() }, sendArgs: [text] };
+  // so a custom `toString` runs once, not twice. If the page's conversion code throws,
+  // its error reaches the page unchanged, as with native, and nothing is sent.
+  const primitive = toPrimitiveOrSymbol(data);
+  if (typeof primitive === 'symbol') {
+    // Native is handed the symbol, so the page gets native's own `TypeError`.
+    return { message: undefined, sendArgs: [primitive] };
+  }
+  return {
+    message: { direction, type: 'text', data: primitive.toWellFormed() },
+    sendArgs: [primitive],
+  };
+}
+
+/**
+ * The first step of WebIDL's string conversion: `ToPrimitive` with hint "string", then
+ * `ToString` unless the result is a symbol. That's exactly `ToPropertyKey`, which a
+ * computed property key performs.
+ */
+function toPrimitiveOrSymbol(value: unknown): string | symbol {
+  const [key] = Reflect.ownKeys({ [value as PropertyKey]: true });
+  return key as string | symbol;
 }

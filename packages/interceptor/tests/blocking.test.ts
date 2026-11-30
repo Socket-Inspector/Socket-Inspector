@@ -177,3 +177,34 @@ test("only exactly 'block' blocks; any other decision passes", async ({
   }
   // The harness fails the test if 'block' reached the server.
 });
+
+test('blocking a send that native send rejects still throws to the page', async ({
+  client,
+  server,
+  interceptor,
+}) => {
+  const { clientSocket, serverSocket, intercepted } = await openSocket({
+    client,
+    server,
+    interceptor,
+  });
+  await intercepted.setBlocking(true);
+  const error = await (
+    await clientSocket.getHandle()
+  ).evaluate((ws) => {
+    try {
+      ws.send(new ArrayBuffer(4, { maxByteLength: 8 }));
+      return 'no error';
+    } catch (caught) {
+      return `${(caught as Error).name}: ${(caught as Error).message}`;
+    }
+  });
+  expect(error).toBe(
+    "TypeError: Failed to execute 'send' on 'WebSocket': The provided ArrayBuffer value must not be resizable.",
+  );
+  await intercepted.setBlocking(false);
+  await clientSocket.send('after');
+  // The first message the consumer sees is the one sent after the failed send.
+  expect(await intercepted.waitForMessage()).toMatchObject({ type: 'text', data: 'after' });
+  expect(await serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'after' });
+});

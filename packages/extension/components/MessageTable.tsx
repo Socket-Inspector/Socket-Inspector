@@ -106,7 +106,8 @@ export function MessageTable() {
   };
 
   const selectPreviousMessage = () => {
-    if (filteredMessages.length === 0) {
+    const firstMessage = filteredMessages[0];
+    if (!firstMessage) {
       return;
     }
 

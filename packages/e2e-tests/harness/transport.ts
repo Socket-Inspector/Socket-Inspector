@@ -1,7 +1,7 @@
 import type { BrowserContext, JSHandle, Page } from '@playwright/test';
 import { type ClientSocketBridge, installClientSocketBridge } from './clientSocketBridge';
 import { type Server, startServer } from './server';
-import type { InboundEvent, SocketEnd } from './socketEnd';
+import type { ClientSocketEnd, InboundEvent, SocketEnd } from './socketEnd';
 
 export type StartTransportArgs = {
   context: BrowserContext;
@@ -26,7 +26,7 @@ export type TransportPage = {
 
 export type SocketPair = {
   readonly url: string;
-  readonly client: SocketEnd;
+  readonly client: ClientSocketEnd;
   readonly server: SocketEnd;
 };
 

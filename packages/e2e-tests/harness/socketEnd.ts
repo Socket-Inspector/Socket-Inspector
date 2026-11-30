@@ -4,6 +4,12 @@ export type SocketEnd = {
   readonly receivedEvents: readonly InboundEvent[];
 };
 
+export type ClientSocketEnd = SocketEnd & {
+  replyOnMessage(options: ReplyOnMessageOptions): Promise<void>;
+};
+
+export type ReplyOnMessageOptions = { when: string; reply: string };
+
 export type InboundEvent =
   | { type: 'text'; text: string }
   | { type: 'binary' }

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import type { CloseOptions, SocketEnd } from './socketEnd';
+import type { ClientSocketEnd, CloseOptions, ReplyOnMessageOptions, SocketEnd } from './socketEnd';
 
 export type CreateWebsocketEndpointArgs = {
   label: string;
@@ -74,6 +74,27 @@ export function createWebsocketEndpoint({
       await expect
         .poll(getCloseFrame, { message: `close received by ${label}` })
         .toMatchObject(expected);
+    },
+  };
+}
+
+export type CreateClientWebsocketEndpointArgs = {
+  label: string;
+  socketEnd: ClientSocketEnd;
+};
+
+export type ClientWebsocketEndpoint = WebsocketEndpoint & {
+  replyOnMessage(options: ReplyOnMessageOptions): Promise<void>;
+};
+
+export function createClientWebsocketEndpoint({
+  label,
+  socketEnd,
+}: CreateClientWebsocketEndpointArgs): ClientWebsocketEndpoint {
+  return {
+    ...createWebsocketEndpoint({ label, socketEnd }),
+    async replyOnMessage(options: ReplyOnMessageOptions) {
+      await socketEnd.replyOnMessage(options);
     },
   };
 }

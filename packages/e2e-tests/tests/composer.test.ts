@@ -55,6 +55,36 @@ test('it can send a message to the client', async ({ page, harness, devtoolsPane
   await devtoolsPanel.assertTableMessages([{ text: toClient, direction: 'incoming' }]);
 });
 
+test('if the client replies to a custom message synchronously in its message listener, then the reply appears after the custom message in the table', async ({
+  page,
+  harness,
+  devtoolsPanelUrl,
+}) => {
+  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.loadDevtoolsPanel();
+
+  const hostPage = await harness.openHostPage();
+  const connection = hostPage.connection;
+  await connection.client.replyOnMessage({ when: 'ping', reply: 'pong' });
+
+  await devtoolsPanel.bringToFront();
+  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.assertTableMessages([]);
+
+  await devtoolsPanel.selectComposerDestination('Client');
+  await devtoolsPanel.selectComposerPayloadType('Text');
+  await devtoolsPanel.enterComposerPayload('ping');
+  await devtoolsPanel.submitComposerMessage();
+
+  await connection.client.expectMessages(['ping']);
+  await connection.server.expectMessages(['pong']);
+  await devtoolsPanel.assertTableMessages([
+    { text: 'ping', direction: 'incoming' },
+    { text: 'pong', direction: 'outgoing' },
+  ]);
+});
+
 test('it shows an error if payload is empty', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);

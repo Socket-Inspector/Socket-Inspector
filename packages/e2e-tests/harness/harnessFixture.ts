@@ -1,7 +1,12 @@
 import type { BrowserContext } from '@playwright/test';
 import type { InboundEvent, SocketEnd } from './socketEnd';
 import { type SocketPair, startTransport } from './transport';
-import { createWebsocketEndpoint, type WebsocketEndpoint } from './websocketEndpoint';
+import {
+  type ClientWebsocketEndpoint,
+  createClientWebsocketEndpoint,
+  createWebsocketEndpoint,
+  type WebsocketEndpoint,
+} from './websocketEndpoint';
 
 export type Harness = {
   openHostPage(): Promise<HostPage>;
@@ -29,7 +34,7 @@ export type HostPage = {
 
 export type WebsocketConnection = {
   readonly url: string;
-  readonly client: WebsocketEndpoint;
+  readonly client: ClientWebsocketEndpoint;
   readonly server: WebsocketEndpoint;
 };
 
@@ -65,7 +70,7 @@ export async function harnessFixture(
       );
       return {
         url,
-        client: createWebsocketEndpoint({ label: clientLabel, socketEnd: client }),
+        client: createClientWebsocketEndpoint({ label: clientLabel, socketEnd: client }),
         server: createWebsocketEndpoint({ label: serverLabel, socketEnd: server }),
       };
     };

@@ -183,7 +183,6 @@ const patchSocketSync = () => {
         ...connection.socket,
         isPaused: packet.type === 'PauseSocketPacket',
       };
-
       windowConnector.sendPacket({
         type: 'SocketDetailsPacket',
         payload: { socket: connection.socket },

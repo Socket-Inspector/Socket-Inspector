@@ -28,7 +28,7 @@ formatter() {
 
 linter() {
     write_log "Running the linter..."
-    pnpm --filter socket-inspector --filter playwright-tests lint
+    pnpm --filter socket-inspector --filter playwright-tests --filter @socket-inspector/interceptor lint
     write_log "Linting successful ✅"
 }
 
@@ -38,6 +38,7 @@ type_checker() {
     pnpm --filter socket-inspector compile
     pnpm --filter @socket-inspector/shadcn typecheck
     pnpm --filter playwright-tests typecheck
+    pnpm --filter @socket-inspector/interceptor typecheck
     write_log "Type checking successful ✅"
 }
 

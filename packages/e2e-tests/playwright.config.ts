@@ -8,7 +8,7 @@ export default defineConfig({
   retries: 0,
   workers: 3,
   fullyParallel: false,
-  reporter: [['html', { outputFolder: 'output/playwright-report' }]],
+  reporter: [['html', { outputFolder: 'output/playwright-report', open: 'never' }]],
   use: {
     trace: 'retain-on-failure',
   },

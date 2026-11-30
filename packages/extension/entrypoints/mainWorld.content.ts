@@ -96,14 +96,14 @@ const patchSocketSync = () => {
 
           return 'pass';
         },
-        onClose: ({ code, reason, wasClean }) => {
+        onClose: (closeDetails) => {
           connection.socket = {
             ...connection.socket,
             status: 'CLOSED',
             closeDetails: {
-              code,
-              reason,
-              wasClean,
+              code: closeDetails.code,
+              reason: closeDetails.reason,
+              wasClean: closeDetails.wasClean,
               timestampISO: new Date().toISOString(),
             },
           };

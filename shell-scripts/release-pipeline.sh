@@ -28,7 +28,7 @@ formatter() {
 
 linter() {
     write_log "Running the linter..."
-    pnpm --filter socket-inspector --filter playwright-tests --filter @socket-inspector/interceptor lint
+    pnpm --filter socket-inspector --filter e2e-tests --filter @socket-inspector/interceptor lint
     write_log "Linting successful ✅"
 }
 
@@ -37,7 +37,7 @@ type_checker() {
     pnpm --filter socket-inspector prepare
     pnpm --filter socket-inspector compile
     pnpm --filter @socket-inspector/shadcn typecheck
-    pnpm --filter playwright-tests typecheck
+    pnpm --filter e2e-tests typecheck
     pnpm --filter @socket-inspector/interceptor typecheck
     write_log "Type checking successful ✅"
 }
@@ -54,11 +54,11 @@ interceptor_tests() {
     write_log "Interceptor tests successful ✅"
 }
 
-playwright_tests() {
-    write_log "Running the playwright tests..."
+e2e_tests() {
+    write_log "Running the e2e tests..."
     pnpm --filter socket-inspector build:mock > /dev/null
-    pnpm --filter playwright-tests test:ci
-    write_log "Playwright tests successful ✅"
+    pnpm --filter e2e-tests test:ci
+    write_log "E2E tests successful ✅"
 }
 
 build_extension_prod() {
@@ -111,7 +111,7 @@ write_separator
 interceptor_tests
 write_separator
 
-playwright_tests
+e2e_tests
 write_separator
 
 build_extension_prod

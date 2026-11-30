@@ -179,7 +179,7 @@ importers:
         specifier: 'catalog:'
         version: 8.22.1
 
-  packages/playwright-tests:
+  packages/e2e-tests:
     devDependencies:
       '@playwright/test':
         specifier: 'catalog:'

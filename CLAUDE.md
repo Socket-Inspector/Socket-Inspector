@@ -13,7 +13,7 @@ pnpm workspace with the following packages:
 - `packages/extension` - the extension itself
 - `packages/shadcn` - shadcn component library used by the extension
 - `packages/interceptor` - WebSocket interceptor used by the extension
-- `packages/playwright-tests` - e2e tests
+- `packages/e2e-tests` - e2e tests
 
 ## Common Commands
 

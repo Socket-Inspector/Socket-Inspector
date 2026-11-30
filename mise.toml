@@ -6,7 +6,7 @@ shellcheck = "0.11.0"
 
 [tasks.setup]
 description = "Prepare development environment"
-run = ["mise install", "pnpm install --frozen-lockfile", "pnpm --filter playwright-tests install-browsers"]
+run = ["mise install", "pnpm install --frozen-lockfile", "pnpm --filter e2e-tests install-browsers"]
 
 [tasks."lint:shell"]
 description = "Lint shell scripts"

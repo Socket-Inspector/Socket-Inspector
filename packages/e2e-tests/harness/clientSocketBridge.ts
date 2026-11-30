@@ -1,8 +1,13 @@
 import type { JSHandle, Page } from '@playwright/test';
-import type { CloseOptions, InboundEvent, SocketEnd } from './socketEnd';
+import type {
+  ClientSocketEnd,
+  CloseOptions,
+  InboundEvent,
+  ReplyOnMessageOptions,
+} from './socketEnd';
 
 export type ClientSocketBridge = {
-  createSocketEnd(url: string, clientSocketJsHandle: JSHandle<WebSocket>): Promise<SocketEnd>;
+  createSocketEnd(url: string, clientSocketJsHandle: JSHandle<WebSocket>): Promise<ClientSocketEnd>;
 };
 
 type PageGlobals = {
@@ -32,6 +37,18 @@ export async function installClientSocketBridge(page: Page): Promise<ClientSocke
           await clientSocketJsHandle.evaluate((clientSocket, { code, reason }: CloseOptions) => {
             clientSocket.close(code, reason);
           }, options);
+        },
+        async replyOnMessage(options: ReplyOnMessageOptions) {
+          await clientSocketJsHandle.evaluate(
+            (clientSocket, { when, reply }: ReplyOnMessageOptions) => {
+              clientSocket.addEventListener('message', (event) => {
+                if (event.data === when) {
+                  clientSocket.send(reply);
+                }
+              });
+            },
+            options,
+          );
         },
       };
     },

@@ -14,7 +14,7 @@ export default defineConfig({
       description:
         'Debug WebSockets in Chrome DevTools. Inspect traffic, send custom messages, and simulate server disconnections.',
       host_permissions: ['*://*/*'],
-      minimum_chrome_version: '102',
+      minimum_chrome_version: '111',
     };
 
     if (mode === 'development') {

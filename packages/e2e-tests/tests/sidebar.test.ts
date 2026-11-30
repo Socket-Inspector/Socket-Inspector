@@ -63,7 +63,6 @@ test('it can select a socket closed by the server from the sidebar', async ({
   await sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
-// TODO: @mswjs/interceptors drops the client's close code, so the server receives 1005
 test('it can select a socket closed by the client with a code and no reason', async ({
   page,
   harness,
@@ -77,8 +76,7 @@ test('it can select a socket closed by the client with a code and no reason', as
   const connection = hostPage.connection;
 
   await connection.client.close({ code: 4000 });
-  // TODO: expect { code: 4000, reason: '' } once @mswjs/interceptors is replaced (it sends 1005)
-  await connection.server.expectClosed();
+  await connection.server.expectClosed({ code: 4000, reason: '' });
 
   await devtoolsPanel.bringToFront();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });

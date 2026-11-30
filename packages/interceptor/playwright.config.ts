@@ -7,7 +7,7 @@ export default defineConfig<HarnessOptions>({
   outputDir: 'output/test-results',
   forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: [['html', { outputFolder: 'output/playwright-report', open: 'never' }], ['list']],
+  reporter: [['html', { outputFolder: 'output/playwright-report', open: 'never' }]],
   use: {
     trace: 'retain-on-failure',
     // Chrome only exposes `SharedArrayBuffer` to cross-origin-isolated pages. This flag

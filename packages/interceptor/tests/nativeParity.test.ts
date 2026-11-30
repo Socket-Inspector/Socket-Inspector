@@ -113,6 +113,66 @@ for (const as of ['arraybuffer', 'typedarray', 'dataview', 'blob'] as const) {
   });
 }
 
+test('views on a detached buffer are sent as empty frames', async ({ client, server }) => {
+  const clientSocket = await client.openSocket(server.getWsUrl('/'));
+  const serverSocket = await server.waitForConnection();
+  await clientSocket.waitForOpen();
+  const errors = await (
+    await clientSocket.getHandle()
+  ).evaluate((ws) => {
+    const attempt = (makeView: (buffer: ArrayBuffer) => ArrayBufferView<ArrayBuffer>) => {
+      const buffer = new ArrayBuffer(4);
+      const view = makeView(buffer);
+      structuredClone(buffer, { transfer: [buffer] });
+      try {
+        ws.send(view);
+        return 'no error';
+      } catch (caught) {
+        return `${(caught as Error).name}: ${(caught as Error).message}`;
+      }
+    };
+    const results = [
+      attempt((buffer) => new Uint8Array(buffer)),
+      attempt((buffer) => new DataView(buffer)),
+    ];
+    ws.send('after');
+    return results;
+  });
+  expect(errors).toEqual(['no error', 'no error']);
+  expect(await serverSocket.waitForMessage()).toEqual({ type: 'binary', data: [] });
+  expect(await serverSocket.waitForMessage()).toEqual({ type: 'binary', data: [] });
+  expect(await serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'after' });
+});
+
+test('send rejects a DataView whose resizable buffer shrank past its end', async ({
+  client,
+  server,
+}) => {
+  const clientSocket = await client.openSocket(server.getWsUrl('/'));
+  const serverSocket = await server.waitForConnection();
+  await clientSocket.waitForOpen();
+  const error = await (
+    await clientSocket.getHandle()
+  ).evaluate((ws) => {
+    const buffer = new ArrayBuffer(4, { maxByteLength: 8 });
+    const view = new DataView(buffer, 0, 4);
+    buffer.resize(2);
+    let result = 'no error';
+    try {
+      ws.send(view);
+    } catch (caught) {
+      result = `${(caught as Error).name}: ${(caught as Error).message}`;
+    }
+    ws.send('after');
+    return result;
+  });
+  expect(error).toBe(
+    "TypeError: Failed to execute 'send' on 'WebSocket': The provided ArrayBufferView value must not be resizable.",
+  );
+  // The first message the server gets is the one sent after the failed send.
+  expect(await serverSocket.waitForMessage()).toEqual({ type: 'text', data: 'after' });
+});
+
 for (const binaryType of ['blob', 'arraybuffer'] as const) {
   test(`server messages keep their order and arrive as ${binaryType}`, async ({
     client,

@@ -127,18 +127,21 @@ export function captureNatives(targetWindow: Window & typeof globalThis): Native
     tryBrandCheck(() => new DataView(value as ArrayBuffer)) !== undefined;
 
   const inspectView = (view: ArrayBufferView): BinaryInspection => {
-    const typedArray = tryBrandCheck(() => ({
-      buffer: typedArrayBuffer(view),
-      byteLength: typedArrayByteLength(view),
-    }));
-    const { buffer, byteLength } = typedArray ?? {
-      buffer: dataViewBuffer(view),
-      byteLength: dataViewByteLength(view),
-    };
+    const typedArrayBufferValue = tryBrandCheck(() => typedArrayBuffer(view));
+    const isTypedArray = typedArrayBufferValue !== undefined;
+    const buffer = typedArrayBufferValue ?? dataViewBuffer(view);
+    // Before reading `byteLength`, which throws for an out-of-bounds `DataView`.
     if (!isSendableArrayBuffer(buffer)) {
       return { kind: 'rejected' };
     }
-    return { kind: 'binary', byteLength };
+    // A `DataView`'s `byteLength` also throws once its buffer is detached.
+    if (arrayBufferByteLength(buffer) === 0) {
+      return { kind: 'binary', byteLength: 0 };
+    }
+    return {
+      kind: 'binary',
+      byteLength: isTypedArray ? typedArrayByteLength(view) : dataViewByteLength(view),
+    };
   };
 
   return {

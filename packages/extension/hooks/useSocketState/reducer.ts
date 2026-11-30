@@ -89,12 +89,13 @@ const applySocketMessagePacket = (
   const { socket, message } = packet.payload;
 
   const updatedSocketMessages = { ...prevState.socketMessages };
-  if (socket.id in updatedSocketMessages) {
-    const isDuplicate = updatedSocketMessages[socket.id].some((m) => m.id === message.id);
+  const existingMessages = updatedSocketMessages[socket.id];
+  if (existingMessages) {
+    const isDuplicate = existingMessages.some((m) => m.id === message.id);
     if (isDuplicate) {
       return prevState;
     }
-    updatedSocketMessages[socket.id] = [...updatedSocketMessages[socket.id], message];
+    updatedSocketMessages[socket.id] = [...existingMessages, message];
   } else {
     updatedSocketMessages[socket.id] = [message];
   }

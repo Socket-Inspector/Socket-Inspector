@@ -10,10 +10,7 @@ import {
   patchWebSocket,
 } from '@socket-inspector/interceptor';
 
-type SocketConnection = {
-  socket: SocketDetails;
-  interceptedSocket: InterceptedSocket;
-};
+type SocketConnection = { socket: SocketDetails; interceptedSocket: InterceptedSocket };
 
 const patchSocketSync = () => {
   const windowConnector = new WindowConnector({ window, location: 'MAIN_WORLD' }).connect();
@@ -39,9 +36,9 @@ const patchSocketSync = () => {
 
       const observer: SocketObserver = {
         onOpen: () => {
-          connection.socket = { 
-            ...connection.socket, 
-            status: 'OPEN' 
+          connection.socket = {
+            ...connection.socket,
+            status: 'OPEN',
           };
           windowConnector.sendPacket({
             type: 'SocketDetailsPacket',

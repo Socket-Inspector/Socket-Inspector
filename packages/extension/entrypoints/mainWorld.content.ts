@@ -37,17 +37,16 @@ const patchSocketSync = () => {
 
       sockets.set(socketId, connection);
 
-      const sendSocketDetailsPacket = () => {
-        windowConnector.sendPacket({
-          type: 'SocketDetailsPacket',
-          payload: { socket: connection.socket },
-        });
-      };
-
       const observer: SocketObserver = {
         onOpen: () => {
-          connection.socket = { ...connection.socket, status: 'OPEN' };
-          sendSocketDetailsPacket();
+          connection.socket = { 
+            ...connection.socket, 
+            status: 'OPEN' 
+          };
+          windowConnector.sendPacket({
+            type: 'SocketDetailsPacket',
+            payload: { socket: connection.socket },
+          });
         },
         onMessage: (message: InterceptedMessage) => {
           if (connection.socket.isPaused) {
@@ -105,11 +104,17 @@ const patchSocketSync = () => {
               timestampISO: new Date().toISOString(),
             },
           };
-          sendSocketDetailsPacket();
+          windowConnector.sendPacket({
+            type: 'SocketDetailsPacket',
+            payload: { socket: connection.socket },
+          });
         },
       };
 
-      sendSocketDetailsPacket();
+      windowConnector.sendPacket({
+        type: 'SocketDetailsPacket',
+        payload: { socket: connection.socket },
+      });
 
       if (isSocketIO(socketUrl)) {
         windowConnector.sendPacket({

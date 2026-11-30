@@ -1,5 +1,5 @@
 import { defineContentScript } from '#imports';
-import type { Packet, SocketDetails, SocketMessagePacket } from '@/utils/sharedTypes/sharedTypes';
+import type { Packet, SocketDetails } from '@/utils/sharedTypes/sharedTypes';
 import { isSocketIO } from '@/utils/socketIO/isSocketIO';
 import { WindowConnector } from '@/utils/windowMessaging';
 import {
@@ -59,7 +59,7 @@ const patchSocketSync = () => {
           }
 
           if (message.direction === 'client-to-server') {
-            const clientMessagePacket: SocketMessagePacket = {
+            windowConnector.sendPacket({
               type: 'SocketMessagePacket',
               payload: {
                 socket: connection.socket,
@@ -73,11 +73,9 @@ const patchSocketSync = () => {
                   payload: message.data,
                 },
               },
-            };
-
-            windowConnector.sendPacket(clientMessagePacket);
+            });
           } else if (message.direction === 'server-to-client') {
-            const serverMessagePacket: SocketMessagePacket = {
+            windowConnector.sendPacket({
               type: 'SocketMessagePacket',
               payload: {
                 socket: connection.socket,
@@ -91,9 +89,7 @@ const patchSocketSync = () => {
                   payload: message.data,
                 },
               },
-            };
-
-            windowConnector.sendPacket(serverMessagePacket);
+            });
           }
 
           return 'pass';
@@ -141,7 +137,7 @@ const patchSocketSync = () => {
           return;
         }
 
-        const clientMessagePacket: SocketMessagePacket = {
+        windowConnector.sendPacket({
           type: 'SocketMessagePacket',
           payload: {
             socket: connection.socket,
@@ -155,8 +151,7 @@ const patchSocketSync = () => {
               payload: message.payload,
             },
           },
-        };
-        windowConnector.sendPacket(clientMessagePacket);
+        });
         connection.interceptedSocket.sendToClient(message.payload);
       } else if (message.destination === 'server') {
         const result = connection.interceptedSocket.sendToServer(message.payload);
@@ -165,7 +160,7 @@ const patchSocketSync = () => {
           return;
         }
 
-        const serverMessagePacket: SocketMessagePacket = {
+        windowConnector.sendPacket({
           type: 'SocketMessagePacket',
           payload: {
             socket: connection.socket,
@@ -179,8 +174,7 @@ const patchSocketSync = () => {
               payload: message.payload,
             },
           },
-        };
-        windowConnector.sendPacket(serverMessagePacket);
+        });
       }
     } else if (packet.type === 'PauseSocketPacket' || packet.type === 'ResumeSocketPacket') {
       const { socketId } = packet.payload;

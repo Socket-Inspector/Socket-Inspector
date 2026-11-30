@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { CloseDetails, InterceptedMessage } from '../../src';
+import type { CloseDetails, InterceptedMessage } from '../..';
 import { type AsyncQueue, createAsyncQueue, createSignal } from './async';
 import { getUnreadMessageErrors } from './errors';
 import {

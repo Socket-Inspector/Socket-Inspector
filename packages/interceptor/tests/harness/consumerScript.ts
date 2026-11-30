@@ -1,5 +1,5 @@
-import type * as InterceptorModule from '../../src';
-import type { MessageDecision } from '../../src';
+import type * as InterceptorModule from '../..';
+import type { MessageDecision } from '../..';
 import type { ConsumerEvent, HarnessConsumer, HarnessWindow } from './pageTypes';
 
 /**

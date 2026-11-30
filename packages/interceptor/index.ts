@@ -1,4 +1,4 @@
-export { patchWebSocket } from './patchWebSocket';
+export { patchWebSocket } from './src/patchWebSocket';
 export type {
   ActionError,
   ActionResult,
@@ -13,4 +13,4 @@ export type {
   SendError,
   SocketObserver,
   WebSocketPatch,
-} from './types';
+} from './src/types';

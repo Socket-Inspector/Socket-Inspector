@@ -3,7 +3,7 @@
  * Playwright serializes each one as source text, so they must be self-contained: no
  * imports, no references to anything else in this module. Only types are shared with Node.
  */
-import type { ActionResult, CloseError, CloseOptions, SendError } from '../../src';
+import type { ActionResult, CloseError, CloseOptions, SendError } from '../..';
 import type {
   BinaryData,
   HarnessConsumer,

@@ -3,13 +3,13 @@ import { rolldown } from 'rolldown';
 import { installHarnessConsumer } from './consumerScript';
 
 /**
- * Bundles the package recursively from the `src/index.ts` entry point
+ * Bundles the package recursively from the `index.ts` entry point
  * into an output string containing JS code. When executed in the browser,
  * this JS sets window.__interceptor to an object containing the exports
- * from `src/index.ts`.
+ * from `index.ts`.
  */
 export async function bundleInterceptor(): Promise<string> {
-  const interceptorEntryPoint = fileURLToPath(new URL('../../src/index.ts', import.meta.url));
+  const interceptorEntryPoint = fileURLToPath(new URL('../../index.ts', import.meta.url));
   const bundle = await rolldown({ input: interceptorEntryPoint });
   try {
     const { output } = await bundle.generate({ format: 'iife', name: '__interceptor' });

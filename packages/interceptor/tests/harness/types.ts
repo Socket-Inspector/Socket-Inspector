@@ -5,7 +5,7 @@ import type {
   CloseError,
   InterceptedMessage,
   SendError,
-} from '../../src';
+} from '../..';
 import type {
   BinaryData,
   ClientCloseDetails,

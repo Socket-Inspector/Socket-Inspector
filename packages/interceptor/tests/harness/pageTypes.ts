@@ -8,8 +8,8 @@ import type {
   InterceptedSocket,
   MessageDecision,
   WebSocketPatch,
-} from '../../src';
-import type * as InterceptorModule from '../../src';
+} from '../..';
+import type * as InterceptorModule from '../..';
 
 export type ClientCloseDetails = {
   code: number;

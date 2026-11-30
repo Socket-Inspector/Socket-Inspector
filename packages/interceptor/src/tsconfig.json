@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../index.ts"]
 }

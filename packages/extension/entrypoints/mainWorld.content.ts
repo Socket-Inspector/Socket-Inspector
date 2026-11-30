@@ -19,7 +19,6 @@ const patchSocketSync = () => {
 
   patchWebSocket(window, {
     onSocket: (interceptedSocket) => {
-      // host page constructed a WebSocket instance
       const socketUrl = interceptedSocket.url;
 
       const socketId = crypto.randomUUID();
@@ -45,13 +44,11 @@ const patchSocketSync = () => {
 
       const observer: SocketObserver = {
         onOpen: () => {
-          // server responded to the websocket handshake, and the connection is now open
           connection.socket = { ...connection.socket, status: 'OPEN' };
           sendSocketDetailsPacket();
         },
         onMessage: (message) => {
           if (connection.socket.isPaused) {
-            // block the message from reaching its destination
             return 'block';
           }
 
@@ -60,7 +57,6 @@ const patchSocketSync = () => {
           }
 
           if (message.direction === 'client-to-server') {
-            // client sent a message
             const clientMessagePacket: SocketMessagePacket = {
               type: 'SocketMessagePacket',
               payload: {
@@ -79,7 +75,6 @@ const patchSocketSync = () => {
 
             windowConnector.sendPacket(clientMessagePacket);
           } else if (message.direction === 'server-to-client') {
-            // message received from server
             const serverMessagePacket: SocketMessagePacket = {
               type: 'SocketMessagePacket',
               payload: {
@@ -102,8 +97,6 @@ const patchSocketSync = () => {
           return 'pass';
         },
         onClose: ({ code, reason, wasClean }) => {
-          // socket was closed. fires regardless of whether the client, server,
-          //  network, or extension initiated the closure
           connection.socket = {
             ...connection.socket,
             status: 'CLOSED',

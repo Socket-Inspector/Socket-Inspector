@@ -2,6 +2,10 @@
 
 Socket Inspector is a Chrome DevTools extension that enables the user to debug WebSocket connections on a host page.
 
+## General Principles
+
+Socket Inspector must make its best effort avoid side-effects, unless the user explicitly choses to trigger a side effect via the extension's UI.
+
 ## Monorepo Structure
 
 pnpm workspace with the following packages:
@@ -37,7 +41,7 @@ pnpm e2e # run tests
 pnpm prepare:release
 ```
 
-## Coding Guidlines
+## Coding Guidelines
 
 Don't write `switch` statements. Use if, else-if, else instead.
 

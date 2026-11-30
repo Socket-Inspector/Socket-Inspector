@@ -58,6 +58,31 @@ test('table can capture messages from host page', async ({ page, harness, devtoo
   await assertVisible(devtoolsPanel.locators.selectMessageText);
 });
 
+test('if the host page sends multiple messages in the same direction, then the table shows all of them', async ({
+  page,
+  harness,
+  devtoolsPanelUrl,
+}) => {
+  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.loadDevtoolsPanel();
+
+  const hostPage = await harness.openHostPage();
+  const connection = hostPage.connection;
+
+  await connection.client.send('ping 1');
+  await connection.client.send('ping 2');
+  await connection.server.expectMessages(['ping 1', 'ping 2']);
+
+  await devtoolsPanel.bringToFront();
+  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+
+  await devtoolsPanel.assertTableMessages([
+    { text: 'ping 1', direction: 'outgoing' },
+    { text: 'ping 2', direction: 'outgoing' },
+  ]);
+});
+
 test('clearing the table messages', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);

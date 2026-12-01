@@ -1,4 +1,9 @@
-import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type {
+  Packet,
+  SocketDetails,
+  SocketMessage,
+  UserInjectedSocketMessage,
+} from '@/utils/sharedTypes/sharedTypes';
 
 export type SocketState = {
   sockets: Array<SocketDetails>;
@@ -15,7 +20,7 @@ export type SocketState = {
 export type SocketIOConnection = { namespaces: Array<string>; eventNames: Array<string> };
 
 export type MessageComposerFormData = {
-  destination: 'client' | 'server';
+  destination: UserInjectedSocketMessage['destination'];
   payloadType: 'raw' | 'json';
   payload: string;
 };

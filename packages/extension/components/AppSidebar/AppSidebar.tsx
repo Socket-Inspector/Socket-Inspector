@@ -23,8 +23,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@socket-inspector/shadcn/Tooltip';
-import { CloseSocketForm } from './CloseSocketForm';
-import { ExternalLinkFooter } from './ExternalLinkFooter';
+import { CloseSocketForm } from '@/components/CloseSocketForm/CloseSocketForm';
+import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
 export function AppSidebar() {
   const { socketState, dispatch } = useSocketContext();

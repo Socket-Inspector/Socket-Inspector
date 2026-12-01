@@ -1,5 +1,5 @@
 import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { AppSidebar } from '@/components/AppSidebar';
+import { AppSidebar } from '@/components/AppSidebar/AppSidebar';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import {
   ResizableHandle,
@@ -8,7 +8,7 @@ import {
 } from '@socket-inspector/shadcn/Resizable';
 import { useSocketContext } from '@/hooks/useSocketState/useSocketState';
 import { EmptySocketSelection } from '@/components/EmptySocketSelection';
-import { MessageTable } from '@/components/MessageTable';
+import { MessageTable } from '@/components/MessageTable/MessageTable';
 import { MessageComposer } from '@/components/MessageComposer';
 import { MessageDetail } from '@/components/MessageDetail/MessageDetail';
 

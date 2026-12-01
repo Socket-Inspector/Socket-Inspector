@@ -69,7 +69,7 @@ export function MessageTable() {
   const firstVirtualItem = virtualItems[0];
   const lastVirtualItem = virtualItems.at(-1);
 
-  const selectMessage = (messageId: string) => {
+  const selectMessage = (messageId: SocketMessage['id']) => {
     dispatch({
       type: 'SELECT_SOCKET_MESSAGE',
       payload: { selectedMessageId: messageId },

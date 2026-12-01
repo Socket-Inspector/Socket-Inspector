@@ -5,10 +5,10 @@ export type SocketState = {
   socketMessages: Record<SocketDetails['id'], Array<SocketMessage>>;
   socketIOConnections: Record<SocketDetails['id'], SocketIOConnection>;
   selectedSocket?: {
-    id: string;
-    selectedMessageId?: string;
+    id: SocketDetails['id'];
+    selectedMessageId?: SocketMessage['id'];
     composerPrefill?: MessageComposerFormData;
-    unseenCustomMessageId?: string;
+    unseenCustomMessageId?: SocketMessage['id'];
   };
 };
 

@@ -1,21 +1,26 @@
-import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type {
+  Packet,
+  SocketDetails,
+  SocketMessage,
+  UserInjectedSocketMessage,
+} from '@/utils/sharedTypes/sharedTypes';
 
 export type SocketState = {
   sockets: Array<SocketDetails>;
   socketMessages: Record<SocketDetails['id'], Array<SocketMessage>>;
   socketIOConnections: Record<SocketDetails['id'], SocketIOConnection>;
   selectedSocket?: {
-    id: string;
-    selectedMessageId?: string;
+    id: SocketDetails['id'];
+    selectedMessageId?: SocketMessage['id'];
     composerPrefill?: MessageComposerFormData;
-    unseenCustomMessageId?: string;
+    unseenCustomMessageId?: SocketMessage['id'];
   };
 };
 
 export type SocketIOConnection = { namespaces: Array<string>; eventNames: Array<string> };
 
 export type MessageComposerFormData = {
-  destination: 'client' | 'server';
+  destination: UserInjectedSocketMessage['destination'];
   payloadType: 'raw' | 'json';
   payload: string;
 };

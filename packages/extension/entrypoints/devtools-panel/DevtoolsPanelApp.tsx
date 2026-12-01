@@ -1,5 +1,5 @@
 import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { AppSidebar } from '@/components/AppSidebar';
+import { AppSidebar } from '@/components/AppSidebar/AppSidebar';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import {
   ResizableHandle,

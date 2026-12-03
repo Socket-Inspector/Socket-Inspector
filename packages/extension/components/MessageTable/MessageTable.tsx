@@ -429,9 +429,6 @@ function getRowKey(row: MessageTableRow): string {
   return row.message.id;
 }
 
-/**
- * TODO: visually test this will various close reason lengths
- */
 function getCloseRowText(closeDetails: SocketCloseDetails): string {
   const label = messageTableCloseCodeItems.find((item) => item.code === closeDetails.code)?.label;
   const codeText = label ? `${closeDetails.code} ${label}` : `${closeDetails.code}`;

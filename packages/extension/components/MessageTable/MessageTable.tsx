@@ -29,9 +29,6 @@ import { copyToClipboard } from '@/utils/helpers';
 import { messageTableCloseCodeItems } from './messageTableCloseCodes';
 import { CloseRow } from './CloseRow';
 
-const TABLE_HEADER_HEIGHT = 32;
-const TABLE_BODY_ROW_HEIGHT = 25;
-
 type MessageTableRow =
   | { type: 'message'; message: SocketMessage }
   | { type: 'close'; displayText: string; timestampISO: string };
@@ -77,6 +74,9 @@ export function MessageTable() {
       });
     }
   }
+
+  const TABLE_HEADER_HEIGHT = 32;
+  const TABLE_BODY_ROW_HEIGHT = 25;
 
   const rowVirtualizer = useVirtualizer({
     count: rows.length,

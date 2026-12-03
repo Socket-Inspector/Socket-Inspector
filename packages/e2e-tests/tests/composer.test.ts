@@ -22,13 +22,15 @@ test('it can send a message to the server', async ({ page, harness, devtoolsPane
 
   await connection.server.expectMessages([toServer]);
   await connection.client.expectMessagesToStay([]);
-  await devtoolsPanel.assertTableMessages([{ text: toServer, direction: 'outgoing' }]);
+  await devtoolsPanel.assertTableMessages([
+    { type: 'message', text: toServer, direction: 'outgoing' },
+  ]);
 
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
   await devtoolsPanel.assertTableMessages([
-    { text: toServer, direction: 'outgoing' },
-    { text: 'pong', direction: 'incoming' },
+    { type: 'message', text: toServer, direction: 'outgoing' },
+    { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 });
 
@@ -52,7 +54,9 @@ test('it can send a message to the client', async ({ page, harness, devtoolsPane
 
   await connection.client.expectMessages([toClient]);
   await connection.server.expectMessagesToStay([]);
-  await devtoolsPanel.assertTableMessages([{ text: toClient, direction: 'incoming' }]);
+  await devtoolsPanel.assertTableMessages([
+    { type: 'message', text: toClient, direction: 'incoming' },
+  ]);
 });
 
 test('if the client replies to a custom message synchronously in its message listener, then the reply appears after the custom message in the table', async ({
@@ -80,8 +84,8 @@ test('if the client replies to a custom message synchronously in its message lis
   await connection.client.expectMessages(['ping']);
   await connection.server.expectMessages(['pong']);
   await devtoolsPanel.assertTableMessages([
-    { text: 'ping', direction: 'incoming' },
-    { text: 'pong', direction: 'outgoing' },
+    { type: 'message', text: 'ping', direction: 'incoming' },
+    { type: 'message', text: 'pong', direction: 'outgoing' },
   ]);
 });
 
@@ -137,7 +141,9 @@ test('correcting an empty payload error allows the message to be sent', async ({
   await devtoolsPanel.assertNoComposerErrors();
 
   await connection.client.expectMessages([toClient]);
-  await devtoolsPanel.assertTableMessages([{ text: toClient, direction: 'incoming' }]);
+  await devtoolsPanel.assertTableMessages([
+    { type: 'message', text: toClient, direction: 'incoming' },
+  ]);
 });
 
 test('it can still send a message when the websocket is paused', async ({
@@ -171,7 +177,9 @@ test('it can still send a message when the websocket is paused', async ({
   await devtoolsPanel.submitComposerMessage();
 
   await connection.server.expectMessages(['baseline ping', toServer]);
-  await devtoolsPanel.assertTableMessages([{ text: toServer, direction: 'outgoing' }]);
+  await devtoolsPanel.assertTableMessages([
+    { type: 'message', text: toServer, direction: 'outgoing' },
+  ]);
 
   await connection.server.send('blocked pong');
   await connection.client.expectMessagesToStay(['baseline pong']);
@@ -184,8 +192,8 @@ test('it can still send a message when the websocket is paused', async ({
 
   await connection.client.expectMessages(['baseline pong', toClient]);
   await devtoolsPanel.assertTableMessages([
-    { text: toServer, direction: 'outgoing' },
-    { text: toClient, direction: 'incoming' },
+    { type: 'message', text: toServer, direction: 'outgoing' },
+    { type: 'message', text: toClient, direction: 'incoming' },
   ]);
 });
 
@@ -237,5 +245,7 @@ test('it shows an error when sending a message on a closed socket', async ({
 
   await devtoolsPanel.assertComposerError('Cannot send a message on a closed socket');
   await connection.server.expectMessagesToStay([]);
-  await devtoolsPanel.assertTableMessages([]);
+  await devtoolsPanel.assertTableMessages([
+    { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
+  ]);
 });

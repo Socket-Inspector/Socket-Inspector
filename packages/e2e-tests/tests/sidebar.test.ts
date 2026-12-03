@@ -124,8 +124,8 @@ test('closing a socket from the client and opening a new one', async ({
 
   await sidebar.clickSocketLink({ url: initialConnection.url, status: 'Connected' });
   await devtoolsPanel.assertTableMessages([
-    { text: 'old_ping', direction: 'outgoing' },
-    { text: 'old_pong', direction: 'incoming' },
+    { type: 'message', text: 'old_ping', direction: 'outgoing' },
+    { type: 'message', text: 'old_pong', direction: 'incoming' },
   ]);
 
   await initialConnection.client.close();
@@ -143,14 +143,15 @@ test('closing a socket from the client and opening a new one', async ({
     { url: newConnection.url, status: 'Connected' },
   ]);
   await devtoolsPanel.assertTableMessages([
-    { text: 'old_ping', direction: 'outgoing' },
-    { text: 'old_pong', direction: 'incoming' },
+    { type: 'message', text: 'old_ping', direction: 'outgoing' },
+    { type: 'message', text: 'old_pong', direction: 'incoming' },
+    { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
   ]);
 
   await sidebar.clickSocketLink({ url: newConnection.url, status: 'Connected' });
   await devtoolsPanel.assertTableMessages([
-    { text: 'new_ping', direction: 'outgoing' },
-    { text: 'new_pong', direction: 'incoming' },
+    { type: 'message', text: 'new_ping', direction: 'outgoing' },
+    { type: 'message', text: 'new_pong', direction: 'incoming' },
   ]);
 });
 
@@ -174,8 +175,8 @@ test('closing a socket from the server and opening a new one', async ({
   await devtoolsPanel.bringToFront();
   await sidebar.clickSocketLink({ url: initialConnection.url, status: 'Connected' });
   await devtoolsPanel.assertTableMessages([
-    { text: 'old_ping', direction: 'outgoing' },
-    { text: 'old_pong', direction: 'incoming' },
+    { type: 'message', text: 'old_ping', direction: 'outgoing' },
+    { type: 'message', text: 'old_pong', direction: 'incoming' },
   ]);
 
   await initialConnection.server.close({ code: 4000, reason: 'server_shutting_down' });
@@ -193,14 +194,15 @@ test('closing a socket from the server and opening a new one', async ({
     { url: newConnection.url, status: 'Connected' },
   ]);
   await devtoolsPanel.assertTableMessages([
-    { text: 'old_ping', direction: 'outgoing' },
-    { text: 'old_pong', direction: 'incoming' },
+    { type: 'message', text: 'old_ping', direction: 'outgoing' },
+    { type: 'message', text: 'old_pong', direction: 'incoming' },
+    { type: 'close', text: 'Connection Closed: 4000 — server_shutting_down' },
   ]);
 
   await sidebar.clickSocketLink({ url: newConnection.url, status: 'Connected' });
   await devtoolsPanel.assertTableMessages([
-    { text: 'new_ping', direction: 'outgoing' },
-    { text: 'new_pong', direction: 'incoming' },
+    { type: 'message', text: 'new_ping', direction: 'outgoing' },
+    { type: 'message', text: 'new_pong', direction: 'incoming' },
   ]);
 });
 

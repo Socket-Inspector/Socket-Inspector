@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@socket-inspector/shadcn/Table';
 import { processJsonPayload } from '@/utils/payloadProcessors';
-import type { SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketCloseDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
 import { Badge } from '@socket-inspector/shadcn/Badge';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -26,9 +26,12 @@ import {
 import { TableActions, type MessageFilterOption } from './MessageTableActions';
 import { MessageDirectionIcon } from './MessageDirectionIcon';
 import { copyToClipboard } from '@/utils/helpers';
+import { messageTableCloseCodeItems } from './messageTableCloseCodes';
+import { CloseRow } from './CloseRow';
 
-const TABLE_HEADER_HEIGHT = 32;
-const TABLE_BODY_ROW_HEIGHT = 25;
+type MessageTableRow =
+  | { type: 'message'; message: SocketMessage }
+  | { type: 'close'; displayText: string; timestampISO: string };
 
 export function MessageTable() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -43,8 +46,10 @@ export function MessageTable() {
   const isPaused = selectedSocketDetails?.isPaused ?? false;
   const selectedSocketId = selectedSocketDetails?.id;
 
+  const matchesSearch = (text: string) => text.toLowerCase().includes(searchText.toLowerCase());
+
   const filteredMessages = querySelectedSocketMessages(socketState)
-    .filter((message) => message.payload.toLowerCase().includes(searchText.toLowerCase()))
+    .filter((message) => matchesSearch(message.payload))
     .filter(
       (message) =>
         filterValue === 'all' ||
@@ -52,8 +57,29 @@ export function MessageTable() {
         (filterValue === 'sent' && message.endpoints.destination === 'server'),
     );
 
+  const rows: Array<MessageTableRow> = filteredMessages.map((message) => ({
+    type: 'message',
+    message,
+  }));
+
+  if (selectedSocketDetails?.status === 'CLOSED') {
+    const closeDetails = selectedSocketDetails.closeDetails;
+    const closeRowText = getCloseRowText(closeDetails);
+    // the close row only has to match search text, not direction filter
+    if (matchesSearch(closeRowText)) {
+      rows.push({
+        type: 'close',
+        displayText: closeRowText,
+        timestampISO: closeDetails.timestampISO,
+      });
+    }
+  }
+
+  const TABLE_HEADER_HEIGHT = 32;
+  const TABLE_BODY_ROW_HEIGHT = 25;
+
   const rowVirtualizer = useVirtualizer({
-    count: filteredMessages.length,
+    count: rows.length,
     getScrollElement: () => {
       // If ScrollArea internals change, this selector may break; verify on upgrades.
       return containerRef.current?.querySelector('[data-slot="scroll-area-viewport"]') ?? null;
@@ -62,7 +88,10 @@ export function MessageTable() {
     scrollPaddingStart: TABLE_HEADER_HEIGHT,
     estimateSize: () => TABLE_BODY_ROW_HEIGHT,
     overscan: 10,
-    getItemKey: (index) => filteredMessages[index]?.id ?? index,
+    getItemKey: (index) => {
+      const row = rows[index];
+      return row ? getRowKey(row) : index;
+    },
   });
 
   const virtualItems = rowVirtualizer.getVirtualItems();
@@ -227,7 +256,7 @@ export function MessageTable() {
             tabIndex={0}
             aria-label="Captured Messages"
             aria-colcount={2}
-            aria-rowcount={filteredMessages.length + 1}
+            aria-rowcount={rows.length + 1}
             aria-multiselectable={false}
             aria-activedescendant={getActiveDescendant()}
             data-testid="message-table"
@@ -269,10 +298,21 @@ export function MessageTable() {
               )}
 
               {virtualItems.map((virtualRow) => {
-                const message = filteredMessages[virtualRow.index];
-                if (!message) {
+                const row = rows[virtualRow.index];
+                if (!row) {
                   return null;
                 }
+                if (row.type === 'close') {
+                  return (
+                    <CloseRow
+                      key={virtualRow.key}
+                      text={row.displayText}
+                      time={formatTimestamp(row.timestampISO)}
+                      ariaRowIndex={virtualRow.index + 2}
+                    ></CloseRow>
+                  );
+                }
+                const { message } = row;
                 return (
                   <ContextMenu key={virtualRow.key}>
                     <ContextMenuTrigger asChild>
@@ -380,4 +420,18 @@ function formatTimestamp(timestampISO: string): string {
 function payloadPreview(payload: string): string {
   const PREVIEW_MAX = 4000;
   return payload.length > PREVIEW_MAX ? `${payload.slice(0, PREVIEW_MAX)}…` : payload;
+}
+
+function getRowKey(row: MessageTableRow): string {
+  if (row.type === 'close') {
+    return 'CLOSE_ROW_KEY';
+  }
+  return row.message.id;
+}
+
+function getCloseRowText(closeDetails: SocketCloseDetails): string {
+  const label = messageTableCloseCodeItems.find((item) => item.code === closeDetails.code)?.label;
+  const codeText = label ? `${closeDetails.code} ${label}` : `${closeDetails.code}`;
+  const reasonText = closeDetails.reason ? ` — ${closeDetails.reason}` : '';
+  return `Connection Closed: ${codeText}${reasonText}`;
 }

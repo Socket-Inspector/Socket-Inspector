@@ -19,8 +19,8 @@ test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => 
   await connection.client.expectMessages(['pong 1']);
 
   await devtoolsPanel.assertTableMessages([
-    { text: 'ping 1', direction: 'outgoing' },
-    { text: 'pong 1', direction: 'incoming' },
+    { type: 'message', text: 'ping 1', direction: 'outgoing' },
+    { type: 'message', text: 'pong 1', direction: 'incoming' },
   ]);
 
   await devtoolsPanel.clearTableMessages();
@@ -43,7 +43,7 @@ test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => 
   await connection.client.expectMessages(['pong 1', 'pong 3']);
 
   await devtoolsPanel.assertTableMessages([
-    { text: 'ping 3', direction: 'outgoing' },
-    { text: 'pong 3', direction: 'incoming' },
+    { type: 'message', text: 'ping 3', direction: 'outgoing' },
+    { type: 'message', text: 'pong 3', direction: 'incoming' },
   ]);
 });

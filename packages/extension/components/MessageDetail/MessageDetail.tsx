@@ -1,5 +1,9 @@
 import { type SocketContext, useSocketContext } from '@/hooks/useSocketState/useSocketState';
-import { querySelectedMessage, querySelectedSocketMessages } from '@/hooks/useSocketState/queries';
+import {
+  querySelectedMessage,
+  querySelectedSocketDetails,
+  querySelectedSocketMessages,
+} from '@/hooks/useSocketState/queries';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailWebSocket } from './MessageDetailWebSocket';
@@ -30,6 +34,9 @@ type MessageDetailContentProps = {
 
 function MessageDetailContent({ socketState, dispatch }: MessageDetailContentProps) {
   if (querySelectedSocketMessages(socketState).length === 0) {
+    if (querySelectedSocketDetails(socketState)?.status === 'CLOSED') {
+      return <MessageDetailEmptyView headline="Connection closed"></MessageDetailEmptyView>;
+    }
     return (
       <MessageDetailEmptyView
         headline="No messages captured"

@@ -2,9 +2,17 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures';
 
 export type TableMessage = {
+  type: 'message';
   direction: 'outgoing' | 'incoming';
   text: string;
 };
+
+export type TableCloseRow = {
+  type: 'close';
+  text: string;
+};
+
+export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class DevtoolsPanelModel {
   public readonly page: Page;
@@ -39,7 +47,6 @@ export class DevtoolsPanelModel {
     });
     const isPaused = (await button.getAttribute('aria-label')) === 'Allow non-custom messages';
     await button.click();
-
     const expectedLabel = isPaused ? 'Block non-custom messages' : 'Allow non-custom messages';
     await expect(button).toHaveAttribute('aria-label', expectedLabel);
   }
@@ -66,7 +73,8 @@ export class DevtoolsPanelModel {
     });
   }
 
-  public async assertTableMessages(queries: Array<TableMessage>) {
+  /** Asserts the table shows exactly `queries`, in order. */
+  public async assertTableMessages(queries: Array<TableRowQuery>) {
     const rowLocators = this.locators.messageTableLocator.locator(
       'tbody tr:not([aria-hidden="true"])',
     );
@@ -76,12 +84,21 @@ export class DevtoolsPanelModel {
     for (let i = 0; i < queries.length; i++) {
       const query = queries[i];
       const rowLocator = rowLocators.nth(i);
-      const directionLocator = rowLocator.getByRole('img', {
-        name: query.direction,
-      });
 
-      await expect(rowLocator).toContainText(query.text);
-      await expect(directionLocator).toBeVisible();
+      if (query.type === 'close') {
+        await expect(rowLocator).toHaveAttribute('data-testid', 'message-table-close-row');
+        await expect(rowLocator.getByRole('gridcell').nth(0)).toHaveText(query.text);
+      } else {
+        const directionLocator = rowLocator.getByRole('img', {
+          name: query.direction,
+        });
+        await expect(rowLocator).toContainText(query.text);
+        await expect(directionLocator).toBeVisible();
+      }
+
+      // Table time format, e.g. 23:26:45.265
+      const TABLE_TIME_REGEX = /\d{2}:\d{2}:\d{2}\.\d{3}/;
+      await expect(rowLocator.getByRole('gridcell').nth(1)).toHaveText(TABLE_TIME_REGEX);
     }
   }
 
@@ -123,6 +140,9 @@ export class DevtoolsPanelModel {
   private getStaticLocators() {
     return {
       noMessagesCapturedText: this.page.getByText('No messages captured', {
+        exact: true,
+      }),
+      connectionClosedText: this.page.getByText('Connection closed', {
         exact: true,
       }),
       selectMessageText: this.page.getByText('Select a message', {

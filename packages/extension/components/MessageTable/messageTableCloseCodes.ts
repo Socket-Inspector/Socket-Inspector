@@ -15,5 +15,8 @@ export const messageTableCloseCodeItems: readonly Readonly<MessageTableCloseCode
   { code: 1009, label: 'Message Too Big' },
   { code: 1010, label: 'Mandatory Extension' },
   { code: 1011, label: 'Internal Error' },
+  { code: 1012, label: 'Service Restart' },
+  { code: 1013, label: 'Try Again Later' },
+  { code: 1014, label: 'Bad Gateway' },
   { code: 1015, label: 'TLS Handshake' },
 ];

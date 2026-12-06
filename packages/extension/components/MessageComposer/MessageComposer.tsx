@@ -5,18 +5,12 @@ import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessor
 import { cn } from '@socket-inspector/shadcn';
 import { querySelectedSocketDetails } from '@/hooks/useSocketState/queries';
 import type { monaco } from '@/entrypoints/devtools-panel/monaco-small';
-import { Braces } from 'lucide-react';
 import { useDevtoolsTheme } from '@/hooks/useDevtoolsTheme';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@socket-inspector/shadcn/Tooltip';
 import type { MessageComposerFormData } from '@/hooks/useSocketState/stateTypes';
+import { FormatButton } from './FormatButton';
 
 const getInitialFormValues = (): MessageComposerFormData => ({
   destination: 'client',
@@ -253,47 +247,5 @@ export function MessageComposer() {
         Send Message
       </Button>
     </form>
-  );
-}
-
-type FormatButtonProps = {
-  formatButtonRef: React.RefObject<HTMLButtonElement | null>;
-  disabled: boolean;
-  tooltipText: string;
-  onClick: () => void;
-};
-
-function FormatButton({ formatButtonRef, disabled, tooltipText, onClick }: FormatButtonProps) {
-  return (
-    <TooltipProvider>
-      <Tooltip delayDuration={500}>
-        <TooltipTrigger asChild>
-          <Button
-            className={cn(
-              'absolute -top-10 right-0 z-10 cursor-pointer',
-              disabled && 'cursor-not-allowed opacity-50',
-            )}
-            ref={formatButtonRef}
-            type="button"
-            aria-label="Format payload"
-            aria-disabled={disabled}
-            tabIndex={disabled ? -1 : 0}
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              if (disabled) {
-                return;
-              }
-              onClick();
-            }}
-          >
-            <Braces className="size-4"></Braces>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top" align="start" collisionPadding={{ right: 5 }}>
-          {tooltipText}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
   );
 }

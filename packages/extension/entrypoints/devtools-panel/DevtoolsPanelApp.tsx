@@ -9,7 +9,7 @@ import {
 import { useSocketContext } from '@/hooks/useSocketState/useSocketState';
 import { EmptySocketSelection } from '@/components/EmptySocketSelection';
 import { MessageTable } from '@/components/MessageTable/MessageTable';
-import { MessageComposer } from '@/components/MessageComposer';
+import { MessageComposer } from '@/components/MessageComposer/MessageComposer';
 import { MessageDetail } from '@/components/MessageDetail/MessageDetail';
 
 export default function DevtoolsPanelApp() {

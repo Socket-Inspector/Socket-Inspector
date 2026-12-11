@@ -16,7 +16,7 @@ catalog:
   typescript: ^7.0.2
   ws: ^8.22.1
 
-catalogMode: prefer
+catalogMode: manual
 
 engineStrict: true
 

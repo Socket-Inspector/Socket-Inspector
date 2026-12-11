@@ -2,7 +2,7 @@ import type { Browser } from '#imports';
 import { describe, beforeEach, vi, it, expect } from 'vitest';
 import { ServiceWorkerConnector } from '../serviceWorkerMessaging';
 import { createLogger } from '../customLogger';
-import { fakeBrowser } from 'wxt/testing';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { createDebugPacket } from '../packetFactory';
 import type { Packet, SocketDetailsPacket } from '../sharedTypes/sharedTypes';
 
@@ -87,6 +87,8 @@ describe('ServiceWorkerConnector', () => {
           return originalMockPort.port;
         } else if (connectCall === 2) {
           return reconnectedMockPort.port;
+        } else {
+          throw new Error('Unexpected runtime.connect() call');
         }
       });
 
@@ -147,6 +149,8 @@ describe('ServiceWorkerConnector', () => {
           return firstPort.port;
         } else if (connectCall === 2) {
           return secondPort.port;
+        } else {
+          throw new Error('Unexpected runtime.connect() call');
         }
       });
 
@@ -185,6 +189,8 @@ describe('ServiceWorkerConnector', () => {
           return firstPort.port;
         } else if (connectCall === 2) {
           return secondPort.port;
+        } else {
+          throw new Error('Unexpected runtime.connect() call');
         }
       });
 
@@ -224,6 +230,8 @@ describe('ServiceWorkerConnector', () => {
           return secondPort.port;
         } else if (connectCall === 3) {
           return thirdPort.port;
+        } else {
+          throw new Error('Unexpected runtime.connect() call');
         }
       });
 

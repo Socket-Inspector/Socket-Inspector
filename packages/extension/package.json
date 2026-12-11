@@ -44,7 +44,7 @@
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.3.4",
+    "vite": "^8.4.2",
     "vitest": "^5.0.3",
     "wxt": "^0.21.5"
   }

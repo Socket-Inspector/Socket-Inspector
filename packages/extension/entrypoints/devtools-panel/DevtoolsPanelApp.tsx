@@ -25,12 +25,10 @@ export default function DevtoolsPanelApp() {
   );
 }
 
-type AppPanelsLayout = 'two_column' | 'three_column';
-
 function AppPanels() {
   const { socketState } = useSocketContext();
   const breakpoint = useBreakpoint();
-  const layout: AppPanelsLayout = ['lg', 'xl', '2xl'].includes(breakpoint)
+  const layout = ['lg', 'xl', '2xl'].includes(breakpoint)
     ? 'three_column'
     : 'two_column';
 

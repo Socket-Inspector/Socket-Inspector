@@ -12,7 +12,6 @@ catalog:
   oxlint-tsgolint: ^7.0.2009
   react: 19.3.1
   react-dom: 19.3.1
-  rolldown: 1.2.13
   typescript: ^7.0.2
   ws: ^8.22.1
 

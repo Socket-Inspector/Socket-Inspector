@@ -11,9 +11,7 @@ import { browser } from '#imports';
  * onDisconnect callback is triggered with
  * runtime.lastError set.
  */
-export const touchLastError = () => {
-  browser.runtime.lastError;
-};
+export const touchLastError = () => browser.runtime.lastError;
 
 export const copyToClipboard = async (text: string): Promise<void> => {
   try {

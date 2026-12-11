@@ -11,26 +11,35 @@ import { EmptySocketSelection } from '@/components/EmptySocketSelection';
 import { MessageTable } from '@/components/MessageTable/MessageTable';
 import { MessageComposer } from '@/components/MessageComposer/MessageComposer';
 import { MessageDetail } from '@/components/MessageDetail/MessageDetail';
+import { SocketStateProvider } from '@/hooks/useSocketState/useSocketState.tsx';
+import { DevtoolsThemeProvider } from '@/hooks/useDevtoolsTheme.tsx';
+import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 
-export default function DevtoolsPanelApp() {
+export type DevtoolsPanelAppProps = {
+  serviceWorkerConnector: ServiceWorkerConnector;
+};
+
+export default function DevtoolsPanelApp({ serviceWorkerConnector }: DevtoolsPanelAppProps) {
   const sidebarStyle = {
     '--sidebar-width': '100%',
     '--sidebar-width-mobile': '100%',
   } as React.CSSProperties;
 
   return (
-    <SidebarProvider style={sidebarStyle}>
-      <AppPanels></AppPanels>
-    </SidebarProvider>
+    <DevtoolsThemeProvider>
+      <SocketStateProvider serviceWorkerConnector={serviceWorkerConnector}>
+        <SidebarProvider style={sidebarStyle}>
+          <AppPanels></AppPanels>
+        </SidebarProvider>
+      </SocketStateProvider>
+    </DevtoolsThemeProvider>
   );
 }
 
 function AppPanels() {
   const { socketState } = useSocketContext();
   const breakpoint = useBreakpoint();
-  const layout = ['lg', 'xl', '2xl'].includes(breakpoint)
-    ? 'three_column'
-    : 'two_column';
+  const layout = ['lg', 'xl', '2xl'].includes(breakpoint) ? 'three_column' : 'two_column';
 
   return (
     <div className="h-screen w-screen">

@@ -1,8 +1,7 @@
 import ReactDOM from 'react-dom/client';
-import App from './DevtoolsPanelApp.tsx';
+import DevtoolsPanelApp from './DevtoolsPanelApp.tsx';
 import { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import { browser } from '#imports';
-import { SocketStateProvider } from '@/hooks/useSocketState/useSocketState.tsx';
 
 /**
  * @see monaco: https://github.com/microsoft/monaco-editor
@@ -10,7 +9,6 @@ import { SocketStateProvider } from '@/hooks/useSocketState/useSocketState.tsx';
  */
 import { loader } from '@monaco-editor/react';
 import { monaco } from './monaco-small.ts';
-import { DevtoolsThemeProvider } from '@/hooks/useDevtoolsTheme.tsx';
 
 const tabId = import.meta.env.VITE_MOCK_TAB_ID
   ? parseInt(import.meta.env.VITE_MOCK_TAB_ID)
@@ -24,10 +22,6 @@ loader.config({ monaco });
 
 void loader.init().then(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
-    <DevtoolsThemeProvider>
-      <SocketStateProvider serviceWorkerConnector={serviceWorkerConnector}>
-        <App></App>
-      </SocketStateProvider>
-    </DevtoolsThemeProvider>,
+    <DevtoolsPanelApp serviceWorkerConnector={serviceWorkerConnector}></DevtoolsPanelApp>,
   );
 });

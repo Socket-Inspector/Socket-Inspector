@@ -1,8 +1,4 @@
 import ReactDOM from 'react-dom/client';
 import App from './PopupApp.tsx';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  // <React.StrictMode>
-  <App></App>,
-  // </React.StrictMode>,
-);
+ReactDOM.createRoot(document.getElementById('root')!).render(<App></App>);

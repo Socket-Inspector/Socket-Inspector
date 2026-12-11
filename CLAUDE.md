@@ -15,6 +15,8 @@ pnpm workspace with the following packages:
 - `packages/interceptor` - WebSocket interceptor used by the extension
 - `packages/e2e-tests` - e2e tests
 
+The catalog in `pnpm-workspace.yaml` is for dependencies consumed by multiple workspace packages. Do not add dependencies with only 1 consumer.
+
 ## Common Commands
 
 ```bash

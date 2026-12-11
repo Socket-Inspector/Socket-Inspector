@@ -2,11 +2,6 @@ import ReactDOM from 'react-dom/client';
 import DevtoolsPanelApp from './DevtoolsPanelApp.tsx';
 import { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import { browser } from '#imports';
-
-/**
- * @see monaco: https://github.com/microsoft/monaco-editor
- * @see monaco-react: https://github.com/suren-atoyan/monaco-react
- */
 import { loader } from '@monaco-editor/react';
 import { monaco } from './monaco-small.ts';
 

@@ -12,7 +12,7 @@ import { browser } from '#imports';
  * runtime.lastError set.
  */
 export const touchLastError = () => {
-   browser.runtime.lastError;
+  browser.runtime.lastError;
 };
 
 export const copyToClipboard = async (text: string): Promise<void> => {

@@ -5,7 +5,6 @@ import { browser } from '#imports';
 import { SocketStateProvider } from '@/hooks/useSocketState/useSocketState.tsx';
 
 /**
- * Monaco imports
  * @see monaco: https://github.com/microsoft/monaco-editor
  * @see monaco-react: https://github.com/suren-atoyan/monaco-react
  */

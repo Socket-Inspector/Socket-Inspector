@@ -25,12 +25,10 @@ loader.config({ monaco });
 
 void loader.init().then(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
-    // <React.StrictMode>
     <DevtoolsThemeProvider>
       <SocketStateProvider serviceWorkerConnector={serviceWorkerConnector}>
         <App></App>
       </SocketStateProvider>
     </DevtoolsThemeProvider>,
-    // </React.StrictMode>,
   );
 });

@@ -14,6 +14,12 @@ write_separator() {
 }
 
 # Pipeline functions
+install_dependencies() {
+    write_log "Installing dependencies..."
+    pnpm ci
+    write_log "Dependency installation successful ✅"
+}
+
 shell_linter() {
     write_log "Running the shell linter..."
     mise run lint:shell
@@ -92,6 +98,9 @@ print_build_success() {
 }
 
 # Pipeline
+
+install_dependencies
+write_separator
 
 shell_linter
 write_separator

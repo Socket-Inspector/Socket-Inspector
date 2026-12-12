@@ -19,7 +19,6 @@ export function SocketStatusIcon({ socketStatus }: SocketStatusIconProps) {
         <Circle
           className="text-green-500"
           fill="currentColor"
-          // fillOpacity={0.1}
           aria-label="Connected"
           strokeWidth={2}
         ></Circle>
@@ -30,8 +29,6 @@ export function SocketStatusIcon({ socketStatus }: SocketStatusIconProps) {
       <TooltipIcon tooltipText="Disconnected">
         <Ban
           className="text-red-400"
-          // fill="currentColor"
-          // fillOpacity={0.1}
           aria-label="Disconnected"
           strokeWidth={2}
         ></Ban>

@@ -19,7 +19,6 @@ export default defineConfig({
 
     if (mode === 'development') {
       // relax CSP for dev mode (need to allow vite dev server)
-      // TODO: try automatic browser startup now that this is added
       config['content_security_policy'] = {
         extension_pages:
           "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline' http://localhost:3000;",

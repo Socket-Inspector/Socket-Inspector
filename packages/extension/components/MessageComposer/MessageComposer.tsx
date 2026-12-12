@@ -12,16 +12,14 @@ import { Label } from '@socket-inspector/shadcn/Label';
 import type { MessageComposerFormData } from '@/hooks/useSocketState/stateTypes';
 import { FormatButton } from './FormatButton';
 
-const getInitialFormValues = (): MessageComposerFormData => ({
-  destination: 'client',
-  payloadType: 'json',
-  payload: '',
-});
-
 export function MessageComposer() {
   const theme = useDevtoolsTheme();
   const { socketState, dispatch, sendPacket } = useSocketContext();
-  const [formValues, setFormValues] = useState<MessageComposerFormData>(getInitialFormValues());
+  const [formValues, setFormValues] = useState<MessageComposerFormData>({
+    destination: 'client',
+    payloadType: 'json',
+    payload: '',
+  });
   const [formError, setFormError] = useState<string | null>(null);
 
   const selectedSocketId = socketState.selectedSocket?.id;

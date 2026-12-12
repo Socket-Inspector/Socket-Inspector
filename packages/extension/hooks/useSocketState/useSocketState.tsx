@@ -34,9 +34,9 @@ export function SocketStateProvider({
   }, [serviceWorkerConnector]);
 
   return (
-    <SocketStateContext.Provider value={{ socketState: state, dispatch, sendPacket }}>
+    <SocketStateContext value={{ socketState: state, dispatch, sendPacket }}>
       {children}
-    </SocketStateContext.Provider>
+    </SocketStateContext>
   );
 }
 

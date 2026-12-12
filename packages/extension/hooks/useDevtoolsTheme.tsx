@@ -14,7 +14,7 @@ export function DevtoolsThemeProvider({ children }: { children: React.ReactNode 
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
   }, [theme]);
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+  return <ThemeContext value={theme}>{children}</ThemeContext>;
 }
 
 export function useDevtoolsTheme(): Theme {

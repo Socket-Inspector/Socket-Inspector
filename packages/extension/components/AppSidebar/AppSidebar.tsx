@@ -17,12 +17,7 @@ import { SocketStatusIcon } from './SocketStatusIcon';
 import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';
 import { useId, useState } from 'react';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@socket-inspector/shadcn/Tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
 import { CloseSocketForm } from '@/components/CloseSocketForm/CloseSocketForm';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
@@ -90,19 +85,17 @@ function SocketConnectionMenuItem({ socket, isSelected, onSelect }: SocketConnec
         <span>{socket.url}</span>
       </SidebarMenuButton>
       <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-        <TooltipProvider>
-          <Tooltip delayDuration={500}>
-            <TooltipTrigger asChild>
-              <PopoverTrigger asChild>
-                <SidebarMenuAction className="hover:bg-primary/13 dark:hover:bg-primary/20 data-[state=open]:bg-primary/10 dark:data-[state=open]:bg-primary/13">
-                  <X className="h-4 w-4"></X>
-                  <span className="sr-only">Close connection to {socket.url}</span>
-                </SidebarMenuAction>
-              </PopoverTrigger>
-            </TooltipTrigger>
-            <TooltipContent>Close Connection</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <Tooltip delayDuration={500}>
+          <TooltipTrigger asChild>
+            <PopoverTrigger asChild>
+              <SidebarMenuAction className="hover:bg-primary/13 dark:hover:bg-primary/20 data-[state=open]:bg-primary/10 dark:data-[state=open]:bg-primary/13">
+                <X className="h-4 w-4"></X>
+                <span className="sr-only">Close connection to {socket.url}</span>
+              </SidebarMenuAction>
+            </PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent>Close Connection</TooltipContent>
+        </Tooltip>
         <PopoverContent
           side="right"
           align="start"

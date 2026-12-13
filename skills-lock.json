@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "chrome-extensions": {
+      "commit": "583b65a74d801452949eee62242c1e432b804b1e",
+      "computedHash": "802ef1e0135ebd69e0eec533914754ba8ed0f080af86e55400de6e7fb22e6bae",
+      "skillPath": "skills/chrome-extensions/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

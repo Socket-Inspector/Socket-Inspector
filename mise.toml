@@ -1,12 +1,16 @@
 [tools]
 jq = "1.8.2"
 node = "24.12.0"
+"npm:skills" = "1.10.1" # Vercel skills.sh CLI
 pnpm = "12.10.1"
 shellcheck = "0.11.0"
 
+[settings]
+npm.package_manager = "pnpm"
+
 [tasks.setup]
 description = "Prepare development environment"
-run = ["mise install", "pnpm install --frozen-lockfile", "pnpm --filter e2e-tests install-browsers"]
+run = ["mise install", "pnpm install --frozen-lockfile", "pnpm --filter e2e-tests install-browsers", "skills install"]
 
 [tasks."lint:shell"]
 description = "Lint shell scripts"

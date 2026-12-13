@@ -1,6 +1,6 @@
 # Extension Package
 
-Browser extension built with WXT
+Chrome extension built with WXT.
 
 ## Major Extension Components
 
@@ -28,14 +28,13 @@ Browser extension built with WXT
 - Sends and receives data to and from the `Isolated Content Script`
 - path: `entrypoints/mainWorld.content.ts`
 
-## React Guidelines
+## Coding Guidelines
 
 - This project uses the **React Compiler**, which provides rendering optimizations, eliminating the need for manual useMemo, useCallback, and React.memo
 - Components should follow follow WCAG 2.1 AA digital-accessibility guidelines
-- NEVER use `forwardRef` since it is no longer needed in React 19. Pass ref as a prop instead.
-- This project uses the shadcn component library from the `@socket-inspector/shadcn` workspace package (`packages/shadcn`). DO NOT modify these components unless told otherwise.
+- Min chrome version is defined in `wxt.config.ts`. Do not use APIs that require a higher chrome version.
 
-## Shadcn Components
+### Shadcn Components
 
 - The extension's UI is built using components from the `@socket-inspector/shadcn` package (`packages/shadcn`)
 - Import components by name, e.g. `import { Button } from '@socket-inspector/shadcn/Button';`

@@ -15,7 +15,7 @@ The catalog in `pnpm-workspace.yaml` is for dependencies consumed by multiple wo
 
 ## Coding Guidelines
 
-Socket Inspector must make its best effort avoid side-effects, unless the user explicitly choses to trigger a side effect via the extension's UI.
+Socket Inspector **must** make its best effort avoid side-effects, unless the user explicitly choses to trigger a side effect via the extension's UI.
 
 Don't write `switch` statements. Use if, else-if, else instead.
 

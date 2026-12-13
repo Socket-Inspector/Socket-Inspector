@@ -5,18 +5,6 @@ import background from '../background';
 import { createDebugPacket } from '@/utils/packetFactory';
 import type { ClearDevtoolsStatePacket } from '@/utils/sharedTypes/sharedTypes';
 
-/**
- * TODO:
- * add some test cases for the bugs we saw earlier
- *
- * tests for the early return != guards
- *
- * add some tests that include disconnecting and reconnecting
- *  e.g. opening and closing devtools
- *
- * write a test to simulate BF cache reconnections
- */
-
 describe('Extension Service Worker', () => {
   /**
    * Reference to the callback function passed to

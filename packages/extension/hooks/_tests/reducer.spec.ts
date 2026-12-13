@@ -519,11 +519,6 @@ describe('reducer', () => {
       expect(resultState).toEqual(initialState);
     });
 
-    /**
-     * TODO:
-     * is this basically the invariant for real devtools?:
-     *  only ever show a socket if the devtools were open when the socket connected
-     */
     describe('if a socket message arrives on a socket that is not stored in the sockets field', () => {
       /**
        * This covers the scenario where

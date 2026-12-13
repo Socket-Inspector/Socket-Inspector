@@ -23,13 +23,26 @@ Where possible, functions should take at most 2 parameters. Use an options objec
 
 Avoid using inline object types for function parameters or return types. Instead, define them as named types above the function. If the function is exported, then export these types too.
 
-## Quick Validation Commands
+## Validating Changes
 
-After making code changes, run these commands:
+### Fast Validation Commands
+
+These commands are fast, run them frequently:
 
 ```bash
 pnpm format
 pnpm lint:fix
 pnpm typecheck
 pnpm test:unit
+```
+
+## E2E Playwright Tests
+
+The E2E tests are moderate speed (~30 seconds). Don't run them constantly, but they are required for a coding task to be considered 'done'.
+
+```bash
+# build mock extension first
+pnpm prepare:e2e
+# run tests
+pnpm e2e
 ```

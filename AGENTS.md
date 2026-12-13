@@ -17,30 +17,15 @@ pnpm workspace with the following packages:
 
 The catalog in `pnpm-workspace.yaml` is for dependencies consumed by multiple workspace packages. Do not add dependencies with only 1 consumer.
 
-## Common Commands
+## Fast Validation Commands
+
+After making code changes, run these commands:
 
 ```bash
-# prepare development environment
-mise run setup
-
-# formatter
 pnpm format
-
-# linter
 pnpm lint:fix
-
-# type checker
 pnpm typecheck
-
-# unit tests
 pnpm test:unit
-
-# e2e tests
-pnpm prepare:e2e # build mock extension first
-pnpm e2e # run tests
-
-# full validation suite
-pnpm prepare:release
 ```
 
 ## Coding Guidelines

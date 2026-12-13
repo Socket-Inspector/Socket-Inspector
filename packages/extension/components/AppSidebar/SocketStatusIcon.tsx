@@ -27,11 +27,7 @@ export function SocketStatusIcon({ socketStatus }: SocketStatusIconProps) {
   } else if (socketStatus === 'CLOSED') {
     return (
       <TooltipIcon tooltipText="Disconnected">
-        <Ban
-          className="text-red-400"
-          aria-label="Disconnected"
-          strokeWidth={2}
-        ></Ban>
+        <Ban className="text-red-400" aria-label="Disconnected" strokeWidth={2}></Ban>
       </TooltipIcon>
     );
   }

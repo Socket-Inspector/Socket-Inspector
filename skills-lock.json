@@ -6,6 +6,13 @@
       "skillPath": "skills/chrome-extensions/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
+    },
+    "playwright-cli": {
+      "commit": "9d4d8e9a9070b2cb3438e64477b2f2674f52bce0",
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
     }
   },
   "version": 2

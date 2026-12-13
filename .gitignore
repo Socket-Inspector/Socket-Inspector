@@ -35,4 +35,5 @@ packages/interceptor/output
 
 # skills:start
 .agents/skills/chrome-extensions/
+.agents/skills/playwright-cli/
 # skills:end

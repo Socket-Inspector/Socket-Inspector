@@ -10,7 +10,7 @@ npm.package_manager = "pnpm"
 
 [tasks.setup]
 description = "Prepare development environment"
-run = ["mise install", "pnpm install --frozen-lockfile", "pnpm --filter e2e-tests install-browsers"]
+run = ["mise install", "pnpm install --frozen-lockfile", "pnpm --filter e2e-tests install-browsers", "skills install"]
 
 [tasks."lint:shell"]
 description = "Lint shell scripts"

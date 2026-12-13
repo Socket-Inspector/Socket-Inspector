@@ -2,7 +2,7 @@ packages:
   - packages/*
 
 catalog:
-  '@playwright/test': ^1.57.0
+  '@playwright/test': ^1.66.0
   '@types/node': ^24.0.0
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0

@@ -8,12 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@socket-inspector/shadcn/Select';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@socket-inspector/shadcn/Tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
 
 export type MessageFilterOption = 'all' | 'sent' | 'received';
 
@@ -38,45 +33,41 @@ export function TableActions({
 }: TableActionsProps) {
   return (
     <div className="bg-background/95 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-10 flex items-center gap-1 border-b px-2 py-1 backdrop-blur">
-      <TooltipProvider>
-        <Tooltip delayDuration={500}>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-muted-foreground h-6 w-6"
-              onClick={() => {
-                onPauseToggle();
-              }}
-              aria-label={isPaused ? 'Allow non-custom messages' : 'Block non-custom messages'}
-            >
-              {isPaused ? <Play className="h-4 w-4"></Play> : <Pause className="h-4 w-4"></Pause>}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {isPaused ? 'Allow non-custom messages' : 'Block non-custom messages'}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip delayDuration={500}>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground h-6 w-6"
+            onClick={() => {
+              onPauseToggle();
+            }}
+            aria-label={isPaused ? 'Allow non-custom messages' : 'Block non-custom messages'}
+          >
+            {isPaused ? <Play className="h-4 w-4"></Play> : <Pause className="h-4 w-4"></Pause>}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          {isPaused ? 'Allow non-custom messages' : 'Block non-custom messages'}
+        </TooltipContent>
+      </Tooltip>
 
-      <TooltipProvider>
-        <Tooltip delayDuration={500}>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-muted-foreground h-6 w-6"
-              onClick={() => {
-                onClear();
-              }}
-              aria-label="Clear messages from table"
-            >
-              <Ban className="h-4 w-4"></Ban>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Clear messages from table</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Tooltip delayDuration={500}>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground h-6 w-6"
+            onClick={() => {
+              onClear();
+            }}
+            aria-label="Clear messages from table"
+          >
+            <Ban className="h-4 w-4"></Ban>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Clear messages from table</TooltipContent>
+      </Tooltip>
 
       <Select
         value={filterValue}

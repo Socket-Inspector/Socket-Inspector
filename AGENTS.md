@@ -52,5 +52,5 @@ pnpm --filter e2e-tests test:ci
 The `packages/interceptor` Playwright tests are also moderate speed. They're only required for interceptor changes.
 
 ```bash
-pnpm test:interceptor
+pnpm --filter @socket-inspector/interceptor test:ci
 ```

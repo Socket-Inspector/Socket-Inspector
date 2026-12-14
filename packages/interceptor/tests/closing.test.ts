@@ -1,4 +1,4 @@
-import { expect, test } from './harness';
+import { expect, type HarnessWindow, test } from './harness';
 import type {
   ClientSocket,
   ServerSocket,
@@ -206,9 +206,18 @@ test('close fails once the page has started closing', async ({ client, server, i
     server,
     interceptor,
   });
-  await clientSocket.close({ code: 4000, reason: 'page' });
   const alreadyClosing = { ok: false, error: 'ALREADY_CLOSING' };
-  expect(await intercepted.close({ code: 1008 })).toEqual(alreadyClosing);
+  // Run in the same task: on loopback the close handshake finishes almost at once.
+  const pageSocket = await clientSocket.getHandle();
+  const whileClosing = await pageSocket.evaluate((ws, id) => {
+    const socket = (window as unknown as HarnessWindow).__harnessConsumer?.sockets[id];
+    ws.close(4000, 'page');
+    return {
+      readyState: socket?.readyState,
+      result: socket?.close({ code: 1008 }),
+    };
+  }, intercepted.id);
+  expect(whileClosing).toEqual({ readyState: 2, result: alreadyClosing });
 
   expect(await serverSocket.waitForClose()).toEqual({ code: 4000, reason: 'page' });
   // The page's own close is not rewritten.
@@ -227,9 +236,21 @@ test("after the consumer closes, the page's close() changes nothing", async ({
     server,
     interceptor,
   });
-  expect(await intercepted.close({ code: 4001, reason: 'consumer' })).toEqual({ ok: true });
-  expect(await intercepted.close({ code: 4002 })).toEqual({ ok: false, error: 'ALREADY_CLOSING' });
-  await clientSocket.close({ code: 4003, reason: 'page' });
+  // Run in the same task: on loopback the close handshake finishes almost at once.
+  const pageSocket = await clientSocket.getHandle();
+  const whileClosing = await pageSocket.evaluate((ws, id) => {
+    const socket = (window as unknown as HarnessWindow).__harnessConsumer?.sockets[id];
+    const first = socket?.close({ code: 4001, reason: 'consumer' });
+    const readyState = socket?.readyState;
+    const second = socket?.close({ code: 4002 });
+    ws.close(4003, 'page');
+    return { first, readyState, second };
+  }, intercepted.id);
+  expect(whileClosing).toEqual({
+    first: { ok: true },
+    readyState: 2,
+    second: { ok: false, error: 'ALREADY_CLOSING' },
+  });
 
   expect(await serverSocket.waitForClose()).toEqual({ code: 4001, reason: 'consumer' });
   const pageDetails = await clientSocket.waitForClose();

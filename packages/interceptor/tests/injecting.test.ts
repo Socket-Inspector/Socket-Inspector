@@ -205,9 +205,18 @@ test('injecting fails safely unless the socket is open', async ({
   const serverSocket = await server.waitForConnection();
   await clientSocket.waitForOpen();
   await intercepted.waitForOpen();
-  await clientSocket.close();
-  expect(await intercepted.sendToServer('while closing')).toEqual(notOpen);
-  expect(await intercepted.sendToClient('while closing')).toEqual(notOpen);
+  // Run in the same task: on loopback the close handshake finishes almost at once.
+  const pageSocket = await clientSocket.getHandle();
+  const whileClosing = await pageSocket.evaluate((ws, id) => {
+    const socket = (window as unknown as HarnessWindow).__harnessConsumer?.sockets[id];
+    ws.close();
+    return {
+      readyState: socket?.readyState,
+      toServer: socket?.sendToServer('while closing'),
+      toClient: socket?.sendToClient('while closing'),
+    };
+  }, intercepted.id);
+  expect(whileClosing).toEqual({ readyState: 2, toServer: notOpen, toClient: notOpen });
 
   await serverSocket.waitForClose();
   await clientSocket.waitForClose();

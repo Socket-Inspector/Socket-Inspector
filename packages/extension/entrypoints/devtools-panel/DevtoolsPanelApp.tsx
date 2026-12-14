@@ -50,6 +50,6 @@ function AppPanels() {
               pane: <EmptySocketSelection hasSockets={socketState.sockets.length > 0} />,
             }
       }
-    />
+    ></PanelLayout>
   );
 }

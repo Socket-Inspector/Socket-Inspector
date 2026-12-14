@@ -54,5 +54,5 @@ pnpm --filter e2e-tests test
 The `packages/interceptor` Playwright tests are only required for interceptor changes.
 
 ```bash
-pnpm --filter @socket-inspector/interceptor test:ci
+pnpm --filter @socket-inspector/interceptor test
 ```

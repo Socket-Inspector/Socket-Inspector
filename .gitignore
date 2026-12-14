@@ -32,6 +32,7 @@ test-results
 test-results/
 packages/e2e-tests/output
 packages/interceptor/output
+packages/e2e-tests/.playwright-cli
 
 # skills:start
 .agents/skills/chrome-extensions/

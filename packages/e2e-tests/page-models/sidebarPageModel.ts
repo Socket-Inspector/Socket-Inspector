@@ -51,11 +51,16 @@ export class SidebarPageModel {
       ).toBeVisible();
     }
   }
-  public async clickSocketCloseButton(url: string, index: number = 0) {
-    await this.locators.sidebarNav
+  public locateSocketCloseButton(url: string, index: number = 0): Locator {
+    return this.locators.sidebarNav
       .getByRole('button', { name: `Close connection to ${url}`, exact: true })
-      .nth(index)
-      .click();
+      .nth(index);
+  }
+  public async clickSocketCloseButton(url: string, index: number = 0) {
+    await this.locateSocketCloseButton(url, index).click();
+  }
+  public async hoverSocketCloseButton(url: string, index: number = 0) {
+    await this.locateSocketCloseButton(url, index).hover();
   }
   private getStaticLocators() {
     return {
@@ -69,6 +74,10 @@ export class SidebarPageModel {
         exact: true,
       }),
       selectWebsocketText: this.page.getByText('Select a WebSocket', {
+        exact: true,
+      }),
+      closeConnectionTooltip: this.page.getByRole('tooltip', {
+        name: 'Close Connection',
         exact: true,
       }),
     };

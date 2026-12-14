@@ -1,5 +1,5 @@
 import { useSocketContext } from '@/hooks/useSocketState/useSocketState';
-import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
 import { querySelectedSocketDetails } from '@/hooks/useSocketState/queries';
@@ -99,7 +99,7 @@ export function MessageComposer() {
     <form
       className="@container flex h-full min-h-0 w-full flex-col p-3"
       aria-labelledby="composer-heading"
-      onSubmit={(e: FormEvent) => {
+      onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
       }}

@@ -2,7 +2,6 @@ import { useSocketContext } from '@/hooks/useSocketState/useSocketState';
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
-import { cn } from '@socket-inspector/shadcn';
 import { querySelectedSocketDetails } from '@/hooks/useSocketState/queries';
 import type { monaco } from '@/entrypoints/devtools-panel/monaco-small';
 import { useDevtoolsTheme } from '@/hooks/useDevtoolsTheme';
@@ -111,15 +110,9 @@ export function MessageComposer() {
 
       <div className="mb-5 grid grid-cols-1 gap-4 @sm:grid-cols-2">
         <div className="grid gap-2">
-          {/* Using same styles as shadcn <Label> */}
-          <h3
-            id="destination-heading"
-            className={cn(
-              'flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
-            )}
-          >
-            Destination
-          </h3>
+          <Label asChild>
+            <h3 id="destination-heading">Destination</h3>
+          </Label>
           <RadioGroup
             className="flex flex-row"
             aria-labelledby="destination-heading"
@@ -145,15 +138,9 @@ export function MessageComposer() {
         </div>
 
         <div className="grid gap-2">
-          {/* Using same styles as shadcn <Label> */}
-          <h3
-            id="payload-type-heading"
-            className={cn(
-              'flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
-            )}
-          >
-            Payload Type
-          </h3>
+          <Label asChild>
+            <h3 id="payload-type-heading">Payload Type</h3>
+          </Label>
           <RadioGroup
             className="flex flex-row"
             aria-labelledby="payload-type-heading"

@@ -13,6 +13,8 @@ pnpm workspace with the following packages:
 
 The catalog in `pnpm-workspace.yaml` is for dependencies consumed by multiple workspace packages. Do not add dependencies with only 1 consumer.
 
+Development environment configuration is specified in `mise.toml`
+
 ## Coding Guidelines
 
 Socket Inspector **must** make its best effort avoid side-effects, unless the user explicitly choses to trigger a side effect via the extension's UI.
@@ -36,7 +38,7 @@ pnpm typecheck
 pnpm test:unit
 ```
 
-## E2E Playwright Tests
+### Playwright Tests
 
 The `packages/e2e-tests` tests are moderate speed (~30 seconds). Don't run them constantly, but they are required for a coding task to be considered 'done'.
 
@@ -46,8 +48,6 @@ pnpm --filter socket-inspector build:mock
 # run tests
 pnpm --filter e2e-tests test
 ```
-
-## Interceptor Playwright Tests
 
 The `packages/interceptor` Playwright tests are also moderate speed. They're only required for interceptor changes.
 

@@ -18,12 +18,33 @@ export type SinglePaneContent = {
   pane: ReactNode;
 };
 
-export type PanelLayoutContent = ThreePaneContent | SinglePaneContent;
-
 export type PanelLayoutProps = {
   leftSidebar: ReactNode;
-  content: PanelLayoutContent;
+  content: ThreePaneContent | SinglePaneContent;
 };
+
+export function PanelLayout({ leftSidebar, content }: PanelLayoutProps): ReactNode {
+  const breakpoint = useBreakpoint();
+  const isWideViewport = ['lg', 'xl', '2xl'].includes(breakpoint);
+
+  return (
+    <div className="h-screen w-screen">
+      <ResizablePanelGroup direction="horizontal">
+        <ResizablePanel id="left-sidebar-panel" order={1} defaultSize={20} minSize={2}>
+          {leftSidebar}
+        </ResizablePanel>
+        <ResizableHandle />
+        {content.layout === 'three-pane' ? (
+          <ThreePanePanels content={content} isWideViewport={isWideViewport} />
+        ) : (
+          <ResizablePanel id="content-panel" order={2} defaultSize={80} minSize={2}>
+            {content.pane}
+          </ResizablePanel>
+        )}
+      </ResizablePanelGroup>
+    </div>
+  );
+}
 
 type ThreePanePanelsProps = {
   content: ThreePaneContent;
@@ -76,28 +97,5 @@ function ThreePanePanels({ content, isWideViewport }: ThreePanePanelsProps): Rea
         </>
       )}
     </>
-  );
-}
-
-export function PanelLayout({ leftSidebar, content }: PanelLayoutProps): ReactNode {
-  const breakpoint = useBreakpoint();
-  const isWideViewport = ['lg', 'xl', '2xl'].includes(breakpoint);
-
-  return (
-    <div className="h-screen w-screen">
-      <ResizablePanelGroup direction="horizontal">
-        <ResizablePanel id="left-sidebar-panel" order={1} defaultSize={20} minSize={2}>
-          {leftSidebar}
-        </ResizablePanel>
-        <ResizableHandle />
-        {content.layout === 'three-pane' ? (
-          <ThreePanePanels content={content} isWideViewport={isWideViewport} />
-        ) : (
-          <ResizablePanel id="content-panel" order={2} defaultSize={80} minSize={2}>
-            {content.pane}
-          </ResizablePanel>
-        )}
-      </ResizablePanelGroup>
-    </div>
   );
 }

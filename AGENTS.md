@@ -44,7 +44,7 @@ The `packages/e2e-tests` tests are moderate speed (~30 seconds). Don't run them 
 # build mock extension first
 pnpm --filter socket-inspector build:mock
 # run tests
-pnpm --filter e2e-tests test:ci
+pnpm --filter e2e-tests test
 ```
 
 ## Interceptor Playwright Tests

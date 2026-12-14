@@ -40,7 +40,9 @@ pnpm test:unit
 
 ### Playwright Tests
 
-The `packages/e2e-tests` tests are moderate speed (~30 seconds). Don't run them constantly, but they are required for a coding task to be considered 'done'.
+The Playwright tests are moderate speed (~30 seconds). Don't run them constantly.
+
+The `packages/e2e-tests` are required for a coding task to be considered 'done'.
 
 ```bash
 # build mock extension first
@@ -49,7 +51,7 @@ pnpm --filter socket-inspector build:mock
 pnpm --filter e2e-tests test
 ```
 
-The `packages/interceptor` Playwright tests are also moderate speed. They're only required for interceptor changes.
+The `packages/interceptor` Playwright tests are only required for interceptor changes.
 
 ```bash
 pnpm --filter @socket-inspector/interceptor test:ci

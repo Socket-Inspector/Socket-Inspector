@@ -33,11 +33,12 @@ export default function DevtoolsPanelApp({ serviceWorkerConnector }: DevtoolsPan
 
 function AppPanels() {
   const { socketState } = useSocketContext();
+  const isSocketSelected = Boolean(socketState.selectedSocket);
   return (
     <PanelLayout
       leftSidebar={<AppSidebar />}
       content={
-        socketState.selectedSocket
+        isSocketSelected
           ? {
               layout: 'three-pane',
               top: <MessageTable />,

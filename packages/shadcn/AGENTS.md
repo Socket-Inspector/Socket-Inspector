@@ -9,8 +9,6 @@ shadcn components used by the Socket Inspector extension, published in the works
 - `src/hooks` - hooks used internally by the components
 - `src/styles.css` - Tailwind theme tokens and base styles, imported as `@socket-inspector/shadcn/styles.css`
 
-The package ships TypeScript source with no build step. The extension's Vite build compiles it.
-
 ## Guidelines
 
 - Do not modify these components unless absolutely necessary

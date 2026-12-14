@@ -9,6 +9,8 @@ export default defineConfig<HarnessOptions>({
   retries: 0,
   reporter: [['html', { outputFolder: 'output/playwright-report', open: 'never' }]],
   use: {
+    // headless by default. USE_HEADED must be provided for headed
+    headless: !process.env.USE_HEADED,
     trace: 'retain-on-failure',
     // Chrome only exposes `SharedArrayBuffer` to cross-origin-isolated pages. This flag
     // exposes it on the plain test page too, for the `send()` parity tests.

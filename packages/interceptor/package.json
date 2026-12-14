@@ -8,7 +8,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p src && tsc --noEmit",
     "test": "playwright test",
-    "test:ui": "playwright test --ui",
+    "test:ui": "USE_HEADED=true playwright test --ui",
     "test:ci": "CI=true playwright test",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"

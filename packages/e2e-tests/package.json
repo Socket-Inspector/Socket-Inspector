@@ -5,7 +5,8 @@
   "scripts": {
     "install-browsers": "playwright install --no-shell chromium",
     "test": "playwright test",
-    "test:ui": "playwright test --ui",
+    "test:ui": "USE_HEADED=true playwright test --ui",
+    "test:debug": "playwright test --debug=cli",
     "test:ci": "CI=true playwright test",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",

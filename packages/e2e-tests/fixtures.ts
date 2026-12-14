@@ -14,7 +14,8 @@ export const test = base.extend<{
   context: async ({}, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
-      headless: !!process.env.CI,
+      // headless by default. USE_HEADED must be provided for headed
+      headless: !process.env.USE_HEADED,
       args: [
         `--disable-extensions-except=${pathToExtension}`,
         `--load-extension=${pathToExtension}`,

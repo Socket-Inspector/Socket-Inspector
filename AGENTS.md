@@ -2,10 +2,6 @@
 
 Socket Inspector is a Chrome DevTools extension that enables the user to debug WebSocket connections on a host page.
 
-## General Principles
-
-Socket Inspector must make its best effort avoid side-effects, unless the user explicitly choses to trigger a side effect via the extension's UI.
-
 ## Monorepo Structure
 
 pnpm workspace with the following packages:
@@ -17,36 +13,46 @@ pnpm workspace with the following packages:
 
 The catalog in `pnpm-workspace.yaml` is for dependencies consumed by multiple workspace packages. Do not add dependencies with only 1 consumer.
 
-## Common Commands
-
-```bash
-# prepare development environment
-mise run setup
-
-# formatter
-pnpm format
-
-# linter
-pnpm lint:fix
-
-# type checker
-pnpm typecheck
-
-# unit tests
-pnpm test:unit
-
-# e2e tests
-pnpm prepare:e2e # build mock extension first
-pnpm e2e # run tests
-
-# full validation suite
-pnpm prepare:release
-```
+Development environment configuration is specified in `mise.toml`
 
 ## Coding Guidelines
+
+Socket Inspector **must** make its best effort avoid side-effects, unless the user explicitly choses to trigger a side effect via the extension's UI.
 
 Don't write `switch` statements. Use if, else-if, else instead.
 
 Where possible, functions should take at most 2 parameters. Use an options object instead of more positional parameters.
 
 Avoid using inline object types for function parameters or return types. Instead, define them as named types above the function. If the function is exported, then export these types too.
+
+## Validating Changes
+
+### Fast Validation Commands
+
+These commands are fast, run them frequently:
+
+```bash
+pnpm format
+pnpm lint:fix
+pnpm typecheck
+pnpm test:unit
+```
+
+### Playwright Tests
+
+The Playwright tests are moderate speed (~30 seconds). Don't run them constantly.
+
+The `packages/e2e-tests` are required for a coding task to be considered 'done'.
+
+```bash
+# build mock extension first
+pnpm --filter socket-inspector build:mock
+# run tests
+pnpm --filter e2e-tests test
+```
+
+The `packages/interceptor` Playwright tests are only required for interceptor changes.
+
+```bash
+pnpm --filter @socket-inspector/interceptor test
+```

@@ -20,6 +20,7 @@
     "prepare:release": "bash ./shell-scripts/release-pipeline.sh"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2"
   },

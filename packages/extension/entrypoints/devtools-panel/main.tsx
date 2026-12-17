@@ -3,15 +3,15 @@ import { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import { browser } from '#imports';
 import { loader } from '@monaco-editor/react';
 import { monaco } from './monaco-small.ts';
-import { AppSidebar } from './components/AppSidebar/AppSidebar';
+import { AppSidebar } from './features/AppSidebar/AppSidebar.tsx';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { SocketStateProvider, useSocketContext } from './hooks/useSocketState/useSocketState.tsx';
-import { EmptySocketSelection } from './components/EmptySocketSelection';
-import { MessageTable } from './components/MessageTable/MessageTable';
-import { MessageComposer } from './components/MessageComposer/MessageComposer';
-import { MessageDetail } from './components/MessageDetail/MessageDetail';
+import { EmptySocketSelection } from './features/EmptySocketSelection.tsx';
+import { MessageTable } from './features/MessageTable/MessageTable.tsx';
+import { MessageComposer } from './features/MessageComposer/MessageComposer.tsx';
+import { MessageDetail } from './features/MessageDetail/MessageDetail.tsx';
 import { DevtoolsThemeProvider } from './hooks/useDevtoolsTheme.tsx';
-import { PanelLayout } from './components/PanelLayout';
+import { PanelLayout } from './features/PanelLayout.tsx';
 
 const tabId = import.meta.env.VITE_MOCK_TAB_ID
   ? parseInt(import.meta.env.VITE_MOCK_TAB_ID)

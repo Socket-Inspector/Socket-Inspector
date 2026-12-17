@@ -4,7 +4,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@socket-inspector/shadcn/Resizable';
-import { useBreakpoint } from '../hooks/useBreakpoint';
+import { useBreakpoint } from './useBreakpoint';
 
 export type ThreePaneContent = {
   layout: 'three-pane';

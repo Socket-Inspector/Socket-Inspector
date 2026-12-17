@@ -3,7 +3,7 @@ import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { SocketStateProvider, useSocketContext } from '../hooks/useSocketState/useSocketState.tsx';
 import { DevtoolsThemeProvider } from '../hooks/useDevtoolsTheme.tsx';
 import { AppSidebar } from '../features/AppSidebar/AppSidebar.tsx';
-import { EmptySocketSelection } from '../features/EmptySocketSelection.tsx';
+import { EmptySocketSelection } from './EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
 import { MessageComposer } from '../features/MessageComposer/MessageComposer.tsx';
 import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';

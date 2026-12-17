@@ -4,7 +4,7 @@ import type { CloseSocketFormCloseCode } from './closeSocketFormCloseCodes';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { CloseReasonInput } from './CloseReasonInput';
 import { FieldGroup } from '@socket-inspector/shadcn/Field';
-import { useSocketContext } from '../../hooks/useSocketState/useSocketState';
+import { useSocketContext } from '../../../hooks/useSocketState/useSocketState';
 import type { CloseConnectionPacket, SocketDetails } from '@/utils/sharedTypes/sharedTypes';
 
 type CloseSocketFormState = {

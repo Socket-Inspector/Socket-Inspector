@@ -18,7 +18,7 @@ import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';
 import { useId, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
-import { CloseSocketForm } from '../CloseSocketForm/CloseSocketForm';
+import { CloseSocketForm } from './CloseSocketForm/CloseSocketForm';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
 export function AppSidebar() {

@@ -1,8 +1,11 @@
+import ReactDOM from 'react-dom/client';
 import { AppIcon } from '@/components/SocketInspectorIcon';
 import { Separator } from '@socket-inspector/shadcn/Separator';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
-export default function App() {
+ReactDOM.createRoot(document.getElementById('root')!).render(<PopupApp></PopupApp>);
+
+function PopupApp() {
   return (
     <main className="flex w-[250px] flex-col items-center p-4">
       <div className="ml-2 flex items-center gap-2 self-start">

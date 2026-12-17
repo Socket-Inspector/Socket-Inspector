@@ -1,4 +1,4 @@
-import { useSocketContext } from '@/hooks/useSocketState/useSocketState';
+import { useSocketContext } from '../../hooks/useSocketState/useSocketState';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import {
@@ -22,7 +22,7 @@ import {
 import {
   querySelectedSocketMessages,
   querySelectedSocketDetails,
-} from '@/hooks/useSocketState/queries';
+} from '../../hooks/useSocketState/queries';
 import { TableActions, type MessageFilterOption } from './MessageTableActions';
 import { MessageDirectionIcon } from './MessageDirectionIcon';
 import { copyToClipboard } from '@/utils/helpers';

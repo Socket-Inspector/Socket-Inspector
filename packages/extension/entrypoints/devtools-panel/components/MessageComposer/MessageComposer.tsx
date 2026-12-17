@@ -1,14 +1,14 @@
-import { useSocketContext } from '@/hooks/useSocketState/useSocketState';
+import { useSocketContext } from '../../hooks/useSocketState/useSocketState';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
-import { querySelectedSocketDetails } from '@/hooks/useSocketState/queries';
-import type { monaco } from '@/entrypoints/devtools-panel/monaco-small';
-import { useDevtoolsTheme } from '@/hooks/useDevtoolsTheme';
+import { querySelectedSocketDetails } from '../../hooks/useSocketState/queries';
+import type { monaco } from '../../monaco-small';
+import { useDevtoolsTheme } from '../../hooks/useDevtoolsTheme';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';
-import type { MessageComposerFormData } from '@/hooks/useSocketState/stateTypes';
+import type { MessageComposerFormData } from '../../hooks/useSocketState/stateTypes';
 import { FormatButton } from './FormatButton';
 
 export function MessageComposer() {

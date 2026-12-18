@@ -1,5 +1,5 @@
 import type { SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
-import type { SocketIOConnection, SocketState } from './stateTypes';
+import type { SocketState } from './stateTypes';
 
 export const querySelectedSocketDetails = (state: SocketState): SocketDetails | undefined => {
   if (!state.selectedSocket) {
@@ -32,24 +32,4 @@ export const querySelectedMessage = (state: SocketState): SocketMessage | undefi
   return querySelectedSocketMessages(state).find(
     (message) => message.id === selectedSocket.selectedMessageId,
   );
-};
-
-export type SocketIODetails =
-  | { isSocketIOConnection: false }
-  | { isSocketIOConnection: true; socketIOConnection: SocketIOConnection };
-
-export const querySelectedSocketIODetails = (state: SocketState): SocketIODetails => {
-  const { selectedSocket } = state;
-
-  if (!selectedSocket) {
-    return { isSocketIOConnection: false };
-  }
-
-  const socketIO = state.socketIOConnections[selectedSocket.id];
-
-  if (!socketIO) {
-    return { isSocketIOConnection: false };
-  }
-
-  return { isSocketIOConnection: true, socketIOConnection: socketIO };
 };

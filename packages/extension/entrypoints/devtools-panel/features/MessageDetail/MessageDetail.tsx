@@ -1,4 +1,4 @@
-import { type SocketContext, useSocketState } from '../../state/useSocketState';
+import type { SocketDispatch, SocketState } from '../../state/stateTypes';
 import {
   querySelectedMessage,
   querySelectedSocketDetails,
@@ -10,9 +10,12 @@ import { MessageDetailWebSocket } from './MessageDetailWebSocket';
 import { copyToClipboard } from '@/utils/helpers';
 import { processJsonPayload } from '@/utils/payloadProcessors';
 
-export function MessageDetail() {
-  const { socketState, dispatch } = useSocketState();
+export type MessageDetailProps = {
+  socketState: SocketState;
+  dispatch: SocketDispatch;
+};
 
+export function MessageDetail({ socketState, dispatch }: MessageDetailProps) {
   if (!socketState.selectedSocket) {
     return null;
   }
@@ -28,8 +31,8 @@ export function MessageDetail() {
 }
 
 type MessageDetailContentProps = {
-  socketState: SocketContext['socketState'];
-  dispatch: SocketContext['dispatch'];
+  socketState: SocketState;
+  dispatch: SocketDispatch;
 };
 
 function MessageDetailContent({ socketState, dispatch }: MessageDetailContentProps) {

@@ -30,11 +30,7 @@ export function App({ serviceWorkerConnector }: AppProps) {
   );
 }
 
-type AppContentProps = {
-  theme: Theme;
-};
-
-function AppContent({ theme }: AppContentProps) {
+function AppContent({ theme }: { theme: Theme }) {
   const { socketState } = useSocketContext();
   const isSocketSelected = Boolean(socketState.selectedSocket);
   return (

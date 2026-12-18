@@ -12,17 +12,17 @@ import {
   SidebarSeparator,
 } from '@socket-inspector/shadcn/Sidebar';
 import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
-import { useSocketContext } from '../../hooks/useSocketState/useSocketState';
+import { useSocketState } from '../../state/useSocketState';
 import { SocketStatusIcon } from './SocketStatusIcon';
 import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';
 import { useId, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
-import { CloseSocketForm } from './CloseSocketForm/CloseSocketForm';
+import { CloseSocketForm } from '../CloseSocketForm/CloseSocketForm';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
 export function SocketSidebar() {
-  const { socketState, dispatch } = useSocketContext();
+  const { socketState, dispatch } = useSocketState();
 
   return (
     <Sidebar collapsible="none">

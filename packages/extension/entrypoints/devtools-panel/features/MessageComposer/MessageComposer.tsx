@@ -1,13 +1,13 @@
-import { useSocketContext } from '../../hooks/useSocketState/useSocketState';
+import { useSocketState } from '../../state/useSocketState';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
-import { querySelectedSocketDetails } from '../../hooks/useSocketState/queries';
+import { querySelectedSocketDetails } from '../../state/queries';
 import type { monaco } from '../../monaco-small';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';
-import type { MessageComposerFormData } from '../../hooks/useSocketState/stateTypes';
+import type { MessageComposerFormData } from '../../state/stateTypes';
 import { FormatButton } from './FormatButton';
 
 export type MessageComposerProps = {
@@ -15,7 +15,7 @@ export type MessageComposerProps = {
 };
 
 export function MessageComposer({ theme }: MessageComposerProps) {
-  const { socketState, dispatch, sendPacket } = useSocketContext();
+  const { socketState, dispatch, sendPacket } = useSocketState();
   const [formValues, setFormValues] = useState<MessageComposerFormData>({
     destination: 'client',
     payloadType: 'json',

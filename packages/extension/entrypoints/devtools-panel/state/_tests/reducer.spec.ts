@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { ReducerAction, SelectSocketAction, SocketState } from '../useSocketState/stateTypes';
-import { getInitialState, reducer } from '../useSocketState/reducer';
+import type { ReducerAction, SelectSocketAction, SocketState } from '../stateTypes';
+import { createInitialState, reducer } from '../reducer';
 import type { SocketDetailsPacket, SocketMessagePacket } from '@/utils/sharedTypes/sharedTypes';
-import { querySelectedSocketMessages } from '../useSocketState/queries';
+import { querySelectedSocketMessages } from '../queries';
 
 describe('reducer', () => {
   describe('SocketDetailsPacket', () => {
     it('CONNECTING to CONNECTED', () => {
-      const initialState: SocketState = getInitialState();
+      const initialState: SocketState = createInitialState();
 
       // Socket is CONNECTING
       const connectingAction: ReducerAction = {

@@ -1,9 +1,9 @@
-import { type SocketContext, useSocketContext } from '../../hooks/useSocketState/useSocketState';
+import { type SocketContext, useSocketState } from '../../state/useSocketState';
 import {
   querySelectedMessage,
   querySelectedSocketDetails,
   querySelectedSocketMessages,
-} from '../../hooks/useSocketState/queries';
+} from '../../state/queries';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailWebSocket } from './MessageDetailWebSocket';
@@ -11,7 +11,7 @@ import { copyToClipboard } from '@/utils/helpers';
 import { processJsonPayload } from '@/utils/payloadProcessors';
 
 export function MessageDetail() {
-  const { socketState, dispatch } = useSocketContext();
+  const { socketState, dispatch } = useSocketState();
 
   if (!socketState.selectedSocket) {
     return null;

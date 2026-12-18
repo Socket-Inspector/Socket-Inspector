@@ -4,7 +4,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@socket-inspector/shadcn/Resizable';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { useBreakpoint } from './useBreakpoint';
 
 export type ThreePaneContent = {
   layout: 'three-pane';
@@ -18,12 +18,12 @@ export type SinglePaneContent = {
   pane: ReactNode;
 };
 
-export type PanelLayoutProps = {
+export type AppLayoutProps = {
   leftSidebar: ReactNode;
   content: ThreePaneContent | SinglePaneContent;
 };
 
-export function PanelLayout({ leftSidebar, content }: PanelLayoutProps): ReactNode {
+export function AppLayout({ leftSidebar, content }: AppLayoutProps): ReactNode {
   const breakpoint = useBreakpoint();
   const isWideViewport = ['lg', 'xl', '2xl'].includes(breakpoint);
 

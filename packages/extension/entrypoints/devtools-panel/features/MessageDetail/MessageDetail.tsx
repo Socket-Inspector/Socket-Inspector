@@ -1,9 +1,9 @@
-import { type SocketContext, useSocketContext } from '@/hooks/useSocketState/useSocketState';
+import { type SocketContext, useSocketContext } from '../../hooks/useSocketState/useSocketState';
 import {
   querySelectedMessage,
   querySelectedSocketDetails,
   querySelectedSocketMessages,
-} from '@/hooks/useSocketState/queries';
+} from '../../hooks/useSocketState/queries';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailWebSocket } from './MessageDetailWebSocket';

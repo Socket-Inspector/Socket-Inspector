@@ -23,8 +23,6 @@ Don't write `switch` statements. Use if, else-if, else instead.
 
 Where possible, functions should take at most 2 parameters. Use an options object instead of more positional parameters.
 
-Avoid using inline object types for function parameters or return types. Instead, define them as named types above the function. If the function is exported, then export these types too.
-
 ## Validating Changes
 
 ### Fast Validation Commands

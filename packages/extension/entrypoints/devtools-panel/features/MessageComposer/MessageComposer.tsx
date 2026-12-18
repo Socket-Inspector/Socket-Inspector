@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
 import { querySelectedSocketDetails } from '../../state/queries';
-import type { monaco } from '../../monaco-small';
+import type { monaco } from '../../monaco';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';

@@ -2,7 +2,7 @@ import ReactDOM from 'react-dom/client';
 import { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import { browser } from '#imports';
 import { loader } from '@monaco-editor/react';
-import { monaco } from './monaco-small.ts';
+import { monaco } from './monaco.ts';
 import { App } from './app/App.tsx';
 
 const tabId = import.meta.env.VITE_MOCK_TAB_ID

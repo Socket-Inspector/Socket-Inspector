@@ -1,4 +1,4 @@
-import { useSocketContext } from '../../hooks/useSocketState/useSocketState';
+import { useSocketState } from '../../state/useSocketState';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import {
@@ -19,15 +19,12 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@socket-inspector/shadcn/ContextMenu';
-import {
-  querySelectedSocketMessages,
-  querySelectedSocketDetails,
-} from '../../hooks/useSocketState/queries';
+import { querySelectedSocketMessages, querySelectedSocketDetails } from '../../state/queries';
 import { TableActions, type MessageFilterOption } from './MessageTableActions';
 import { MessageDirectionIcon } from './MessageDirectionIcon';
 import { copyToClipboard } from '@/utils/helpers';
 import { messageTableCloseCodeItems } from './messageTableCloseCodes';
-import { CloseRow } from './CloseRow';
+import { MessageTableCloseRow } from './MessageTableCloseRow';
 
 type MessageTableRow =
   | { type: 'message'; message: SocketMessage }
@@ -36,7 +33,7 @@ type MessageTableRow =
 export function MessageTable() {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const { socketState, dispatch, sendPacket } = useSocketContext();
+  const { socketState, dispatch, sendPacket } = useSocketState();
   const [searchText, setSearchText] = useState('');
   const [filterValue, setFilterValue] = useState<MessageFilterOption>('all');
 
@@ -304,12 +301,12 @@ export function MessageTable() {
                 }
                 if (row.type === 'close') {
                   return (
-                    <CloseRow
+                    <MessageTableCloseRow
                       key={virtualRow.key}
                       text={row.displayText}
                       time={formatTimestamp(row.timestampISO)}
                       ariaRowIndex={virtualRow.index + 2}
-                    ></CloseRow>
+                    ></MessageTableCloseRow>
                   );
                 }
                 const { message } = row;
@@ -411,12 +408,7 @@ function formatTimestamp(timestampISO: string): string {
   });
 }
 
-/**
- * This prevents enormous strings from being inserted into
- * the DOM (even if the tailwind truncate class is used,
- * the hidden part of the string will still be stored in
- * the DOM)
- */
+/** Prevent enormous strings from being inserted into DOM */
 function payloadPreview(payload: string): string {
   const PREVIEW_MAX = 4000;
   return payload.length > PREVIEW_MAX ? `${payload.slice(0, PREVIEW_MAX)}…` : payload;

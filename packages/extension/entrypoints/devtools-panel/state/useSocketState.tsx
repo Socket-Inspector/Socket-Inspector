@@ -1,6 +1,6 @@
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging';
 import type { Packet } from '@/utils/sharedTypes/sharedTypes';
-import { getInitialState, reducer } from './reducer';
+import { createInitialState, reducer } from './reducer';
 import type { SocketState, ReducerAction } from './stateTypes';
 import { createContext, type ReactNode, useContext, useEffect, useReducer } from 'react';
 
@@ -12,38 +12,33 @@ export type SocketContext = {
 
 const SocketStateContext = createContext<SocketContext | null>(null);
 
-export type SocketStateProviderProps = {
+export function SocketStateProvider(props: {
   serviceWorkerConnector: ServiceWorkerConnector;
   children: ReactNode;
-};
-
-export function SocketStateProvider({
-  serviceWorkerConnector,
-  children,
-}: SocketStateProviderProps) {
-  const [state, dispatch] = useReducer(reducer, getInitialState());
+}) {
+  const [state, dispatch] = useReducer(reducer, createInitialState());
 
   const sendPacket = (packet: Packet) => {
-    serviceWorkerConnector.sendPacket(packet);
+    props.serviceWorkerConnector.sendPacket(packet);
   };
 
   useEffect(() => {
-    serviceWorkerConnector.subscribe((packet: Packet) => {
+    props.serviceWorkerConnector.subscribe((packet: Packet) => {
       dispatch(packet);
     });
-  }, [serviceWorkerConnector]);
+  }, [props.serviceWorkerConnector]);
 
   return (
     <SocketStateContext value={{ socketState: state, dispatch, sendPacket }}>
-      {children}
+      {props.children}
     </SocketStateContext>
   );
 }
 
-export function useSocketContext(): SocketContext {
+export function useSocketState(): SocketContext {
   const context = useContext(SocketStateContext);
   if (context === null) {
-    throw new Error('useSocketContext must be used within a SocketStateProvider');
+    throw new Error('useSocketState must be used within a SocketStateProvider');
   }
   return context;
 }

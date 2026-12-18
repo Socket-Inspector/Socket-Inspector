@@ -1,13 +1,13 @@
 import { Ban } from 'lucide-react';
 import { TableCell, TableRow } from '@socket-inspector/shadcn/Table';
 
-export type CloseRowProps = {
+export type MessageTableCloseRowProps = {
   text: string;
   time: string;
   ariaRowIndex: number;
 };
 
-export function CloseRow({ text, time, ariaRowIndex }: CloseRowProps) {
+export function MessageTableCloseRow({ text, time, ariaRowIndex }: MessageTableCloseRowProps) {
   return (
     <TableRow
       className="text-muted-foreground hover:bg-transparent"

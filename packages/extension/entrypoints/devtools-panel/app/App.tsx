@@ -1,6 +1,6 @@
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
-import { SocketStateProvider, useSocketContext } from '../hooks/useSocketState/useSocketState.tsx';
+import { SocketStateProvider, useSocketState } from '../state/useSocketState.tsx';
 import type { Theme } from './useDevtoolsTheme.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
@@ -10,11 +10,7 @@ import { MessageComposer } from '../features/MessageComposer/MessageComposer.tsx
 import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
 import { AppLayout } from './AppLayout.tsx';
 
-export type AppProps = {
-  serviceWorkerConnector: ServiceWorkerConnector;
-};
-
-export function App({ serviceWorkerConnector }: AppProps) {
+export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useDevtoolsTheme();
   const sidebarStyle = {
     '--sidebar-width': '100%',
@@ -22,7 +18,7 @@ export function App({ serviceWorkerConnector }: AppProps) {
   } as React.CSSProperties;
 
   return (
-    <SocketStateProvider serviceWorkerConnector={serviceWorkerConnector}>
+    <SocketStateProvider serviceWorkerConnector={props.serviceWorkerConnector}>
       <SidebarProvider style={sidebarStyle}>
         <AppContent theme={theme} />
       </SidebarProvider>
@@ -30,8 +26,8 @@ export function App({ serviceWorkerConnector }: AppProps) {
   );
 }
 
-function AppContent({ theme }: { theme: Theme }) {
-  const { socketState } = useSocketContext();
+function AppContent(props: { theme: Theme }) {
+  const { socketState } = useSocketState();
   const isSocketSelected = Boolean(socketState.selectedSocket);
   return (
     <AppLayout
@@ -42,7 +38,7 @@ function AppContent({ theme }: { theme: Theme }) {
               layout: 'three-pane',
               top: <MessageTable />,
               middle: <MessageDetail />,
-              rightOrBottom: <MessageComposer theme={theme} />,
+              rightOrBottom: <MessageComposer theme={props.theme} />,
             }
           : {
               layout: 'single-pane',

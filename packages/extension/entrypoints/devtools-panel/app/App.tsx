@@ -1,7 +1,8 @@
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { SocketStateProvider, useSocketContext } from '../hooks/useSocketState/useSocketState.tsx';
-import { DevtoolsThemeProvider } from '../hooks/useDevtoolsTheme.tsx';
+import type { Theme } from './useDevtoolsTheme.ts';
+import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { AppSidebar } from '../features/AppSidebar/AppSidebar.tsx';
 import { EmptySocketSelection } from './EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
@@ -14,23 +15,26 @@ export type AppProps = {
 };
 
 export function App({ serviceWorkerConnector }: AppProps) {
+  const theme = useDevtoolsTheme();
   const sidebarStyle = {
     '--sidebar-width': '100%',
     '--sidebar-width-mobile': '100%',
   } as React.CSSProperties;
 
   return (
-    <DevtoolsThemeProvider>
-      <SocketStateProvider serviceWorkerConnector={serviceWorkerConnector}>
-        <SidebarProvider style={sidebarStyle}>
-          <AppContent />
-        </SidebarProvider>
-      </SocketStateProvider>
-    </DevtoolsThemeProvider>
+    <SocketStateProvider serviceWorkerConnector={serviceWorkerConnector}>
+      <SidebarProvider style={sidebarStyle}>
+        <AppContent theme={theme} />
+      </SidebarProvider>
+    </SocketStateProvider>
   );
 }
 
-function AppContent() {
+type AppContentProps = {
+  theme: Theme;
+};
+
+function AppContent({ theme }: AppContentProps) {
   const { socketState } = useSocketContext();
   const isSocketSelected = Boolean(socketState.selectedSocket);
   return (
@@ -42,7 +46,7 @@ function AppContent() {
               layout: 'three-pane',
               top: <MessageTable />,
               middle: <MessageDetail />,
-              rightOrBottom: <MessageComposer />,
+              rightOrBottom: <MessageComposer theme={theme} />,
             }
           : {
               layout: 'single-pane',

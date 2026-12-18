@@ -8,7 +8,6 @@ import type {
 export type SocketState = {
   sockets: Array<SocketDetails>;
   socketMessages: Record<SocketDetails['id'], Array<SocketMessage>>;
-  socketIOConnections: Record<SocketDetails['id'], SocketIOConnection>;
   selectedSocket?: {
     id: SocketDetails['id'];
     selectedMessageId?: SocketMessage['id'];
@@ -16,8 +15,6 @@ export type SocketState = {
     unseenCustomMessageId?: SocketMessage['id'];
   };
 };
-
-export type SocketIOConnection = { namespaces: Array<string>; eventNames: Array<string> };
 
 export type MessageComposerFormData = {
   destination: UserInjectedSocketMessage['destination'];

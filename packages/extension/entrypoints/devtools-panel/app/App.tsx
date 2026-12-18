@@ -26,7 +26,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   }, [props.serviceWorkerConnector]);
 
   const theme = useDevtoolsTheme();
-  
+
   const sidebarStyle = {
     '--sidebar-width': '100%',
     '--sidebar-width-mobile': '100%',

@@ -3,7 +3,7 @@ import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { SocketStateProvider, useSocketContext } from '../hooks/useSocketState/useSocketState.tsx';
 import type { Theme } from './useDevtoolsTheme.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
-import { AppSidebar } from '../features/AppSidebar/AppSidebar.tsx';
+import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from './EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
 import { MessageComposer } from '../features/MessageComposer/MessageComposer.tsx';
@@ -35,7 +35,7 @@ function AppContent({ theme }: { theme: Theme }) {
   const isSocketSelected = Boolean(socketState.selectedSocket);
   return (
     <AppLayout
-      leftSidebar={<AppSidebar />}
+      leftSidebar={<SocketSidebar />}
       content={
         isSocketSelected
           ? {

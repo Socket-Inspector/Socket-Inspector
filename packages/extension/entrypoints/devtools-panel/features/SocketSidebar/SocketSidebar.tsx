@@ -21,7 +21,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadc
 import { CloseSocketForm } from './CloseSocketForm/CloseSocketForm';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
-export function AppSidebar() {
+export function SocketSidebar() {
   const { socketState, dispatch } = useSocketContext();
 
   return (
@@ -51,12 +51,12 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarSeparator />
-      <AppSidebarFooter />
+      <SocketSidebarFooter />
     </Sidebar>
   );
 }
 
-function AppSidebarFooter() {
+function SocketSidebarFooter() {
   return (
     <SidebarFooter className="flex-row justify-center">
       <ExternalLinkFooter></ExternalLinkFooter>

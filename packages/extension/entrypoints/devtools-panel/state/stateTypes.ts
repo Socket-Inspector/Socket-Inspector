@@ -1,3 +1,4 @@
+import type { Dispatch } from 'react';
 import type {
   Packet,
   SocketDetails,
@@ -62,3 +63,6 @@ export type ReducerAction =
   | ClearMessageComposerPrefillAction
   | ClearUnseenCustomMessageIdAction
   | Packet;
+
+export type SocketDispatch = Dispatch<ReducerAction>;
+export type SendPacket = (packet: Packet) => void;

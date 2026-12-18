@@ -1,4 +1,4 @@
-import { useSocketState } from '../../state/useSocketState';
+import type { SendPacket, SocketDispatch, SocketState } from '../../state/stateTypes';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import {
@@ -30,10 +30,15 @@ type MessageTableRow =
   | { type: 'message'; message: SocketMessage }
   | { type: 'close'; displayText: string; timestampISO: string };
 
-export function MessageTable() {
+export type MessageTableProps = {
+  socketState: SocketState;
+  dispatch: SocketDispatch;
+  sendPacket: SendPacket;
+};
+
+export function MessageTable({ socketState, dispatch, sendPacket }: MessageTableProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const { socketState, dispatch, sendPacket } = useSocketState();
   const [searchText, setSearchText] = useState('');
   const [filterValue, setFilterValue] = useState<MessageFilterOption>('all');
 

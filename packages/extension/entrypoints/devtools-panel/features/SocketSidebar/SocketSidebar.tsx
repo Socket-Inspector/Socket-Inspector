@@ -12,7 +12,7 @@ import {
   SidebarSeparator,
 } from '@socket-inspector/shadcn/Sidebar';
 import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
-import { useSocketState } from '../../state/useSocketState';
+import type { SendPacket, SocketDispatch, SocketState } from '../../state/stateTypes';
 import { SocketStatusIcon } from './SocketStatusIcon';
 import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';
@@ -21,9 +21,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadc
 import { CloseSocketForm } from '../CloseSocketForm/CloseSocketForm';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
-export function SocketSidebar() {
-  const { socketState, dispatch } = useSocketState();
+export type SocketSidebarProps = {
+  socketState: SocketState;
+  dispatch: SocketDispatch;
+  sendPacket: SendPacket;
+};
 
+export function SocketSidebar({ socketState, dispatch, sendPacket }: SocketSidebarProps) {
   return (
     <Sidebar collapsible="none">
       <SidebarContent role="navigation" aria-labelledby="ws-heading">
@@ -38,6 +42,7 @@ export function SocketSidebar() {
                   key={socket.id}
                   socket={socket}
                   isSelected={socket.id === socketState.selectedSocket?.id}
+                  sendPacket={sendPacket}
                   onSelect={() => {
                     dispatch({
                       type: 'SELECT_SOCKET',
@@ -68,9 +73,15 @@ type SocketConnectionMenuItemProps = {
   socket: SocketDetails;
   onSelect: () => any;
   isSelected: boolean;
+  sendPacket: SendPacket;
 };
 
-function SocketConnectionMenuItem({ socket, isSelected, onSelect }: SocketConnectionMenuItemProps) {
+function SocketConnectionMenuItem({
+  socket,
+  isSelected,
+  onSelect,
+  sendPacket,
+}: SocketConnectionMenuItemProps) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const closeFormHeadingId = useId();
   return (
@@ -103,8 +114,9 @@ function SocketConnectionMenuItem({ socket, isSelected, onSelect }: SocketConnec
           aria-labelledby={closeFormHeadingId}
         >
           <CloseSocketForm
-            socketId={socket.id}
+            socket={socket}
             headingId={closeFormHeadingId}
+            sendPacket={sendPacket}
             onSubmit={() => {
               setIsPopoverOpen(false);
             }}

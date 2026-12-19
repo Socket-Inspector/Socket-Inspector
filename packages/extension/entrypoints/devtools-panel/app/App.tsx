@@ -1,13 +1,9 @@
 import { useEffect, useReducer } from 'react';
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
-import type { Packet } from '@/utils/sharedTypes/sharedTypes.ts';
+import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { createInitialState, reducer } from '../state/reducer.ts';
-import {
-  querySelectedMessage,
-  querySelectedSocketDetails,
-  querySelectedSocketMessages,
-} from './queries.ts';
+import type { SocketState } from '../state/stateTypes.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from './EmptySocketSelection.tsx';
@@ -91,5 +87,38 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
         }
       ></AppLayout>
     </SidebarProvider>
+  );
+}
+
+function querySelectedSocketDetails(state: SocketState): SocketDetails | undefined {
+  if (!state.selectedSocket) {
+    return undefined;
+  }
+  const selectedSocketId = state.selectedSocket.id;
+  return state.sockets.find((s) => s.id === selectedSocketId);
+}
+
+function querySelectedSocketMessages(state: SocketState): Array<SocketMessage> {
+  if (!state.selectedSocket) {
+    return [];
+  }
+
+  const selectedSocketId = state.selectedSocket.id;
+  const selectedSocketDetails = querySelectedSocketDetails(state);
+
+  if (!selectedSocketDetails) {
+    return [];
+  }
+
+  return state.socketMessages[selectedSocketId] ?? [];
+}
+
+function querySelectedMessage(state: SocketState): SocketMessage | undefined {
+  const { selectedSocket } = state;
+  if (!selectedSocket || !selectedSocket.selectedMessageId) {
+    return undefined;
+  }
+  return querySelectedSocketMessages(state).find(
+    (message) => message.id === selectedSocket.selectedMessageId,
   );
 }

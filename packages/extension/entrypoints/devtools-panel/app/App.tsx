@@ -68,7 +68,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                 ),
                 middle: (
                   <MessageDetail
-                    socket={selectedSocketDetails}
+                    socketStatus={selectedSocketDetails.status}
                     hasMessages={selectedSocketMessages.length > 0}
                     selectedMessage={selectedMessage}
                     dispatch={dispatch}

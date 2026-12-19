@@ -7,7 +7,7 @@ import { copyToClipboard } from '@/utils/helpers';
 import { processJsonPayload } from '@/utils/payloadProcessors';
 
 export type MessageDetailProps = {
-  socket: SocketDetails;
+  socketStatus: SocketDetails['status'];
   hasMessages: boolean;
   selectedMessage?: SocketMessage;
   dispatch: SocketDispatch;
@@ -25,13 +25,13 @@ export function MessageDetail(props: MessageDetailProps) {
 }
 
 function MessageDetailContent({
-  socket,
+  socketStatus,
   hasMessages,
   selectedMessage,
   dispatch,
 }: MessageDetailProps) {
   if (!hasMessages) {
-    if (socket.status === 'CLOSED') {
+    if (socketStatus === 'CLOSED') {
       return <MessageDetailEmptyView headline="Connection closed"></MessageDetailEmptyView>;
     }
     return (

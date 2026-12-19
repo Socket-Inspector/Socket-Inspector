@@ -1,29 +1,26 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
-import { querySelectedSocketDetails } from '../../state/queries';
-import type { monaco } from '../../monaco-small';
+import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
+import type { monaco } from '../../monaco';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';
-import type {
-  MessageComposerFormData,
-  SendPacket,
-  SocketDispatch,
-  SocketState,
-} from '../../state/stateTypes';
+import type { MessageComposerFormData, SendPacket, SocketDispatch } from '../../state/stateTypes';
 import { FormatButton } from './FormatButton';
 
 export type MessageComposerProps = {
   theme: 'light' | 'dark';
-  socketState: SocketState;
+  socket: SocketDetails;
+  composerPrefill?: MessageComposerFormData;
   dispatch: SocketDispatch;
   sendPacket: SendPacket;
 };
 
 export function MessageComposer({
   theme,
-  socketState,
+  socket,
+  composerPrefill,
   dispatch,
   sendPacket,
 }: MessageComposerProps) {
@@ -34,15 +31,13 @@ export function MessageComposer({
   });
   const [formError, setFormError] = useState<string | null>(null);
 
-  const selectedSocketId = socketState.selectedSocket?.id;
-  const [previousSelectedSocketId, setPreviousSelectedSocketId] = useState(selectedSocketId);
-  if (selectedSocketId !== previousSelectedSocketId) {
+  const [previousSocketId, setPreviousSocketId] = useState(socket.id);
+  if (socket.id !== previousSocketId) {
     // clear form errors when user switches sockets
-    setPreviousSelectedSocketId(selectedSocketId);
+    setPreviousSocketId(socket.id);
     setFormError(null);
   }
 
-  const composerPrefill = socketState.selectedSocket?.composerPrefill;
   const [appliedPrefill, setAppliedPrefill] = useState<MessageComposerFormData>();
   if (composerPrefill && composerPrefill !== appliedPrefill) {
     setAppliedPrefill(composerPrefill);
@@ -67,23 +62,11 @@ export function MessageComposer({
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
 
-  if (!socketState.selectedSocket) {
-    return null;
-  }
-
   const onSubmit = () => {
-    const selectedSocketDetails = querySelectedSocketDetails(socketState);
-
-    if (!selectedSocketDetails) {
-      return;
-    }
-
-    const socketId = selectedSocketDetails.id;
-
-    if (selectedSocketDetails.status === 'CONNECTING') {
+    if (socket.status === 'CONNECTING') {
       setFormError('Wait for server to connect before sending message');
       return;
-    } else if (selectedSocketDetails.status === 'CLOSED') {
+    } else if (socket.status === 'CLOSED') {
       setFormError('Cannot send a message on a closed socket');
       return;
     }
@@ -101,7 +84,11 @@ export function MessageComposer({
     sendPacket({
       type: 'UserInjectedSocketMessagePacket',
       payload: {
-        message: { socketId, destination, payload: processingResult.data },
+        message: {
+          socketId: socket.id,
+          destination,
+          payload: processingResult.data,
+        },
       },
     });
 

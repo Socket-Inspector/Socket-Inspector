@@ -11,7 +11,8 @@ import { FormatButton } from './FormatButton';
 
 export type MessageComposerProps = {
   theme: 'light' | 'dark';
-  socket: SocketDetails;
+  socketId: SocketDetails['id'];
+  socketStatus: SocketDetails['status'];
   composerPrefill?: MessageComposerFormData;
   dispatch: SocketDispatch;
   sendPacket: SendPacket;
@@ -19,7 +20,8 @@ export type MessageComposerProps = {
 
 export function MessageComposer({
   theme,
-  socket,
+  socketId,
+  socketStatus,
   composerPrefill,
   dispatch,
   sendPacket,
@@ -31,10 +33,10 @@ export function MessageComposer({
   });
   const [formError, setFormError] = useState<string | null>(null);
 
-  const [previousSocketId, setPreviousSocketId] = useState(socket.id);
-  if (socket.id !== previousSocketId) {
+  const [previousSocketId, setPreviousSocketId] = useState(socketId);
+  if (socketId !== previousSocketId) {
     // clear form errors when user switches sockets
-    setPreviousSocketId(socket.id);
+    setPreviousSocketId(socketId);
     setFormError(null);
   }
 
@@ -63,10 +65,10 @@ export function MessageComposer({
   const submitButton = useRef<HTMLButtonElement>(null);
 
   const onSubmit = () => {
-    if (socket.status === 'CONNECTING') {
+    if (socketStatus === 'CONNECTING') {
       setFormError('Wait for server to connect before sending message');
       return;
-    } else if (socket.status === 'CLOSED') {
+    } else if (socketStatus === 'CLOSED') {
       setFormError('Cannot send a message on a closed socket');
       return;
     }
@@ -85,7 +87,7 @@ export function MessageComposer({
       type: 'UserInjectedSocketMessagePacket',
       payload: {
         message: {
-          socketId: socket.id,
+          socketId,
           destination,
           payload: processingResult.data,
         },

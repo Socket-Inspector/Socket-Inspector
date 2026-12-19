@@ -73,7 +73,8 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                 rightOrBottom: (
                   <MessageComposer
                     theme={theme}
-                    socket={selectedSocketDetails}
+                    socketId={selectedSocketDetails.id}
+                    socketStatus={selectedSocketDetails.status}
                     composerPrefill={selectedSocket.composerPrefill}
                     dispatch={dispatch}
                     sendPacket={sendPacket}

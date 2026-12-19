@@ -7,7 +7,7 @@ import {
   querySelectedMessage,
   querySelectedSocketDetails,
   querySelectedSocketMessages,
-} from '../state/queries.ts';
+} from './queries.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from './EmptySocketSelection.tsx';

@@ -1,5 +1,5 @@
 import type { SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
-import type { SocketState } from './stateTypes';
+import type { SocketState } from '../state/stateTypes';
 
 export const querySelectedSocketDetails = (state: SocketState): SocketDetails | undefined => {
   if (!state.selectedSocket) {

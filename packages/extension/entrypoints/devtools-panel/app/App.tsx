@@ -15,11 +15,6 @@ import { AppLayout } from './AppLayout.tsx';
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useDevtoolsTheme();
 
-  const sidebarStyle = {
-    '--sidebar-width': '100%',
-    '--sidebar-width-mobile': '100%',
-  } as React.CSSProperties;
-
   const [socketState, dispatch] = useReducer(reducer, createInitialState());
 
   useEffect(() => {
@@ -38,7 +33,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const selectedMessage = querySelectedMessage(socketState);
 
   return (
-    <SidebarProvider style={sidebarStyle}>
+    <SidebarProvider style={{ '--sidebar-width': '100%' } as React.CSSProperties}>
       <AppLayout
         leftSidebar={
           <SocketSidebar

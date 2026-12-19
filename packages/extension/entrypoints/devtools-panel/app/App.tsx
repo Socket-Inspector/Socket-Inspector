@@ -3,7 +3,11 @@ import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import type { Packet } from '@/utils/sharedTypes/sharedTypes.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { createInitialState, reducer } from '../state/reducer.ts';
-import { querySelectedSocketDetails } from '../state/queries.ts';
+import {
+  querySelectedMessage,
+  querySelectedSocketDetails,
+  querySelectedSocketMessages,
+} from '../state/queries.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from './EmptySocketSelection.tsx';
@@ -34,6 +38,8 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
 
   const selectedSocket = socketState.selectedSocket;
   const selectedSocketDetails = querySelectedSocketDetails(socketState);
+  const selectedSocketMessages = querySelectedSocketMessages(socketState);
+  const selectedMessage = querySelectedMessage(socketState);
 
   return (
     <SidebarProvider style={sidebarStyle}>
@@ -57,7 +63,14 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     sendPacket={sendPacket}
                   />
                 ),
-                middle: <MessageDetail socketState={socketState} dispatch={dispatch} />,
+                middle: (
+                  <MessageDetail
+                    socket={selectedSocketDetails}
+                    hasMessages={selectedSocketMessages.length > 0}
+                    selectedMessage={selectedMessage}
+                    dispatch={dispatch}
+                  />
+                ),
                 rightOrBottom: (
                   <MessageComposer
                     theme={theme}

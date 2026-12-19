@@ -1,9 +1,5 @@
-import type { SocketDispatch, SocketState } from '../../state/stateTypes';
-import {
-  querySelectedMessage,
-  querySelectedSocketDetails,
-  querySelectedSocketMessages,
-} from '../../state/queries';
+import type { SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketDispatch } from '../../state/stateTypes';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailWebSocket } from './MessageDetailWebSocket';
@@ -11,33 +7,31 @@ import { copyToClipboard } from '@/utils/helpers';
 import { processJsonPayload } from '@/utils/payloadProcessors';
 
 export type MessageDetailProps = {
-  socketState: SocketState;
+  socket: SocketDetails;
+  hasMessages: boolean;
+  selectedMessage?: SocketMessage;
   dispatch: SocketDispatch;
 };
 
-export function MessageDetail({ socketState, dispatch }: MessageDetailProps) {
-  if (!socketState.selectedSocket) {
-    return null;
-  }
-
+export function MessageDetail(props: MessageDetailProps) {
   return (
     <aside className="h-full w-full" aria-labelledby="message-detail-heading">
       <h2 className="sr-only" id="message-detail-heading">
         Selected Message Details
       </h2>
-      <MessageDetailContent socketState={socketState} dispatch={dispatch}></MessageDetailContent>
+      <MessageDetailContent {...props}></MessageDetailContent>
     </aside>
   );
 }
 
-type MessageDetailContentProps = {
-  socketState: SocketState;
-  dispatch: SocketDispatch;
-};
-
-function MessageDetailContent({ socketState, dispatch }: MessageDetailContentProps) {
-  if (querySelectedSocketMessages(socketState).length === 0) {
-    if (querySelectedSocketDetails(socketState)?.status === 'CLOSED') {
+function MessageDetailContent({
+  socket,
+  hasMessages,
+  selectedMessage,
+  dispatch,
+}: MessageDetailProps) {
+  if (!hasMessages) {
+    if (socket.status === 'CLOSED') {
       return <MessageDetailEmptyView headline="Connection closed"></MessageDetailEmptyView>;
     }
     return (
@@ -48,7 +42,6 @@ function MessageDetailContent({ socketState, dispatch }: MessageDetailContentPro
     );
   }
 
-  const selectedMessage = querySelectedMessage(socketState);
   if (!selectedMessage) {
     return (
       <MessageDetailEmptyView

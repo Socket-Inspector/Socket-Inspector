@@ -39,7 +39,12 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
     <SidebarProvider style={sidebarStyle}>
       <AppLayout
         leftSidebar={
-          <SocketSidebar socketState={socketState} dispatch={dispatch} sendPacket={sendPacket} />
+          <SocketSidebar
+            sockets={socketState.sockets}
+            selectedSocketId={selectedSocket?.id}
+            dispatch={dispatch}
+            sendPacket={sendPacket}
+          />
         }
         content={
           selectedSocket && selectedSocketDetails

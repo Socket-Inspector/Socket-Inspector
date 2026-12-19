@@ -1,16 +1,14 @@
 import type { SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
-import type { SocketDispatch } from '../../state/stateTypes';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailWebSocket } from './MessageDetailWebSocket';
 import { copyToClipboard } from '@/utils/helpers';
-import { processJsonPayload } from '@/utils/payloadProcessors';
 
 export type MessageDetailProps = {
   socketStatus: SocketDetails['status'];
   hasMessages: boolean;
   selectedMessage?: SocketMessage;
-  dispatch: SocketDispatch;
+  onCopyToComposer: (message: SocketMessage) => void;
 };
 
 export function MessageDetail(props: MessageDetailProps) {
@@ -28,7 +26,7 @@ function MessageDetailContent({
   socketStatus,
   hasMessages,
   selectedMessage,
-  dispatch,
+  onCopyToComposer,
 }: MessageDetailProps) {
   if (!hasMessages) {
     if (socketStatus === 'CLOSED') {
@@ -55,27 +53,15 @@ function MessageDetailContent({
     void copyToClipboard(selectedMessage.payload);
   };
 
-  const prefillMessageComposer = () => {
-    const validJSON = processJsonPayload(selectedMessage.payload).success;
-    dispatch({
-      type: 'PREFILL_MESSAGE_COMPOSER',
-      payload: {
-        composerPrefill: {
-          destination: selectedMessage.endpoints.destination,
-          payloadType: validJSON ? 'json' : 'raw',
-          payload: selectedMessage.payload,
-        },
-      },
-    });
-  };
-
   return (
     <div className="h-full w-full">
       <ScrollArea className="h-full w-full">
         <MessageDetailWebSocket
           rawText={selectedMessage.payload}
           onCopyToClipboardClicked={copyPayloadToClipboard}
-          onCopyToComposerClicked={prefillMessageComposer}
+          onCopyToComposerClicked={() => {
+            onCopyToComposer(selectedMessage);
+          }}
         ></MessageDetailWebSocket>
       </ScrollArea>
     </div>

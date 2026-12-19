@@ -1,13 +1,63 @@
-import type { ReducerAction, SocketState } from './stateTypes';
+import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type { MessageComposerFormData } from '../features/MessageComposer/MessageComposer';
 
-export function createInitialState(): SocketState {
+export type SelectedSocketState = {
+  id: SocketDetails['id'];
+  selectedMessageId?: SocketMessage['id'];
+  composerPrefill?: MessageComposerFormData;
+  unseenCustomMessageId?: SocketMessage['id'];
+};
+
+export type PanelState = {
+  sockets: Array<SocketDetails>;
+  socketMessages: Record<SocketDetails['id'], Array<SocketMessage>>;
+  selectedSocket?: SelectedSocketState;
+};
+
+export type SelectSocketAction = {
+  type: 'SELECT_SOCKET';
+  payload: { socketId: SocketDetails['id'] };
+};
+
+export type SelectMessageAction = {
+  type: 'SELECT_MESSAGE';
+  payload: { messageId: SocketMessage['id'] | undefined };
+};
+
+export type ClearSelectedSocketMessagesAction = {
+  type: 'CLEAR_SELECTED_SOCKET_MESSAGES';
+};
+
+export type PrefillMessageComposerAction = {
+  type: 'PREFILL_MESSAGE_COMPOSER';
+  payload: { composerPrefill: MessageComposerFormData };
+};
+
+export type ClearMessageComposerPrefillAction = {
+  type: 'CLEAR_MESSAGE_COMPOSER_PREFILL';
+};
+
+export type ClearUnseenCustomMessageIdAction = {
+  type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID';
+};
+
+export type PanelAction =
+  | SelectSocketAction
+  | SelectMessageAction
+  | ClearSelectedSocketMessagesAction
+  | PrefillMessageComposerAction
+  | ClearMessageComposerPrefillAction
+  | ClearUnseenCustomMessageIdAction
+  | Packet;
+
+export function createInitialState(): PanelState {
   return {
     sockets: [],
     socketMessages: {},
   };
 }
 
-export function reducer(prevState: SocketState, action: ReducerAction): SocketState {
+export function panelReducer(prevState: PanelState, action: PanelAction): PanelState {
   if (action.type === 'SocketDetailsPacket') {
     const { socket } = action.payload;
     const existingSocket = prevState.sockets.some((s) => s.id === socket.id);
@@ -54,28 +104,20 @@ export function reducer(prevState: SocketState, action: ReducerAction): SocketSt
   } else if (action.type === 'SELECT_SOCKET') {
     return {
       ...prevState,
-      selectedSocket: { id: action.payload.selectedSocketId },
+      selectedSocket: { id: action.payload.socketId },
     };
-  } else if (action.type === 'SELECT_SOCKET_MESSAGE') {
+  } else if (action.type === 'SELECT_MESSAGE') {
     if (!prevState.selectedSocket) {
-      throw new Error('Tried to call SELECT_SOCKET_MESSAGE when no socket is selected');
-    }
-    return {
-      ...prevState,
-      selectedSocket: {
-        id: prevState.selectedSocket.id,
-        selectedMessageId: action.payload.selectedMessageId,
-      },
-    };
-  } else if (action.type === 'CLEAR_SELECTED_MESSAGE_ID') {
-    if (!prevState.selectedSocket) {
-      return prevState;
+      if (action.payload.messageId === undefined) {
+        return prevState;
+      }
+      throw new Error('Tried to call SELECT_MESSAGE when no socket is selected');
     }
     return {
       ...prevState,
       selectedSocket: {
         ...prevState.selectedSocket,
-        selectedMessageId: undefined,
+        selectedMessageId: action.payload.messageId,
       },
     };
   } else if (action.type === 'CLEAR_SELECTED_SOCKET_MESSAGES') {
@@ -113,7 +155,7 @@ export function reducer(prevState: SocketState, action: ReducerAction): SocketSt
         composerPrefill: undefined,
       },
     };
-  } else if (action.type === 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID_ACTION') {
+  } else if (action.type === 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID') {
     if (!prevState.selectedSocket) {
       return prevState;
     }
@@ -126,4 +168,37 @@ export function reducer(prevState: SocketState, action: ReducerAction): SocketSt
     };
   }
   return prevState;
+}
+
+export function querySelectedSocketDetails(state: PanelState): SocketDetails | undefined {
+  if (!state.selectedSocket) {
+    return undefined;
+  }
+  const selectedSocketId = state.selectedSocket.id;
+  return state.sockets.find((s) => s.id === selectedSocketId);
+}
+
+export function querySelectedSocketMessages(state: PanelState): Array<SocketMessage> {
+  if (!state.selectedSocket) {
+    return [];
+  }
+
+  const selectedSocketId = state.selectedSocket.id;
+  const selectedSocketDetails = querySelectedSocketDetails(state);
+
+  if (!selectedSocketDetails) {
+    return [];
+  }
+
+  return state.socketMessages[selectedSocketId] ?? [];
+}
+
+export function querySelectedMessage(state: PanelState): SocketMessage | undefined {
+  const { selectedSocket } = state;
+  if (!selectedSocket || !selectedSocket.selectedMessageId) {
+    return undefined;
+  }
+  return querySelectedSocketMessages(state).find(
+    (message) => message.id === selectedSocket.selectedMessageId,
+  );
 }

@@ -1,4 +1,3 @@
-import type { SendPacket, SocketDispatch } from '../../state/stateTypes';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import {
@@ -9,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from '@socket-inspector/shadcn/Table';
-import { processJsonPayload } from '@/utils/payloadProcessors';
 import type {
   SocketCloseDetails,
   SocketDetails,
@@ -38,8 +36,11 @@ export type MessageTableProps = {
   messages: Array<SocketMessage>;
   selectedMessageId?: SocketMessage['id'];
   unseenCustomMessageId?: SocketMessage['id'];
-  dispatch: SocketDispatch;
-  sendPacket: SendPacket;
+  onSelectMessage: (messageId: SocketMessage['id'] | undefined) => void;
+  onClearMessages: () => void;
+  onTogglePause: () => void;
+  onCopyToComposer: (message: SocketMessage) => void;
+  onCustomMessageSeen: () => void;
 };
 
 export function MessageTable({
@@ -47,8 +48,11 @@ export function MessageTable({
   messages,
   selectedMessageId,
   unseenCustomMessageId,
-  dispatch,
-  sendPacket,
+  onSelectMessage,
+  onClearMessages,
+  onTogglePause,
+  onCopyToComposer,
+  onCustomMessageSeen,
 }: MessageTableProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -110,10 +114,7 @@ export function MessageTable({
   const lastVirtualItem = virtualItems.at(-1);
 
   const selectMessage = (messageId: SocketMessage['id']) => {
-    dispatch({
-      type: 'SELECT_SOCKET_MESSAGE',
-      payload: { selectedMessageId: messageId },
-    });
+    onSelectMessage(messageId);
   };
 
   const selectNextMessage = () => {
@@ -196,20 +197,6 @@ export function MessageTable({
     return isSelectedIndexMounted ? `cell-${selectedMessageId}-c1` : undefined;
   };
 
-  const prefillComposer = (message: SocketMessage) => {
-    const validJSON = processJsonPayload(message.payload).success;
-    dispatch({
-      type: 'PREFILL_MESSAGE_COMPOSER',
-      payload: {
-        composerPrefill: {
-          destination: message.endpoints.destination,
-          payloadType: validJSON ? 'json' : 'raw',
-          payload: message.payload,
-        },
-      },
-    });
-  };
-
   // scroll table when custom message arrives
   useEffect(() => {
     if (!unseenCustomMessageId) {
@@ -219,8 +206,8 @@ export function MessageTable({
     if (scrollIndex > -1) {
       rowVirtualizer.scrollToIndex(scrollIndex);
     }
-    dispatch({ type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID_ACTION' });
-  }, [unseenCustomMessageId, filteredMessages, rowVirtualizer, dispatch]);
+    onCustomMessageSeen();
+  }, [unseenCustomMessageId, filteredMessages, rowVirtualizer, onCustomMessageSeen]);
 
   return (
     <main className="flex h-full w-full flex-col" aria-labelledby="websocket-messages-heading">
@@ -232,22 +219,18 @@ export function MessageTable({
         filterValue={filterValue}
         isPaused={isPaused}
         onClear={() => {
-          dispatch({ type: 'CLEAR_SELECTED_SOCKET_MESSAGES' });
+          onClearMessages();
         }}
         onFilterChange={(value) => {
           setFilterValue(value);
-          dispatch({ type: 'CLEAR_SELECTED_MESSAGE_ID' });
+          onSelectMessage(undefined);
         }}
         onSearchChange={(value) => {
           setSearchText(value);
-          dispatch({ type: 'CLEAR_SELECTED_MESSAGE_ID' });
+          onSelectMessage(undefined);
         }}
         onPauseToggle={() => {
-          if (isPaused) {
-            sendPacket({ type: 'ResumeSocketPacket', payload: { socketId: socket.id } });
-          } else {
-            sendPacket({ type: 'PauseSocketPacket', payload: { socketId: socket.id } });
-          }
+          onTogglePause();
         }}
       ></TableActions>
       <div ref={containerRef} className="flex min-h-0 w-full flex-1">
@@ -373,7 +356,7 @@ export function MessageTable({
                       </ContextMenuItem>
                       <ContextMenuItem
                         onSelect={() => {
-                          prefillComposer(message);
+                          onCopyToComposer(message);
                         }}
                       >
                         Copy to Message Composer

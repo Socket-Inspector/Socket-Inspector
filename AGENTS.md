@@ -40,9 +40,7 @@ pnpm test:unit
 
 ### Playwright Tests
 
-The Playwright tests are moderate speed (~30 seconds). Don't run them constantly.
-
-The `packages/e2e-tests` are required for a coding task to be considered 'done'.
+The `packages/e2e-tests` Playwright tests are moderate speed (~30 seconds). Don't run them constantly.
 
 ```bash
 # build mock extension first

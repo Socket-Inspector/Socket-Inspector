@@ -6,7 +6,6 @@ import type { monaco } from '../../monaco';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';
-import type { SendPacket, SocketDispatch } from '../../state/stateTypes';
 import { FormatButton } from './FormatButton';
 
 export type MessageComposerFormData = {
@@ -15,13 +14,18 @@ export type MessageComposerFormData = {
   payload: string;
 };
 
+export type MessageComposerSubmitData = {
+  destination: UserInjectedSocketMessage['destination'];
+  payload: string;
+};
+
 export type MessageComposerProps = {
   theme: 'light' | 'dark';
   socketId: SocketDetails['id'];
   socketStatus: SocketDetails['status'];
   composerPrefill?: MessageComposerFormData;
-  dispatch: SocketDispatch;
-  sendPacket: SendPacket;
+  onSendMessage: (message: MessageComposerSubmitData) => void;
+  onPrefillApplied: () => void;
 };
 
 export function MessageComposer({
@@ -29,8 +33,8 @@ export function MessageComposer({
   socketId,
   socketStatus,
   composerPrefill,
-  dispatch,
-  sendPacket,
+  onSendMessage,
+  onPrefillApplied,
 }: MessageComposerProps) {
   const [formValues, setFormValues] = useState<MessageComposerFormData>({
     destination: 'client',
@@ -54,9 +58,9 @@ export function MessageComposer({
   }
   useEffect(() => {
     if (composerPrefill) {
-      dispatch({ type: 'CLEAR_MESSAGE_COMPOSER_PREFILL' });
+      onPrefillApplied();
     }
-  }, [composerPrefill, dispatch]);
+  }, [composerPrefill, onPrefillApplied]);
 
   const isFormatButtonDisabled = formValues.payloadType === 'raw';
   // using a ref here to avoid closure issues in the <Editor> onMount fn
@@ -89,15 +93,9 @@ export function MessageComposer({
       return;
     }
 
-    sendPacket({
-      type: 'UserInjectedSocketMessagePacket',
-      payload: {
-        message: {
-          socketId,
-          destination,
-          payload: processingResult.data,
-        },
-      },
+    onSendMessage({
+      destination,
+      payload: processingResult.data,
     });
 
     setFormError(null);

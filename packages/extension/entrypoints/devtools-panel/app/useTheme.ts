@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-export function useDevtoolsTheme(): Theme {
+export function useTheme(): Theme {
   const [theme, setTheme] = useState<Theme>(() => toTheme(browser?.devtools?.panels?.themeName));
 
   useEffect(() => {

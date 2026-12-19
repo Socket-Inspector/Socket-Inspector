@@ -3,6 +3,7 @@ import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import type { Packet } from '@/utils/sharedTypes/sharedTypes.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { createInitialState, reducer } from '../state/reducer.ts';
+import { querySelectedSocketDetails } from '../state/queries.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from './EmptySocketSelection.tsx';
@@ -12,12 +13,14 @@ import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
 import { AppLayout } from './AppLayout.tsx';
 
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
-  const [socketState, dispatch] = useReducer(reducer, createInitialState());
-  const isSocketSelected = Boolean(socketState.selectedSocket);
+  const theme = useDevtoolsTheme();
 
-  const sendPacket = (packet: Packet) => {
-    props.serviceWorkerConnector.sendPacket(packet);
-  };
+  const sidebarStyle = {
+    '--sidebar-width': '100%',
+    '--sidebar-width-mobile': '100%',
+  } as React.CSSProperties;
+
+  const [socketState, dispatch] = useReducer(reducer, createInitialState());
 
   useEffect(() => {
     props.serviceWorkerConnector.subscribe((packet: Packet) => {
@@ -25,12 +28,12 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
     });
   }, [props.serviceWorkerConnector]);
 
-  const theme = useDevtoolsTheme();
+  const sendPacket = (packet: Packet) => {
+    props.serviceWorkerConnector.sendPacket(packet);
+  };
 
-  const sidebarStyle = {
-    '--sidebar-width': '100%',
-    '--sidebar-width-mobile': '100%',
-  } as React.CSSProperties;
+  const selectedSocket = socketState.selectedSocket;
+  const selectedSocketDetails = querySelectedSocketDetails(socketState);
 
   return (
     <SidebarProvider style={sidebarStyle}>
@@ -39,7 +42,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
           <SocketSidebar socketState={socketState} dispatch={dispatch} sendPacket={sendPacket} />
         }
         content={
-          isSocketSelected
+          selectedSocket && selectedSocketDetails
             ? {
                 layout: 'three-pane',
                 top: (
@@ -53,7 +56,8 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                 rightOrBottom: (
                   <MessageComposer
                     theme={theme}
-                    socketState={socketState}
+                    socket={selectedSocketDetails}
+                    composerPrefill={selectedSocket.composerPrefill}
                     dispatch={dispatch}
                     sendPacket={sendPacket}
                   />

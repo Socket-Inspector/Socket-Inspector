@@ -1,11 +1,10 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import type {
   CloseConnectionPacket,
   Packet,
   SocketMessage,
 } from '@/utils/sharedTypes/sharedTypes.ts';
-import { processJsonPayload } from '@/utils/payloadProcessors';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { useTheme } from './useTheme.ts';
 import {
@@ -18,13 +17,17 @@ import {
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from '../layout/EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
-import { MessageComposer } from '../features/MessageComposer/MessageComposer.tsx';
+import {
+  MessageComposer,
+  type MessageComposerHandle,
+} from '../features/MessageComposer/MessageComposer.tsx';
 import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
 
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useTheme();
   const [state, dispatch] = useReducer(panelReducer, undefined, createInitialState);
+  const composerRef = useRef<MessageComposerHandle>(null);
 
   useEffect(() => {
     props.serviceWorkerConnector.subscribe((packet: Packet) => {
@@ -38,16 +41,9 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const selectedMessage = querySelectedMessage(state);
 
   const copyMessageToComposer = (message: SocketMessage) => {
-    const validJSON = processJsonPayload(message.payload).success;
-    dispatch({
-      type: 'PREFILL_MESSAGE_COMPOSER',
-      payload: {
-        composerPrefill: {
-          destination: message.endpoints.destination,
-          payloadType: validJSON ? 'json' : 'raw',
-          payload: message.payload,
-        },
-      },
+    composerRef.current?.setValue({
+      destination: message.endpoints.destination,
+      payload: message.payload,
     });
   };
 
@@ -59,6 +55,9 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
             sockets={state.sockets}
             selectedSocketId={selectedSocket?.id}
             onSelectSocket={(socketId) => {
+              if (socketId !== selectedSocket?.id) {
+                composerRef.current?.clearError();
+              }
               dispatch({ type: 'SELECT_SOCKET', payload: { socketId } });
             }}
             onCloseSocket={({ socketId, code, reason }) => {
@@ -113,11 +112,10 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                 ),
                 rightOrBottom: (
                   <MessageComposer
+                    ref={composerRef}
                     theme={theme}
-                    socketId={selectedSocketDetails.id}
                     socketStatus={selectedSocketDetails.status}
-                    composerPrefill={selectedSocket.composerPrefill}
-                    onSendMessage={({ destination, payload }) => {
+                    onSubmit={({ destination, payload }) => {
                       props.serviceWorkerConnector.sendPacket({
                         type: 'UserInjectedSocketMessagePacket',
                         payload: {
@@ -128,9 +126,6 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                           },
                         },
                       });
-                    }}
-                    onPrefillApplied={() => {
-                      dispatch({ type: 'CLEAR_MESSAGE_COMPOSER_PREFILL' });
                     }}
                   />
                 ),

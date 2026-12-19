@@ -1,11 +1,9 @@
 import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
-import type { MessageComposerFormData } from '../features/MessageComposer/MessageComposer';
 
 // #region State
 export type SelectedSocketState = {
   id: SocketDetails['id'];
   selectedMessageId?: SocketMessage['id'];
-  composerPrefill?: MessageComposerFormData;
   unseenCustomMessageId?: SocketMessage['id'];
 };
 
@@ -31,15 +29,6 @@ export type ClearSelectedSocketMessagesAction = {
   type: 'CLEAR_SELECTED_SOCKET_MESSAGES';
 };
 
-export type PrefillMessageComposerAction = {
-  type: 'PREFILL_MESSAGE_COMPOSER';
-  payload: { composerPrefill: MessageComposerFormData };
-};
-
-export type ClearMessageComposerPrefillAction = {
-  type: 'CLEAR_MESSAGE_COMPOSER_PREFILL';
-};
-
 export type ClearUnseenCustomMessageIdAction = {
   type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID';
 };
@@ -48,8 +37,6 @@ export type PanelAction =
   | SelectSocketAction
   | SelectMessageAction
   | ClearSelectedSocketMessagesAction
-  | PrefillMessageComposerAction
-  | ClearMessageComposerPrefillAction
   | ClearUnseenCustomMessageIdAction
   | Packet;
 // #endregion
@@ -139,26 +126,6 @@ export function panelReducer(prevState: PanelState, action: PanelAction): PanelS
       selectedSocket: prevState.selectedSocket
         ? { ...prevState.selectedSocket, selectedMessageId: undefined }
         : undefined,
-    };
-  } else if (action.type === 'PREFILL_MESSAGE_COMPOSER') {
-    if (!prevState.selectedSocket) {
-      throw new Error('Tried to call PREFILL_MESSAGE_COMPOSER when no socket is selected');
-    }
-    const { composerPrefill } = action.payload;
-    return {
-      ...prevState,
-      selectedSocket: { ...prevState.selectedSocket, composerPrefill },
-    };
-  } else if (action.type === 'CLEAR_MESSAGE_COMPOSER_PREFILL') {
-    if (!prevState.selectedSocket) {
-      throw new Error('Tried to call CLEAR_MESSAGE_COMPOSER_PREFILL when no socket is selected');
-    }
-    return {
-      ...prevState,
-      selectedSocket: {
-        ...prevState.selectedSocket,
-        composerPrefill: undefined,
-      },
     };
   } else if (action.type === 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID') {
     if (!prevState.selectedSocket) {

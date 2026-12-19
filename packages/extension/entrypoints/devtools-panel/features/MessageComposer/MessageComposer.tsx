@@ -63,8 +63,6 @@ export function MessageComposer({
   const submitButton = useRef<HTMLButtonElement>(null);
 
   const onSubmit = () => {
-    const socketId = socket.id;
-
     if (socket.status === 'CONNECTING') {
       setFormError('Wait for server to connect before sending message');
       return;
@@ -86,7 +84,11 @@ export function MessageComposer({
     sendPacket({
       type: 'UserInjectedSocketMessagePacket',
       payload: {
-        message: { socketId, destination, payload: processingResult.data },
+        message: {
+          socketId: socket.id,
+          destination,
+          payload: processingResult.data,
+        },
       },
     });
 

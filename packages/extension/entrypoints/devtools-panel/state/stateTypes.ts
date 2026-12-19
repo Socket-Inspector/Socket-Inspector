@@ -1,10 +1,6 @@
 import type { Dispatch } from 'react';
-import type {
-  Packet,
-  SocketDetails,
-  SocketMessage,
-  UserInjectedSocketMessage,
-} from '@/utils/sharedTypes/sharedTypes';
+import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type { MessageComposerFormData } from '../features/MessageComposer/MessageComposer';
 
 export type SocketState = {
   sockets: Array<SocketDetails>;
@@ -15,12 +11,6 @@ export type SocketState = {
     composerPrefill?: MessageComposerFormData;
     unseenCustomMessageId?: SocketMessage['id'];
   };
-};
-
-export type MessageComposerFormData = {
-  destination: UserInjectedSocketMessage['destination'];
-  payloadType: 'raw' | 'json';
-  payload: string;
 };
 
 export type SelectSocketAction = {

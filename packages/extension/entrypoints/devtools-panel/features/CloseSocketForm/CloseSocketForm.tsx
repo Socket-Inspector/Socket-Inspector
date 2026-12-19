@@ -8,7 +8,8 @@ import type { SendPacket } from '../../state/stateTypes';
 import type { CloseConnectionPacket, SocketDetails } from '@/utils/sharedTypes/sharedTypes';
 
 export type CloseSocketFormProps = {
-  socket: SocketDetails;
+  socketId: SocketDetails['id'];
+  socketStatus: SocketDetails['status'];
   headingId: string;
   sendPacket: SendPacket;
   onSubmit: () => void;
@@ -19,13 +20,19 @@ type CloseSocketFormState = {
   reason: string;
 };
 
-export function CloseSocketForm({ socket, headingId, sendPacket, onSubmit }: CloseSocketFormProps) {
+export function CloseSocketForm({
+  socketId,
+  socketStatus,
+  headingId,
+  sendPacket,
+  onSubmit,
+}: CloseSocketFormProps) {
   const [formState, setFormState] = useState<CloseSocketFormState>({
     code: '1000',
     reason: '',
   });
 
-  const isClosed = socket.status === 'CLOSED';
+  const isClosed = socketStatus === 'CLOSED';
 
   return (
     <form
@@ -37,7 +44,7 @@ export function CloseSocketForm({ socket, headingId, sendPacket, onSubmit }: Clo
         const packet: CloseConnectionPacket = {
           type: 'CloseConnectionPacket',
           payload: {
-            socketId: socket.id,
+            socketId,
             code: parseInt(formState.code),
           },
         };

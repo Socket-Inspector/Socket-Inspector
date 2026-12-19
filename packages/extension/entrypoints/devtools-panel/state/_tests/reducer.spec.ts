@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { ReducerAction, SelectSocketAction, SocketState } from '../stateTypes';
 import { createInitialState, reducer } from '../reducer';
 import type { SocketDetailsPacket, SocketMessagePacket } from '@/utils/sharedTypes/sharedTypes';
-import { querySelectedSocketMessages } from '../queries';
 
 describe('reducer', () => {
   describe('SocketDetailsPacket', () => {
@@ -541,11 +540,6 @@ describe('reducer', () => {
         const nextState = reducer(startingState, action);
 
         expect(nextState.sockets.length).toBe(0);
-        // TODO: make sure we won't ever need the missed messages before uncommenting these assertions
-        //       e.g. we should write a unit test for querySelectedSocketMessages()
-        //            and other queries for that matter
-        // expect(Object.keys(nextState.socketMessages).length).toBe(0);
-        // expect(nextState).toEqual(startingState);
       });
     });
   });
@@ -695,7 +689,7 @@ describe('reducer', () => {
         id: 'AN_EXCELLENT_SOCKET',
         unseenCustomMessageId: 'CUSTOM_MESSAGE_ID',
       });
-      const messageIds = querySelectedSocketMessages(nextState).map((m) => m.id);
+      const messageIds = nextState.socketMessages['AN_EXCELLENT_SOCKET']?.map((m) => m.id);
       expect(messageIds).toEqual(['FIRST_MESSAGE_ID', 'SECOND_MESSAGE_ID', 'CUSTOM_MESSAGE_ID']);
 
       // message table dispatches CLEAR_UNSEEN_CUSTOM_MESSAGE_ID_ACTION

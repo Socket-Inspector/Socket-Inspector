@@ -1,17 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
-import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketDetails, UserInjectedSocketMessage } from '@/utils/sharedTypes/sharedTypes';
 import type { monaco } from '../../monaco';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';
-import type { MessageComposerFormData, SendPacket, SocketDispatch } from '../../state/stateTypes';
+import type { SendPacket, SocketDispatch } from '../../state/stateTypes';
 import { FormatButton } from './FormatButton';
+
+export type MessageComposerFormData = {
+  destination: UserInjectedSocketMessage['destination'];
+  payloadType: 'raw' | 'json';
+  payload: string;
+};
 
 export type MessageComposerProps = {
   theme: 'light' | 'dark';
-  socket: SocketDetails;
+  socketId: SocketDetails['id'];
+  socketStatus: SocketDetails['status'];
   composerPrefill?: MessageComposerFormData;
   dispatch: SocketDispatch;
   sendPacket: SendPacket;
@@ -19,7 +26,8 @@ export type MessageComposerProps = {
 
 export function MessageComposer({
   theme,
-  socket,
+  socketId,
+  socketStatus,
   composerPrefill,
   dispatch,
   sendPacket,
@@ -31,10 +39,10 @@ export function MessageComposer({
   });
   const [formError, setFormError] = useState<string | null>(null);
 
-  const [previousSocketId, setPreviousSocketId] = useState(socket.id);
-  if (socket.id !== previousSocketId) {
+  const [previousSocketId, setPreviousSocketId] = useState(socketId);
+  if (socketId !== previousSocketId) {
     // clear form errors when user switches sockets
-    setPreviousSocketId(socket.id);
+    setPreviousSocketId(socketId);
     setFormError(null);
   }
 
@@ -63,10 +71,10 @@ export function MessageComposer({
   const submitButton = useRef<HTMLButtonElement>(null);
 
   const onSubmit = () => {
-    if (socket.status === 'CONNECTING') {
+    if (socketStatus === 'CONNECTING') {
       setFormError('Wait for server to connect before sending message');
       return;
-    } else if (socket.status === 'CLOSED') {
+    } else if (socketStatus === 'CLOSED') {
       setFormError('Cannot send a message on a closed socket');
       return;
     }
@@ -85,7 +93,7 @@ export function MessageComposer({
       type: 'UserInjectedSocketMessagePacket',
       payload: {
         message: {
-          socketId: socket.id,
+          socketId,
           destination,
           payload: processingResult.data,
         },
@@ -168,7 +176,6 @@ export function MessageComposer({
         </div>
       </div>
 
-      {/* note: setting min-w-0 resolved a bug where the editor would get clipped on the right side when resizing the panel */}
       <div
         className="border-input dark:bg-input/30 relative max-h-70 min-h-0 w-full min-w-0 flex-1 rounded-md border bg-transparent px-1 py-1 shadow-xs outline-none"
         tabIndex={-1}

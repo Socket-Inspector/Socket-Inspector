@@ -1,21 +1,37 @@
 import { useEffect, useReducer } from 'react';
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
-import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes.ts';
+import type {
+  CloseConnectionPacket,
+  Packet,
+  SocketDetails,
+  SocketMessage,
+} from '@/utils/sharedTypes/sharedTypes.ts';
+import { processJsonPayload } from '@/utils/payloadProcessors';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
-import { createInitialState, reducer } from '../state/reducer.ts';
-import type { SocketState } from '../state/stateTypes.ts';
 import { useTheme } from './useTheme.ts';
-import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
+import {
+  createInitialState,
+  panelReducer,
+  querySelectedMessage,
+  querySelectedSocketDetails,
+  querySelectedSocketMessages,
+} from './panelReducer.ts';
+import {
+  SocketSidebar,
+  type CloseSocketRequest,
+} from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from '../layout/EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
-import { MessageComposer } from '../features/MessageComposer/MessageComposer.tsx';
+import {
+  MessageComposer,
+  type MessageComposerSubmitData,
+} from '../features/MessageComposer/MessageComposer.tsx';
 import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
 
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useTheme();
-
-  const [socketState, dispatch] = useReducer(reducer, createInitialState());
+  const [state, dispatch] = useReducer(panelReducer, undefined, createInitialState);
 
   useEffect(() => {
     props.serviceWorkerConnector.subscribe((packet: Packet) => {
@@ -23,24 +39,107 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
     });
   }, [props.serviceWorkerConnector]);
 
-  const sendPacket = (packet: Packet) => {
+  const selectedSocket = state.selectedSocket;
+  const selectedSocketDetails = querySelectedSocketDetails(state);
+  const selectedSocketMessages = querySelectedSocketMessages(state);
+  const selectedMessage = querySelectedMessage(state);
+
+  const selectSocket = (socketId: SocketDetails['id']) => {
+    dispatch({
+      type: 'SELECT_SOCKET',
+      payload: { socketId },
+    });
+  };
+
+  const closeSocket = ({ socketId, code, reason }: CloseSocketRequest) => {
+    const packet: CloseConnectionPacket = {
+      type: 'CloseConnectionPacket',
+      payload: {
+        socketId,
+        code,
+      },
+    };
+    if (reason) {
+      packet.payload.reason = reason;
+    }
     props.serviceWorkerConnector.sendPacket(packet);
   };
 
-  const selectedSocket = socketState.selectedSocket;
-  const selectedSocketDetails = querySelectedSocketDetails(socketState);
-  const selectedSocketMessages = querySelectedSocketMessages(socketState);
-  const selectedMessage = querySelectedMessage(socketState);
+  const selectMessage = (messageId: SocketMessage['id'] | undefined) => {
+    dispatch({
+      type: 'SELECT_MESSAGE',
+      payload: { messageId },
+    });
+  };
+
+  const clearMessages = () => {
+    dispatch({ type: 'CLEAR_SELECTED_SOCKET_MESSAGES' });
+  };
+
+  const togglePauseSocket = () => {
+    if (!selectedSocketDetails) {
+      return;
+    }
+    if (selectedSocketDetails.isPaused) {
+      props.serviceWorkerConnector.sendPacket({
+        type: 'ResumeSocketPacket',
+        payload: { socketId: selectedSocketDetails.id },
+      });
+    } else {
+      props.serviceWorkerConnector.sendPacket({
+        type: 'PauseSocketPacket',
+        payload: { socketId: selectedSocketDetails.id },
+      });
+    }
+  };
+
+  const copyMessageToComposer = (message: SocketMessage) => {
+    const validJSON = processJsonPayload(message.payload).success;
+    dispatch({
+      type: 'PREFILL_MESSAGE_COMPOSER',
+      payload: {
+        composerPrefill: {
+          destination: message.endpoints.destination,
+          payloadType: validJSON ? 'json' : 'raw',
+          payload: message.payload,
+        },
+      },
+    });
+  };
+
+  const consumeComposerPrefill = () => {
+    dispatch({ type: 'CLEAR_MESSAGE_COMPOSER_PREFILL' });
+  };
+
+  const markCustomMessageSeen = () => {
+    dispatch({ type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID' });
+  };
+
+  const sendCustomMessage = ({ destination, payload }: MessageComposerSubmitData) => {
+    if (!selectedSocketDetails) {
+      return;
+    }
+    props.serviceWorkerConnector.sendPacket({
+      type: 'UserInjectedSocketMessagePacket',
+      payload: {
+        message: {
+          socketId: selectedSocketDetails.id,
+          destination,
+          payload,
+        },
+      },
+    });
+  };
 
   return (
     <SidebarProvider style={{ '--sidebar-width': '100%' } as React.CSSProperties}>
       <AppLayout
         leftSidebar={
           <SocketSidebar
-            sockets={socketState.sockets}
+            sockets={state.sockets}
             selectedSocketId={selectedSocket?.id}
-            dispatch={dispatch}
-            sendPacket={sendPacket}
+            onSelectSocket={selectSocket}
+            onCloseSocket={closeSocket}
           />
         }
         content={
@@ -53,8 +152,11 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     messages={selectedSocketMessages}
                     selectedMessageId={selectedSocket.selectedMessageId}
                     unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
-                    dispatch={dispatch}
-                    sendPacket={sendPacket}
+                    onSelectMessage={selectMessage}
+                    onClearMessages={clearMessages}
+                    onTogglePause={togglePauseSocket}
+                    onCopyToComposer={copyMessageToComposer}
+                    onCustomMessageSeen={markCustomMessageSeen}
                   />
                 ),
                 middle: (
@@ -62,7 +164,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     socketStatus={selectedSocketDetails.status}
                     hasMessages={selectedSocketMessages.length > 0}
                     selectedMessage={selectedMessage}
-                    dispatch={dispatch}
+                    onCopyToComposer={copyMessageToComposer}
                   />
                 ),
                 rightOrBottom: (
@@ -71,50 +173,17 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     socketId={selectedSocketDetails.id}
                     socketStatus={selectedSocketDetails.status}
                     composerPrefill={selectedSocket.composerPrefill}
-                    dispatch={dispatch}
-                    sendPacket={sendPacket}
+                    onSendMessage={sendCustomMessage}
+                    onPrefillApplied={consumeComposerPrefill}
                   />
                 ),
               }
             : {
                 layout: 'single-pane',
-                pane: <EmptySocketSelection hasSockets={socketState.sockets.length > 0} />,
+                pane: <EmptySocketSelection hasSockets={state.sockets.length > 0} />,
               }
         }
       ></AppLayout>
     </SidebarProvider>
-  );
-}
-
-function querySelectedSocketDetails(state: SocketState): SocketDetails | undefined {
-  if (!state.selectedSocket) {
-    return undefined;
-  }
-  const selectedSocketId = state.selectedSocket.id;
-  return state.sockets.find((s) => s.id === selectedSocketId);
-}
-
-function querySelectedSocketMessages(state: SocketState): Array<SocketMessage> {
-  if (!state.selectedSocket) {
-    return [];
-  }
-
-  const selectedSocketId = state.selectedSocket.id;
-  const selectedSocketDetails = querySelectedSocketDetails(state);
-
-  if (!selectedSocketDetails) {
-    return [];
-  }
-
-  return state.socketMessages[selectedSocketId] ?? [];
-}
-
-function querySelectedMessage(state: SocketState): SocketMessage | undefined {
-  const { selectedSocket } = state;
-  if (!selectedSocket || !selectedSocket.selectedMessageId) {
-    return undefined;
-  }
-  return querySelectedSocketMessages(state).find(
-    (message) => message.id === selectedSocket.selectedMessageId,
   );
 }

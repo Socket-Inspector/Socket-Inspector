@@ -12,27 +12,35 @@ import {
   SidebarSeparator,
 } from '@socket-inspector/shadcn/Sidebar';
 import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
-import type { SendPacket, SocketDispatch } from '../../state/stateTypes';
 import { SocketStatusIcon } from './SocketStatusIcon';
 import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';
 import { useId, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
-import { CloseSocketForm } from '../CloseSocketForm/CloseSocketForm';
+import {
+  CloseSocketForm,
+  type CloseSocketFormSubmitData,
+} from '../CloseSocketForm/CloseSocketForm';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
+
+export type CloseSocketRequest = {
+  socketId: SocketDetails['id'];
+  code: number;
+  reason?: string;
+};
 
 export type SocketSidebarProps = {
   sockets: Array<SocketDetails>;
   selectedSocketId?: SocketDetails['id'];
-  dispatch: SocketDispatch;
-  sendPacket: SendPacket;
+  onSelectSocket: (socketId: SocketDetails['id']) => void;
+  onCloseSocket: (request: CloseSocketRequest) => void;
 };
 
 export function SocketSidebar({
   sockets,
   selectedSocketId,
-  dispatch,
-  sendPacket,
+  onSelectSocket,
+  onCloseSocket,
 }: SocketSidebarProps) {
   return (
     <Sidebar collapsible="none">
@@ -48,12 +56,11 @@ export function SocketSidebar({
                   key={socket.id}
                   socket={socket}
                   isSelected={socket.id === selectedSocketId}
-                  sendPacket={sendPacket}
                   onSelect={() => {
-                    dispatch({
-                      type: 'SELECT_SOCKET',
-                      payload: { selectedSocketId: socket.id },
-                    });
+                    onSelectSocket(socket.id);
+                  }}
+                  onClose={(data) => {
+                    onCloseSocket({ socketId: socket.id, ...data });
                   }}
                 ></SocketConnectionMenuItem>
               ))}
@@ -77,16 +84,16 @@ function SocketSidebarFooter() {
 
 type SocketConnectionMenuItemProps = {
   socket: SocketDetails;
-  onSelect: () => any;
   isSelected: boolean;
-  sendPacket: SendPacket;
+  onSelect: () => void;
+  onClose: (data: CloseSocketFormSubmitData) => void;
 };
 
 function SocketConnectionMenuItem({
   socket,
   isSelected,
   onSelect,
-  sendPacket,
+  onClose,
 }: SocketConnectionMenuItemProps) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const closeFormHeadingId = useId();
@@ -120,11 +127,10 @@ function SocketConnectionMenuItem({
           aria-labelledby={closeFormHeadingId}
         >
           <CloseSocketForm
-            socketId={socket.id}
             socketStatus={socket.status}
             headingId={closeFormHeadingId}
-            sendPacket={sendPacket}
-            onSubmit={() => {
+            onSubmit={(data) => {
+              onClose(data);
               setIsPopoverOpen(false);
             }}
           ></CloseSocketForm>

@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { ReducerAction, SelectSocketAction, SocketState } from '../stateTypes';
-import { createInitialState, reducer } from '../reducer';
+import {
+  createInitialState,
+  panelReducer,
+  type PanelAction,
+  type PanelState,
+  type SelectSocketAction,
+} from '../panelReducer';
 import type { SocketDetailsPacket, SocketMessagePacket } from '@/utils/sharedTypes/sharedTypes';
 
-describe('reducer', () => {
+describe('panelReducer', () => {
   describe('SocketDetailsPacket', () => {
     it('CONNECTING to CONNECTED', () => {
-      const initialState: SocketState = createInitialState();
+      const initialState: PanelState = createInitialState();
 
       // Socket is CONNECTING
-      const connectingAction: ReducerAction = {
+      const connectingAction: PanelAction = {
         type: 'SocketDetailsPacket',
         payload: {
           socket: {
@@ -21,7 +26,7 @@ describe('reducer', () => {
         },
       };
 
-      const connectingState = reducer(initialState, connectingAction);
+      const connectingState = panelReducer(initialState, connectingAction);
 
       expect(connectingState).toEqual({
         sockets: [
@@ -36,7 +41,7 @@ describe('reducer', () => {
       });
 
       // Socket is CONNECTED
-      const connectedAction: ReducerAction = {
+      const connectedAction: PanelAction = {
         type: 'SocketDetailsPacket',
         payload: {
           socket: {
@@ -48,7 +53,7 @@ describe('reducer', () => {
         },
       };
 
-      const connectedState = reducer(connectingState, connectedAction);
+      const connectedState = panelReducer(connectingState, connectedAction);
 
       expect(connectedState).toEqual({
         sockets: [
@@ -63,7 +68,7 @@ describe('reducer', () => {
       });
     });
     it('CONNECTED to CLOSED', () => {
-      const connectedState: SocketState = {
+      const connectedState: PanelState = {
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -109,7 +114,7 @@ describe('reducer', () => {
         },
       };
 
-      expect(reducer(connectedState, closedPacket)).toEqual({
+      expect(panelReducer(connectedState, closedPacket)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -144,7 +149,7 @@ describe('reducer', () => {
       });
     });
     it('socket connects when there is a CLOSED socket with the same URL', () => {
-      const startState: SocketState = {
+      const startState: PanelState = {
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -190,7 +195,7 @@ describe('reducer', () => {
         },
       };
 
-      expect(reducer(startState, connectingPacket)).toEqual({
+      expect(panelReducer(startState, connectingPacket)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -234,7 +239,7 @@ describe('reducer', () => {
 
   describe('SELECT_SOCKET', () => {
     it('can select initial socket', () => {
-      const state: SocketState = {
+      const state: PanelState = {
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -248,10 +253,10 @@ describe('reducer', () => {
 
       const action: SelectSocketAction = {
         type: 'SELECT_SOCKET',
-        payload: { selectedSocketId: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c' },
+        payload: { socketId: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c' },
       };
 
-      expect(reducer(state, action)).toEqual({
+      expect(panelReducer(state, action)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -265,7 +270,7 @@ describe('reducer', () => {
       });
     });
     it('can change the selected socket', () => {
-      const state: SocketState = {
+      const state: PanelState = {
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -306,9 +311,9 @@ describe('reducer', () => {
       };
       const selectNextSocket: SelectSocketAction = {
         type: 'SELECT_SOCKET',
-        payload: { selectedSocketId: '661d82ca-23d2-4d1b-b069-be5ff140db1f' },
+        payload: { socketId: '661d82ca-23d2-4d1b-b069-be5ff140db1f' },
       };
-      expect(reducer(state, selectNextSocket)).toEqual({
+      expect(panelReducer(state, selectNextSocket)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -352,7 +357,7 @@ describe('reducer', () => {
 
   describe('SocketMessagePacket', () => {
     it('two messages arrive in a row', () => {
-      const state0: SocketState = {
+      const state0: PanelState = {
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -384,7 +389,7 @@ describe('reducer', () => {
         },
       };
 
-      const state1 = reducer(state0, firstMessageAction);
+      const state1 = panelReducer(state0, firstMessageAction);
 
       expect(state1).toEqual({
         sockets: [
@@ -427,7 +432,7 @@ describe('reducer', () => {
         },
       };
 
-      const state2 = reducer(state1, secondMessageAction);
+      const state2 = panelReducer(state1, secondMessageAction);
 
       expect(state2).toEqual({
         sockets: [
@@ -459,7 +464,7 @@ describe('reducer', () => {
     });
 
     it('ignores duplicate messages with the same ID', () => {
-      const initialState: SocketState = {
+      const initialState: PanelState = {
         sockets: [
           {
             id: 'TEST_SOCKET_ID',
@@ -499,7 +504,7 @@ describe('reducer', () => {
         },
       };
 
-      const resultState = reducer(initialState, duplicateMessageAction);
+      const resultState = panelReducer(initialState, duplicateMessageAction);
 
       expect(resultState).toEqual(initialState);
     });
@@ -515,11 +520,11 @@ describe('reducer', () => {
        * keeps parity with chrome devtools
        */
       it('the socket is not added to socketMessages but the message is stored', () => {
-        const startingState: SocketState = {
+        const startingState: PanelState = {
           sockets: [],
           socketMessages: {},
         };
-        const action: ReducerAction = {
+        const action: PanelAction = {
           type: 'SocketMessagePacket',
           payload: {
             socket: {
@@ -537,10 +542,32 @@ describe('reducer', () => {
           },
         };
 
-        const nextState = reducer(startingState, action);
+        const nextState = panelReducer(startingState, action);
 
         expect(nextState.sockets.length).toBe(0);
       });
+    });
+  });
+
+  describe('SELECT_MESSAGE', () => {
+    it('selects and clears a message ID on the selected socket', () => {
+      const startState: PanelState = {
+        sockets: [{ id: 'SOCKET_1', url: 'ws://localhost:1234/', status: 'OPEN', isPaused: false }],
+        socketMessages: {},
+        selectedSocket: { id: 'SOCKET_1' },
+      };
+
+      const selectedState = panelReducer(startState, {
+        type: 'SELECT_MESSAGE',
+        payload: { messageId: 'MSG_1' },
+      });
+      expect(selectedState.selectedSocket?.selectedMessageId).toBe('MSG_1');
+
+      const clearedState = panelReducer(selectedState, {
+        type: 'SELECT_MESSAGE',
+        payload: { messageId: undefined },
+      });
+      expect(clearedState.selectedSocket?.selectedMessageId).toBeUndefined();
     });
   });
 
@@ -549,7 +576,7 @@ describe('reducer', () => {
       const SOCKET_ID = 'SOCKET_1';
       const OTHER_SOCKET_ID = 'SOCKET_2';
 
-      const startState: SocketState = {
+      const startState: PanelState = {
         sockets: [
           { id: SOCKET_ID, url: 'ws://localhost:1234/', status: 'OPEN', isPaused: false },
           { id: OTHER_SOCKET_ID, url: 'ws://localhost:5678/', status: 'OPEN', isPaused: false },
@@ -575,8 +602,8 @@ describe('reducer', () => {
         selectedSocket: { id: SOCKET_ID },
       };
 
-      const action: ReducerAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
-      const nextState = reducer(startState, action);
+      const action: PanelAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
+      const nextState = panelReducer(startState, action);
 
       expect(nextState.socketMessages[SOCKET_ID]).toEqual([]);
       // ensure other sockets are unaffected
@@ -588,7 +615,7 @@ describe('reducer', () => {
     it('clears the selectedMessageId if it exists', () => {
       const SOCKET_ID = 'SOCKET_1';
 
-      const startState: SocketState = {
+      const startState: PanelState = {
         sockets: [{ id: SOCKET_ID, url: 'ws://localhost:1234/', status: 'OPEN', isPaused: false }],
         socketMessages: {
           [SOCKET_ID]: [
@@ -603,8 +630,8 @@ describe('reducer', () => {
         selectedSocket: { id: SOCKET_ID, selectedMessageId: 'MSG_1' },
       };
 
-      const action: ReducerAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
-      const nextState = reducer(startState, action);
+      const action: PanelAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
+      const nextState = panelReducer(startState, action);
 
       expect(nextState.selectedSocket!.selectedMessageId).toBeUndefined();
     });
@@ -612,7 +639,7 @@ describe('reducer', () => {
     it('does not mutate the previous state', () => {
       const SOCKET_ID = 'SOCKET_1';
 
-      const startState: SocketState = {
+      const startState: PanelState = {
         sockets: [{ id: SOCKET_ID, url: 'ws://localhost:1234/', status: 'OPEN', isPaused: false }],
         socketMessages: {
           [SOCKET_ID]: [
@@ -627,9 +654,9 @@ describe('reducer', () => {
         selectedSocket: { id: SOCKET_ID, selectedMessageId: 'MSG_1' },
       };
 
-      const action: ReducerAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
+      const action: PanelAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
       const startStateSelectedMessageId = startState.selectedSocket?.selectedMessageId;
-      reducer(startState, action);
+      panelReducer(startState, action);
 
       expect(startState.selectedSocket?.selectedMessageId).toBe(startStateSelectedMessageId);
     });
@@ -637,7 +664,7 @@ describe('reducer', () => {
 
   describe('autoscroll', () => {
     it('sets unseenCustomMessageId if a custom message arrives on the selected socket', () => {
-      const startState: SocketState = {
+      const startState: PanelState = {
         sockets: [
           {
             id: 'AN_EXCELLENT_SOCKET',
@@ -684,7 +711,7 @@ describe('reducer', () => {
       };
 
       // custom message arrives
-      const nextState = reducer(startState, customMessageAction);
+      const nextState = panelReducer(startState, customMessageAction);
       expect(nextState.selectedSocket).toEqual({
         id: 'AN_EXCELLENT_SOCKET',
         unseenCustomMessageId: 'CUSTOM_MESSAGE_ID',
@@ -692,8 +719,8 @@ describe('reducer', () => {
       const messageIds = nextState.socketMessages['AN_EXCELLENT_SOCKET']?.map((m) => m.id);
       expect(messageIds).toEqual(['FIRST_MESSAGE_ID', 'SECOND_MESSAGE_ID', 'CUSTOM_MESSAGE_ID']);
 
-      // message table dispatches CLEAR_UNSEEN_CUSTOM_MESSAGE_ID_ACTION
-      const finalState = reducer(nextState, { type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID_ACTION' });
+      // message table acknowledges unseen custom message
+      const finalState = panelReducer(nextState, { type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID' });
       expect(finalState.selectedSocket).toEqual({
         id: 'AN_EXCELLENT_SOCKET',
         unseenCustomMessageId: undefined,

@@ -4,15 +4,17 @@ import type { CloseSocketFormCloseCode } from './closeSocketFormCloseCodes';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { CloseReasonInput } from './CloseReasonInput';
 import { FieldGroup } from '@socket-inspector/shadcn/Field';
-import type { SendPacket } from '../../state/stateTypes';
-import type { CloseConnectionPacket, SocketDetails } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
+
+export type CloseSocketFormSubmitData = {
+  code: number;
+  reason?: string;
+};
 
 export type CloseSocketFormProps = {
-  socketId: SocketDetails['id'];
   socketStatus: SocketDetails['status'];
   headingId: string;
-  sendPacket: SendPacket;
-  onSubmit: () => void;
+  onSubmit: (data: CloseSocketFormSubmitData) => void;
 };
 
 type CloseSocketFormState = {
@@ -20,13 +22,7 @@ type CloseSocketFormState = {
   reason: string;
 };
 
-export function CloseSocketForm({
-  socketId,
-  socketStatus,
-  headingId,
-  sendPacket,
-  onSubmit,
-}: CloseSocketFormProps) {
+export function CloseSocketForm({ socketStatus, headingId, onSubmit }: CloseSocketFormProps) {
   const [formState, setFormState] = useState<CloseSocketFormState>({
     code: '1000',
     reason: '',
@@ -41,18 +37,13 @@ export function CloseSocketForm({
         if (isClosed) {
           return;
         }
-        const packet: CloseConnectionPacket = {
-          type: 'CloseConnectionPacket',
-          payload: {
-            socketId,
-            code: parseInt(formState.code),
-          },
+        const submitData: CloseSocketFormSubmitData = {
+          code: parseInt(formState.code),
         };
         if (formState.reason) {
-          packet.payload.reason = formState.reason;
+          submitData.reason = formState.reason;
         }
-        sendPacket(packet);
-        onSubmit();
+        onSubmit(submitData);
       }}
     >
       <div className="space-y-4">

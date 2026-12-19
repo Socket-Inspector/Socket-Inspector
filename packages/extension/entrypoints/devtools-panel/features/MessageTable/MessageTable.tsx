@@ -1,4 +1,4 @@
-import type { SendPacket, SocketDispatch, SocketState } from '../../state/stateTypes';
+import type { SendPacket, SocketDispatch } from '../../state/stateTypes';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import {
@@ -10,7 +10,11 @@ import {
   TableRow,
 } from '@socket-inspector/shadcn/Table';
 import { processJsonPayload } from '@/utils/payloadProcessors';
-import type { SocketCloseDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type {
+  SocketCloseDetails,
+  SocketDetails,
+  SocketMessage,
+} from '@/utils/sharedTypes/sharedTypes';
 import { Badge } from '@socket-inspector/shadcn/Badge';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -19,7 +23,6 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@socket-inspector/shadcn/ContextMenu';
-import { querySelectedSocketMessages, querySelectedSocketDetails } from '../../state/queries';
 import { TableActions, type MessageFilterOption } from './MessageTableActions';
 import { MessageDirectionIcon } from './MessageDirectionIcon';
 import { copyToClipboard } from '@/utils/helpers';
@@ -31,26 +34,32 @@ type MessageTableRow =
   | { type: 'close'; displayText: string; timestampISO: string };
 
 export type MessageTableProps = {
-  socketState: SocketState;
+  socket: SocketDetails;
+  messages: Array<SocketMessage>;
+  selectedMessageId?: SocketMessage['id'];
+  unseenCustomMessageId?: SocketMessage['id'];
   dispatch: SocketDispatch;
   sendPacket: SendPacket;
 };
 
-export function MessageTable({ socketState, dispatch, sendPacket }: MessageTableProps) {
+export function MessageTable({
+  socket,
+  messages,
+  selectedMessageId,
+  unseenCustomMessageId,
+  dispatch,
+  sendPacket,
+}: MessageTableProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const [searchText, setSearchText] = useState('');
   const [filterValue, setFilterValue] = useState<MessageFilterOption>('all');
 
-  const selectedMessageId = socketState.selectedSocket?.selectedMessageId;
-
-  const selectedSocketDetails = querySelectedSocketDetails(socketState);
-  const isPaused = selectedSocketDetails?.isPaused ?? false;
-  const selectedSocketId = selectedSocketDetails?.id;
+  const isPaused = socket.isPaused;
 
   const matchesSearch = (text: string) => text.toLowerCase().includes(searchText.toLowerCase());
 
-  const filteredMessages = querySelectedSocketMessages(socketState)
+  const filteredMessages = messages
     .filter((message) => matchesSearch(message.payload))
     .filter(
       (message) =>
@@ -64,8 +73,8 @@ export function MessageTable({ socketState, dispatch, sendPacket }: MessageTable
     message,
   }));
 
-  if (selectedSocketDetails?.status === 'CLOSED') {
-    const closeDetails = selectedSocketDetails.closeDetails;
+  if (socket.status === 'CLOSED') {
+    const closeDetails = socket.closeDetails;
     const closeRowText = getCloseRowText(closeDetails);
     // the close row only has to match search text, not direction filter
     if (matchesSearch(closeRowText)) {
@@ -113,7 +122,7 @@ export function MessageTable({ socketState, dispatch, sendPacket }: MessageTable
       return;
     }
 
-    if (!socketState?.selectedSocket?.selectedMessageId) {
+    if (!selectedMessageId) {
       // If no message is selected yet, select the first message
       selectMessage(firstMessage.id);
       return;
@@ -142,7 +151,7 @@ export function MessageTable({ socketState, dispatch, sendPacket }: MessageTable
       return;
     }
 
-    if (!socketState?.selectedSocket?.selectedMessageId) {
+    if (!selectedMessageId) {
       return;
     }
 
@@ -203,7 +212,6 @@ export function MessageTable({ socketState, dispatch, sendPacket }: MessageTable
 
   // scroll table when custom message arrives
   useEffect(() => {
-    const unseenCustomMessageId = socketState.selectedSocket?.unseenCustomMessageId;
     if (!unseenCustomMessageId) {
       return;
     }
@@ -212,12 +220,7 @@ export function MessageTable({ socketState, dispatch, sendPacket }: MessageTable
       rowVirtualizer.scrollToIndex(scrollIndex);
     }
     dispatch({ type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID_ACTION' });
-  }, [
-    socketState.selectedSocket?.unseenCustomMessageId,
-    filteredMessages,
-    rowVirtualizer,
-    dispatch,
-  ]);
+  }, [unseenCustomMessageId, filteredMessages, rowVirtualizer, dispatch]);
 
   return (
     <main className="flex h-full w-full flex-col" aria-labelledby="websocket-messages-heading">
@@ -240,13 +243,10 @@ export function MessageTable({ socketState, dispatch, sendPacket }: MessageTable
           dispatch({ type: 'CLEAR_SELECTED_MESSAGE_ID' });
         }}
         onPauseToggle={() => {
-          if (!selectedSocketId) {
-            return;
-          }
           if (isPaused) {
-            sendPacket({ type: 'ResumeSocketPacket', payload: { socketId: selectedSocketId } });
+            sendPacket({ type: 'ResumeSocketPacket', payload: { socketId: socket.id } });
           } else {
-            sendPacket({ type: 'PauseSocketPacket', payload: { socketId: selectedSocketId } });
+            sendPacket({ type: 'PauseSocketPacket', payload: { socketId: socket.id } });
           }
         }}
       ></TableActions>

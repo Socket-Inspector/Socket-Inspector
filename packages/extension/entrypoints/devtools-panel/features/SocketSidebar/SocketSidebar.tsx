@@ -12,7 +12,7 @@ import {
   SidebarSeparator,
 } from '@socket-inspector/shadcn/Sidebar';
 import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
-import type { SendPacket, SocketDispatch, SocketState } from '../../state/stateTypes';
+import type { SendPacket, SocketDispatch } from '../../state/stateTypes';
 import { SocketStatusIcon } from './SocketStatusIcon';
 import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';
@@ -22,12 +22,18 @@ import { CloseSocketForm } from '../CloseSocketForm/CloseSocketForm';
 import { ExternalLinkFooter } from '@/components/ExternalLinkFooter';
 
 export type SocketSidebarProps = {
-  socketState: SocketState;
+  sockets: Array<SocketDetails>;
+  selectedSocketId?: SocketDetails['id'];
   dispatch: SocketDispatch;
   sendPacket: SendPacket;
 };
 
-export function SocketSidebar({ socketState, dispatch, sendPacket }: SocketSidebarProps) {
+export function SocketSidebar({
+  sockets,
+  selectedSocketId,
+  dispatch,
+  sendPacket,
+}: SocketSidebarProps) {
   return (
     <Sidebar collapsible="none">
       <SidebarContent role="navigation" aria-labelledby="ws-heading">
@@ -37,11 +43,11 @@ export function SocketSidebar({ socketState, dispatch, sendPacket }: SocketSideb
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {socketState.sockets.map((socket) => (
+              {sockets.map((socket) => (
                 <SocketConnectionMenuItem
                   key={socket.id}
                   socket={socket}
-                  isSelected={socket.id === socketState.selectedSocket?.id}
+                  isSelected={socket.id === selectedSocketId}
                   sendPacket={sendPacket}
                   onSelect={() => {
                     dispatch({

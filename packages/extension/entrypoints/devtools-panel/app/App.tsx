@@ -3,7 +3,11 @@ import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import type { Packet } from '@/utils/sharedTypes/sharedTypes.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { createInitialState, reducer } from '../state/reducer.ts';
-import { querySelectedSocketDetails } from '../state/queries.ts';
+import {
+  querySelectedMessage,
+  querySelectedSocketDetails,
+  querySelectedSocketMessages,
+} from '../state/queries.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from './EmptySocketSelection.tsx';
@@ -34,12 +38,19 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
 
   const selectedSocket = socketState.selectedSocket;
   const selectedSocketDetails = querySelectedSocketDetails(socketState);
+  const selectedSocketMessages = querySelectedSocketMessages(socketState);
+  const selectedMessage = querySelectedMessage(socketState);
 
   return (
     <SidebarProvider style={sidebarStyle}>
       <AppLayout
         leftSidebar={
-          <SocketSidebar socketState={socketState} dispatch={dispatch} sendPacket={sendPacket} />
+          <SocketSidebar
+            sockets={socketState.sockets}
+            selectedSocketId={selectedSocket?.id}
+            dispatch={dispatch}
+            sendPacket={sendPacket}
+          />
         }
         content={
           selectedSocket && selectedSocketDetails
@@ -47,12 +58,22 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                 layout: 'three-pane',
                 top: (
                   <MessageTable
-                    socketState={socketState}
+                    socket={selectedSocketDetails}
+                    messages={selectedSocketMessages}
+                    selectedMessageId={selectedSocket.selectedMessageId}
+                    unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
                     dispatch={dispatch}
                     sendPacket={sendPacket}
                   />
                 ),
-                middle: <MessageDetail socketState={socketState} dispatch={dispatch} />,
+                middle: (
+                  <MessageDetail
+                    socketStatus={selectedSocketDetails.status}
+                    hasMessages={selectedSocketMessages.length > 0}
+                    selectedMessage={selectedMessage}
+                    dispatch={dispatch}
+                  />
+                ),
                 rightOrBottom: (
                   <MessageComposer
                     theme={theme}

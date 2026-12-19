@@ -1,6 +1,7 @@
 import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
 import type { MessageComposerFormData } from '../features/MessageComposer/MessageComposer';
 
+// #region State
 export type SelectedSocketState = {
   id: SocketDetails['id'];
   selectedMessageId?: SocketMessage['id'];
@@ -13,7 +14,9 @@ export type PanelState = {
   socketMessages: Record<SocketDetails['id'], Array<SocketMessage>>;
   selectedSocket?: SelectedSocketState;
 };
+// #endregion
 
+// #region Actions
 export type SelectSocketAction = {
   type: 'SELECT_SOCKET';
   payload: { socketId: SocketDetails['id'] };
@@ -49,7 +52,9 @@ export type PanelAction =
   | ClearMessageComposerPrefillAction
   | ClearUnseenCustomMessageIdAction
   | Packet;
+// #endregion
 
+// #region Reducer
 export function createInitialState(): PanelState {
   return {
     sockets: [],
@@ -169,7 +174,9 @@ export function panelReducer(prevState: PanelState, action: PanelAction): PanelS
   }
   return prevState;
 }
+// #endregion
 
+// #region Queries
 export function querySelectedSocketDetails(state: PanelState): SocketDetails | undefined {
   if (!state.selectedSocket) {
     return undefined;
@@ -202,3 +209,4 @@ export function querySelectedMessage(state: PanelState): SocketMessage | undefin
     (message) => message.id === selectedSocket.selectedMessageId,
   );
 }
+// #endregion

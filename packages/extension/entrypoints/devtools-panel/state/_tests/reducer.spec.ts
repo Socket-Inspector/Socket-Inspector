@@ -540,11 +540,6 @@ describe('reducer', () => {
         const nextState = reducer(startingState, action);
 
         expect(nextState.sockets.length).toBe(0);
-        // TODO: make sure we won't ever need the missed messages before uncommenting these assertions
-        //       e.g. we should write a unit test for querySelectedSocketMessages()
-        //            and other queries for that matter
-        // expect(Object.keys(nextState.socketMessages).length).toBe(0);
-        // expect(nextState).toEqual(startingState);
       });
     });
   });

@@ -4,7 +4,7 @@ import type { Packet, SocketDetails, SocketMessage } from '@/utils/sharedTypes/s
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { createInitialState, reducer } from '../state/reducer.ts';
 import type { SocketState } from '../state/stateTypes.ts';
-import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
+import { useTheme } from './useTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from '../layout/EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
@@ -13,7 +13,7 @@ import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
 
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
-  const theme = useDevtoolsTheme();
+  const theme = useTheme();
 
   const [socketState, dispatch] = useReducer(reducer, createInitialState());
 

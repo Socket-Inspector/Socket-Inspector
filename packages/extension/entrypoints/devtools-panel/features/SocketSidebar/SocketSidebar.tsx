@@ -120,7 +120,8 @@ function SocketConnectionMenuItem({
           aria-labelledby={closeFormHeadingId}
         >
           <CloseSocketForm
-            socket={socket}
+            socketId={socket.id}
+            socketStatus={socket.status}
             headingId={closeFormHeadingId}
             sendPacket={sendPacket}
             onSubmit={() => {

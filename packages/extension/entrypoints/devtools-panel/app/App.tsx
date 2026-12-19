@@ -58,7 +58,10 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                 layout: 'three-pane',
                 top: (
                   <MessageTable
-                    socketState={socketState}
+                    socket={selectedSocketDetails}
+                    messages={selectedSocketMessages}
+                    selectedMessageId={selectedSocket.selectedMessageId}
+                    unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
                     dispatch={dispatch}
                     sendPacket={sendPacket}
                   />

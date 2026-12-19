@@ -6,11 +6,11 @@ import { createInitialState, reducer } from '../state/reducer.ts';
 import type { SocketState } from '../state/stateTypes.ts';
 import { useDevtoolsTheme } from './useDevtoolsTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
-import { EmptySocketSelection } from './EmptySocketSelection.tsx';
+import { EmptySocketSelection } from '../layout/EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
 import { MessageComposer } from '../features/MessageComposer/MessageComposer.tsx';
 import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
-import { AppLayout } from './AppLayout.tsx';
+import { AppLayout } from '../layout/AppLayout.tsx';
 
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useDevtoolsTheme();

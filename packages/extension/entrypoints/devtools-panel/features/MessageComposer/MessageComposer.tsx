@@ -170,7 +170,6 @@ export function MessageComposer({
         </div>
       </div>
 
-      {/* note: setting min-w-0 resolved a bug where the editor would get clipped on the right side when resizing the panel */}
       <div
         className="border-input dark:bg-input/30 relative max-h-70 min-h-0 w-full min-w-0 flex-1 rounded-md border bg-transparent px-1 py-1 shadow-xs outline-none"
         tabIndex={-1}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging';
-import type { CloseConnectionPacket, Packet } from '@/utils/sharedTypes/sharedTypes';
+import type { CloseConnectionPacket, Packet } from '@/transport/packet';
 import type { SocketDetails, SocketMessage } from '@/domain/socket';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { useTheme } from './useTheme';

@@ -5,13 +5,13 @@ import {
   UserInjectedSocketMessageSchema,
 } from '@/domain/socket';
 
-/***** Packet Schemas *****/
 export const SocketDetailsPacketSchema = z.object({
   type: z.literal('SocketDetailsPacket'),
   payload: z.object({
     socket: SocketDetailsSchema,
   }),
 });
+export type SocketDetailsPacket = z.infer<typeof SocketDetailsPacketSchema>;
 
 export const SocketMessagePacketSchema = z.object({
   type: z.literal('SocketMessagePacket'),
@@ -20,6 +20,7 @@ export const SocketMessagePacketSchema = z.object({
     message: SocketMessageSchema,
   }),
 });
+export type SocketMessagePacket = z.infer<typeof SocketMessagePacketSchema>;
 
 export const UserInjectedSocketMessagePacketSchema = z.object({
   type: z.literal('UserInjectedSocketMessagePacket'),
@@ -27,6 +28,7 @@ export const UserInjectedSocketMessagePacketSchema = z.object({
     message: UserInjectedSocketMessageSchema,
   }),
 });
+export type UserInjectedSocketMessagePacket = z.infer<typeof UserInjectedSocketMessagePacketSchema>;
 
 export const DebuggingPacketSchema = z.object({
   type: z.literal('DebuggingPacket'),
@@ -34,10 +36,12 @@ export const DebuggingPacketSchema = z.object({
     message: z.string(),
   }),
 });
+export type DebuggingPacket = z.infer<typeof DebuggingPacketSchema>;
 
 export const ClearDevtoolsStatePacketSchema = z.object({
   type: z.literal('ClearDevtoolsStatePacket'),
 });
+export type ClearDevtoolsStatePacket = z.infer<typeof ClearDevtoolsStatePacketSchema>;
 
 export const PauseSocketPacketSchema = z.object({
   type: z.literal('PauseSocketPacket'),
@@ -45,6 +49,7 @@ export const PauseSocketPacketSchema = z.object({
     socketId: z.string(),
   }),
 });
+export type PauseSocketPacket = z.infer<typeof PauseSocketPacketSchema>;
 
 export const ResumeSocketPacketSchema = z.object({
   type: z.literal('ResumeSocketPacket'),
@@ -52,6 +57,7 @@ export const ResumeSocketPacketSchema = z.object({
     socketId: z.string(),
   }),
 });
+export type ResumeSocketPacket = z.infer<typeof ResumeSocketPacketSchema>;
 
 export const CloseConnectionPacketSchema = z.object({
   type: z.literal('CloseConnectionPacket'),
@@ -61,6 +67,7 @@ export const CloseConnectionPacketSchema = z.object({
     reason: z.string().optional(),
   }),
 });
+export type CloseConnectionPacket = z.infer<typeof CloseConnectionPacketSchema>;
 
 export const DetectedSocketIOPacketSchema = z.object({
   type: z.literal('DetectedSocketIOPacket'),
@@ -68,8 +75,9 @@ export const DetectedSocketIOPacketSchema = z.object({
     socketId: z.string(),
   }),
 });
+export type DetectedSocketIOPacket = z.infer<typeof DetectedSocketIOPacketSchema>;
 
-/***** Discriminated Union *****/
+/** Union of all Packet Types */
 export const PacketSchema = z.discriminatedUnion('type', [
   SocketDetailsPacketSchema,
   SocketMessagePacketSchema,
@@ -81,3 +89,8 @@ export const PacketSchema = z.discriminatedUnion('type', [
   CloseConnectionPacketSchema,
   DetectedSocketIOPacketSchema,
 ]);
+export type Packet = z.infer<typeof PacketSchema>;
+
+export const isPacket = (value: unknown): value is Packet => {
+  return PacketSchema.safeParse(value).success;
+};

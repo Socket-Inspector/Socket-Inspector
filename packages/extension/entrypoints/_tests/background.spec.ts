@@ -3,7 +3,7 @@ import { describe, beforeEach, vi, it, expect } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import background from '../background';
 import { createDebugPacket } from '@/utils/packetFactory';
-import type { ClearDevtoolsStatePacket } from '@/utils/sharedTypes/sharedTypes';
+import type { ClearDevtoolsStatePacket } from '@/transport/packet';
 
 describe('Extension Service Worker', () => {
   /**

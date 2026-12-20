@@ -1,6 +1,6 @@
 import { defineContentScript } from '#imports';
 import type { SocketDetails } from '@/domain/socket';
-import type { Packet } from '@/utils/sharedTypes/sharedTypes';
+import type { Packet } from '@/transport/packet';
 import { isSocketIO } from '@/utils/socketIO/isSocketIO';
 import { WindowConnector } from '@/utils/windowMessaging';
 import {

@@ -4,7 +4,7 @@ import { ServiceWorkerConnector } from '../serviceWorkerMessaging';
 import { createLogger } from '../customLogger';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { createDebugPacket } from '../packetFactory';
-import type { Packet, SocketDetailsPacket } from '../sharedTypes/sharedTypes';
+import type { Packet, SocketDetailsPacket } from '@/transport/packet';
 
 describe('ServiceWorkerConnector', () => {
   beforeEach(() => {

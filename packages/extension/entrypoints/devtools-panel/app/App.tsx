@@ -94,7 +94,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
 
   const clearSelectedMessage = () => {
     setSelectedSocket((prev) => {
-      if (!prev) {
+      if (!prev || prev.selectedMessageId === undefined) {
         return prev;
       }
       return { ...prev, selectedMessageId: undefined };

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
-import type { CloseConnectionPacket, Packet } from '@/utils/sharedTypes/sharedTypes.ts';
-import type { SocketDetails, SocketMessage } from '@/domain/socket.ts';
+import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging';
+import type { CloseConnectionPacket, Packet } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketDetails, SocketMessage } from '@/domain/socket';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
-import { useTheme } from './useTheme.ts';
-import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
-import { EmptySocketSelection } from '../layout/EmptySocketSelection.tsx';
-import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
+import { useTheme } from './useTheme';
+import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar';
+import { EmptySocketSelection } from '../layout/EmptySocketSelection';
+import { MessageTable } from '../features/MessageTable/MessageTable';
 import {
   MessageComposer,
   type MessageComposerHandle,
-} from '../features/MessageComposer/MessageComposer.tsx';
-import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
-import { AppLayout } from '../layout/AppLayout.tsx';
+} from '../features/MessageComposer/MessageComposer';
+import { MessageDetail } from '../features/MessageDetail/MessageDetail';
+import { AppLayout } from '../layout/AppLayout';
 
 type SocketMessages = Record<SocketDetails['id'], Array<SocketMessage>>;
 

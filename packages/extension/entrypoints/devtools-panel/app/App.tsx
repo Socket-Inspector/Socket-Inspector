@@ -37,8 +37,9 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
     ? sockets.find((s) => s.id === selectedSocket.id)
     : undefined;
 
-  const selectedSocketMessages: Array<SocketMessage> =
-    selectedSocket && selectedSocketDetails ? (socketMessages[selectedSocket.id] ?? []) : [];
+  const selectedSocketMessages: Array<SocketMessage> = selectedSocket
+    ? (socketMessages[selectedSocket.id] ?? [])
+    : [];
 
   const selectedMessage: SocketMessage | undefined = selectedSocket?.selectedMessageId
     ? selectedSocketMessages.find((m) => m.id === selectedSocket.selectedMessageId)
@@ -57,7 +58,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
         });
       } else if (packet.type === 'SocketMessagePacket') {
         const { socket, message } = packet.payload;
-        
+
         setSocketMessages((prev) => {
           const existingMessages = prev[socket.id];
           if (existingMessages) {
@@ -92,7 +93,12 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   };
 
   const clearSelectedMessage = () => {
-    setSelectedSocket((prev) => (prev ? { ...prev, selectedMessageId: undefined } : prev));
+    setSelectedSocket((prev) => {
+      if (!prev) {
+        return prev;
+      }
+      return { ...prev, selectedMessageId: undefined };
+    });
   };
 
   return (

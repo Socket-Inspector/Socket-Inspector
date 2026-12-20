@@ -27,7 +27,6 @@ import { AppLayout } from '../layout/AppLayout.tsx';
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useTheme();
   const [state, dispatch] = useReducer(reducer, undefined, createInitialState);
-  const composerRef = useRef<MessageComposerHandle>(null);
 
   useEffect(() => {
     props.serviceWorkerConnector.subscribe((packet: Packet) => {
@@ -40,6 +39,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const selectedSocketMessages = querySelectedSocketMessages(state);
   const selectedMessage = querySelectedMessage(state);
 
+  const composerRef = useRef<MessageComposerHandle>(null);
   const copyMessageToComposer = (message: SocketMessage) => {
     composerRef.current?.setValue({
       destination: message.endpoints.destination,

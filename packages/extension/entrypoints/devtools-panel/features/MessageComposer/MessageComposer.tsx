@@ -1,6 +1,6 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import Editor from '@monaco-editor/react';
-import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
+import { processJsonPayload, processTextPayload } from './payloadProcessors';
 import type { SocketDetails, UserInjectedSocketMessage } from '@/utils/sharedTypes/sharedTypes';
 import type { monaco } from '../../monaco';
 import { RadioGroup, RadioGroupItem } from '@socket-inspector/shadcn/RadioGroup';

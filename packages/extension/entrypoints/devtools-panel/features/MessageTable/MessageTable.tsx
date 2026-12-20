@@ -27,21 +27,23 @@ import { copyToClipboard } from '@/utils/helpers';
 import { messageTableCloseCodeItems } from './messageTableCloseCodes';
 import { MessageTableCloseRow } from './MessageTableCloseRow';
 
-type MessageTableRow =
-  | { type: 'message'; message: SocketMessage }
-  | { type: 'close'; displayText: string; timestampISO: string };
-
 export type MessageTableProps = {
   socket: SocketDetails;
   messages: Array<SocketMessage>;
   selectedMessageId?: SocketMessage['id'];
   unseenCustomMessageId?: SocketMessage['id'];
-  onSelectMessage: (messageId: SocketMessage['id'] | undefined) => void;
+  onSelectMessage: (messageId: SocketMessage['id']) => void;
+  onFilterChange: () => void;
+  onSearchChange: () => void;
   onClearMessages: () => void;
   onTogglePause: () => void;
   onCopyToComposer: (message: SocketMessage) => void;
   onCustomMessageSeen: () => void;
 };
+
+type MessageTableRow =
+  | { type: 'message'; message: SocketMessage }
+  | { type: 'close'; displayText: string; timestampISO: string };
 
 export function MessageTable({
   socket,
@@ -49,6 +51,8 @@ export function MessageTable({
   selectedMessageId,
   unseenCustomMessageId,
   onSelectMessage,
+  onFilterChange,
+  onSearchChange,
   onClearMessages,
   onTogglePause,
   onCopyToComposer,
@@ -176,15 +180,6 @@ export function MessageTable({
       return undefined;
     }
 
-    /**
-     * The selected index should always be mounted because we
-     * scroll the table when a new index is selected. We also
-     * clear the selected index when filtering the messages or
-     * changing the selected socket.
-     *
-     * However, we'll be extra-safe and ensure the selected
-     * index is mounted.
-     */
     const isSelectedIndexMounted = virtualItems.some((item) => {
       const messageId = filteredMessages[item.index]?.id;
       return messageId === selectedMessageId;
@@ -219,11 +214,11 @@ export function MessageTable({
         }}
         onFilterChange={(value) => {
           setFilterValue(value);
-          onSelectMessage(undefined);
+          onFilterChange();
         }}
         onSearchChange={(value) => {
           setSearchText(value);
-          onSelectMessage(undefined);
+          onSearchChange();
         }}
         onPauseToggle={() => {
           onTogglePause();

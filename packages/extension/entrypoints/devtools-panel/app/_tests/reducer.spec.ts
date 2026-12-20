@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   createInitialState,
-  panelReducer,
+  reducer,
   type PanelAction,
   type PanelState,
   type SelectSocketAction,
-} from '../panelReducer';
+} from '../reducer';
 import type { SocketDetailsPacket, SocketMessagePacket } from '@/utils/sharedTypes/sharedTypes';
 
-describe('panelReducer', () => {
+describe('reducer', () => {
   describe('SocketDetailsPacket', () => {
     it('CONNECTING to CONNECTED', () => {
       const initialState: PanelState = createInitialState();
@@ -26,7 +26,7 @@ describe('panelReducer', () => {
         },
       };
 
-      const connectingState = panelReducer(initialState, connectingAction);
+      const connectingState = reducer(initialState, connectingAction);
 
       expect(connectingState).toEqual({
         sockets: [
@@ -53,7 +53,7 @@ describe('panelReducer', () => {
         },
       };
 
-      const connectedState = panelReducer(connectingState, connectedAction);
+      const connectedState = reducer(connectingState, connectedAction);
 
       expect(connectedState).toEqual({
         sockets: [
@@ -114,7 +114,7 @@ describe('panelReducer', () => {
         },
       };
 
-      expect(panelReducer(connectedState, closedPacket)).toEqual({
+      expect(reducer(connectedState, closedPacket)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -195,7 +195,7 @@ describe('panelReducer', () => {
         },
       };
 
-      expect(panelReducer(startState, connectingPacket)).toEqual({
+      expect(reducer(startState, connectingPacket)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -256,7 +256,7 @@ describe('panelReducer', () => {
         payload: { socketId: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c' },
       };
 
-      expect(panelReducer(state, action)).toEqual({
+      expect(reducer(state, action)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -313,7 +313,7 @@ describe('panelReducer', () => {
         type: 'SELECT_SOCKET',
         payload: { socketId: '661d82ca-23d2-4d1b-b069-be5ff140db1f' },
       };
-      expect(panelReducer(state, selectNextSocket)).toEqual({
+      expect(reducer(state, selectNextSocket)).toEqual({
         sockets: [
           {
             id: '4a2e45fc-c3d9-4429-8194-e7be165c9d3c',
@@ -389,7 +389,7 @@ describe('panelReducer', () => {
         },
       };
 
-      const state1 = panelReducer(state0, firstMessageAction);
+      const state1 = reducer(state0, firstMessageAction);
 
       expect(state1).toEqual({
         sockets: [
@@ -432,7 +432,7 @@ describe('panelReducer', () => {
         },
       };
 
-      const state2 = panelReducer(state1, secondMessageAction);
+      const state2 = reducer(state1, secondMessageAction);
 
       expect(state2).toEqual({
         sockets: [
@@ -504,7 +504,7 @@ describe('panelReducer', () => {
         },
       };
 
-      const resultState = panelReducer(initialState, duplicateMessageAction);
+      const resultState = reducer(initialState, duplicateMessageAction);
 
       expect(resultState).toEqual(initialState);
     });
@@ -542,7 +542,7 @@ describe('panelReducer', () => {
           },
         };
 
-        const nextState = panelReducer(startingState, action);
+        const nextState = reducer(startingState, action);
 
         expect(nextState.sockets.length).toBe(0);
       });
@@ -557,13 +557,13 @@ describe('panelReducer', () => {
         selectedSocket: { id: 'SOCKET_1' },
       };
 
-      const selectedState = panelReducer(startState, {
+      const selectedState = reducer(startState, {
         type: 'SELECT_MESSAGE',
         payload: { messageId: 'MSG_1' },
       });
       expect(selectedState.selectedSocket?.selectedMessageId).toBe('MSG_1');
 
-      const clearedState = panelReducer(selectedState, {
+      const clearedState = reducer(selectedState, {
         type: 'SELECT_MESSAGE',
         payload: { messageId: undefined },
       });
@@ -603,7 +603,7 @@ describe('panelReducer', () => {
       };
 
       const action: PanelAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
-      const nextState = panelReducer(startState, action);
+      const nextState = reducer(startState, action);
 
       expect(nextState.socketMessages[SOCKET_ID]).toEqual([]);
       // ensure other sockets are unaffected
@@ -631,7 +631,7 @@ describe('panelReducer', () => {
       };
 
       const action: PanelAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
-      const nextState = panelReducer(startState, action);
+      const nextState = reducer(startState, action);
 
       expect(nextState.selectedSocket!.selectedMessageId).toBeUndefined();
     });
@@ -656,7 +656,7 @@ describe('panelReducer', () => {
 
       const action: PanelAction = { type: 'CLEAR_SELECTED_SOCKET_MESSAGES' };
       const startStateSelectedMessageId = startState.selectedSocket?.selectedMessageId;
-      panelReducer(startState, action);
+      reducer(startState, action);
 
       expect(startState.selectedSocket?.selectedMessageId).toBe(startStateSelectedMessageId);
     });
@@ -711,7 +711,7 @@ describe('panelReducer', () => {
       };
 
       // custom message arrives
-      const nextState = panelReducer(startState, customMessageAction);
+      const nextState = reducer(startState, customMessageAction);
       expect(nextState.selectedSocket).toEqual({
         id: 'AN_EXCELLENT_SOCKET',
         unseenCustomMessageId: 'CUSTOM_MESSAGE_ID',
@@ -720,7 +720,7 @@ describe('panelReducer', () => {
       expect(messageIds).toEqual(['FIRST_MESSAGE_ID', 'SECOND_MESSAGE_ID', 'CUSTOM_MESSAGE_ID']);
 
       // message table acknowledges unseen custom message
-      const finalState = panelReducer(nextState, { type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID' });
+      const finalState = reducer(nextState, { type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID' });
       expect(finalState.selectedSocket).toEqual({
         id: 'AN_EXCELLENT_SOCKET',
         unseenCustomMessageId: undefined,

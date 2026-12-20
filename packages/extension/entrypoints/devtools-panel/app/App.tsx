@@ -9,11 +9,11 @@ import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { useTheme } from './useTheme.ts';
 import {
   createInitialState,
-  panelReducer,
+  reducer,
   querySelectedMessage,
   querySelectedSocketDetails,
   querySelectedSocketMessages,
-} from './panelReducer.ts';
+} from './reducer.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from '../layout/EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
@@ -26,7 +26,7 @@ import { AppLayout } from '../layout/AppLayout.tsx';
 
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useTheme();
-  const [state, dispatch] = useReducer(panelReducer, undefined, createInitialState);
+  const [state, dispatch] = useReducer(reducer, undefined, createInitialState);
   const composerRef = useRef<MessageComposerHandle>(null);
 
   useEffect(() => {
@@ -84,6 +84,12 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
                     onSelectMessage={(messageId) => {
                       dispatch({ type: 'SELECT_MESSAGE', payload: { messageId } });
+                    }}
+                    onFilterChange={() => {
+                      dispatch({ type: 'SELECT_MESSAGE', payload: { messageId: undefined } });
+                    }}
+                    onSearchChange={() => {
+                      dispatch({ type: 'SELECT_MESSAGE', payload: { messageId: undefined } });
                     }}
                     onClearMessages={() => {
                       dispatch({ type: 'CLEAR_SELECTED_SOCKET_MESSAGES' });

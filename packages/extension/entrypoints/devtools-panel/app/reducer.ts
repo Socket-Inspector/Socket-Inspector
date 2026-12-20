@@ -49,7 +49,7 @@ export function createInitialState(): PanelState {
   };
 }
 
-export function panelReducer(prevState: PanelState, action: PanelAction): PanelState {
+export function reducer(prevState: PanelState, action: PanelAction): PanelState {
   if (action.type === 'SocketDetailsPacket') {
     const { socket } = action.payload;
     const existingSocket = prevState.sockets.some((s) => s.id === socket.id);

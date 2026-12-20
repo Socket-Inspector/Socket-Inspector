@@ -1,19 +1,13 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
 import type {
   CloseConnectionPacket,
   Packet,
+  SocketDetails,
   SocketMessage,
 } from '@/utils/sharedTypes/sharedTypes.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { useTheme } from './useTheme.ts';
-import {
-  createInitialState,
-  reducer,
-  querySelectedMessage,
-  querySelectedSocketDetails,
-  querySelectedSocketMessages,
-} from './reducer.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';
 import { EmptySocketSelection } from '../layout/EmptySocketSelection.tsx';
 import { MessageTable } from '../features/MessageTable/MessageTable.tsx';
@@ -24,26 +18,86 @@ import {
 import { MessageDetail } from '../features/MessageDetail/MessageDetail.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
 
+type SocketMessages = Record<SocketDetails['id'], Array<SocketMessage>>;
+
+type SelectedSocketState = {
+  id: SocketDetails['id'];
+  selectedMessageId?: SocketMessage['id'];
+  unseenCustomMessageId?: SocketMessage['id'];
+};
+
 export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
   const theme = useTheme();
-  const [state, dispatch] = useReducer(reducer, undefined, createInitialState);
-  const composerRef = useRef<MessageComposerHandle>(null);
+
+  const [sockets, setSockets] = useState<Array<SocketDetails>>([]);
+  const [socketMessages, setSocketMessages] = useState<SocketMessages>({});
+  const [selectedSocket, setSelectedSocket] = useState<SelectedSocketState | undefined>(undefined);
+
+  const selectedSocketDetails: SocketDetails | undefined = selectedSocket
+    ? sockets.find((s) => s.id === selectedSocket.id)
+    : undefined;
+
+  const selectedSocketMessages: Array<SocketMessage> = selectedSocket
+    ? (socketMessages[selectedSocket.id] ?? [])
+    : [];
+
+  const selectedMessage: SocketMessage | undefined = selectedSocket?.selectedMessageId
+    ? selectedSocketMessages.find((m) => m.id === selectedSocket.selectedMessageId)
+    : undefined;
 
   useEffect(() => {
     props.serviceWorkerConnector.subscribe((packet: Packet) => {
-      dispatch(packet);
+      if (packet.type === 'SocketDetailsPacket') {
+        const { socket } = packet.payload;
+        setSockets((prev) => {
+          const exists = prev.some((s) => s.id === socket.id);
+          if (exists) {
+            return prev.map((s) => (s.id === socket.id ? socket : s));
+          }
+          return [...prev, socket];
+        });
+      } else if (packet.type === 'SocketMessagePacket') {
+        const { socket, message } = packet.payload;
+
+        setSocketMessages((prev) => {
+          const existingMessages = prev[socket.id];
+          if (existingMessages) {
+            if (existingMessages.some((m) => m.id === message.id)) {
+              return prev;
+            }
+            return { ...prev, [socket.id]: [...existingMessages, message] };
+          }
+          return { ...prev, [socket.id]: [message] };
+        });
+
+        if (message.endpoints.source === 'chrome_extension') {
+          // trigger MessageTable scroll so that user can see the custom message
+          setSelectedSocket((prev) =>
+            prev?.id === socket.id ? { ...prev, unseenCustomMessageId: message.id } : prev,
+          );
+        }
+      } else if (packet.type === 'ClearDevtoolsStatePacket') {
+        setSockets([]);
+        setSocketMessages({});
+        setSelectedSocket(undefined);
+      }
     });
   }, [props.serviceWorkerConnector]);
 
-  const selectedSocket = state.selectedSocket;
-  const selectedSocketDetails = querySelectedSocketDetails(state);
-  const selectedSocketMessages = querySelectedSocketMessages(state);
-  const selectedMessage = querySelectedMessage(state);
-
+  const composerRef = useRef<MessageComposerHandle>(null);
   const copyMessageToComposer = (message: SocketMessage) => {
     composerRef.current?.setValue({
       destination: message.endpoints.destination,
       payload: message.payload,
+    });
+  };
+
+  const clearSelectedMessage = () => {
+    setSelectedSocket((prev) => {
+      if (!prev || prev.selectedMessageId === undefined) {
+        return prev;
+      }
+      return { ...prev, selectedMessageId: undefined };
     });
   };
 
@@ -52,13 +106,13 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
       <AppLayout
         leftSidebar={
           <SocketSidebar
-            sockets={state.sockets}
+            sockets={sockets}
             selectedSocketId={selectedSocket?.id}
             onSelectSocket={(socketId) => {
               if (socketId !== selectedSocket?.id) {
                 composerRef.current?.clearError();
               }
-              dispatch({ type: 'SELECT_SOCKET', payload: { socketId } });
+              setSelectedSocket({ id: socketId });
             }}
             onCloseSocket={({ socketId, code, reason }) => {
               const packet: CloseConnectionPacket = {
@@ -83,16 +137,18 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     selectedMessageId={selectedSocket.selectedMessageId}
                     unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
                     onSelectMessage={(messageId) => {
-                      dispatch({ type: 'SELECT_MESSAGE', payload: { messageId } });
+                      setSelectedSocket((prev) =>
+                        prev ? { ...prev, selectedMessageId: messageId } : prev,
+                      );
                     }}
-                    onFilterChange={() => {
-                      dispatch({ type: 'SELECT_MESSAGE', payload: { messageId: undefined } });
-                    }}
-                    onSearchChange={() => {
-                      dispatch({ type: 'SELECT_MESSAGE', payload: { messageId: undefined } });
-                    }}
+                    onFilterChange={clearSelectedMessage}
+                    onSearchChange={clearSelectedMessage}
                     onClearMessages={() => {
-                      dispatch({ type: 'CLEAR_SELECTED_SOCKET_MESSAGES' });
+                      setSocketMessages((prev) => ({
+                        ...prev,
+                        [selectedSocket.id]: [],
+                      }));
+                      clearSelectedMessage();
                     }}
                     onTogglePause={() => {
                       props.serviceWorkerConnector.sendPacket({
@@ -104,7 +160,9 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     }}
                     onCopyToComposer={copyMessageToComposer}
                     onCustomMessageSeen={() => {
-                      dispatch({ type: 'CLEAR_UNSEEN_CUSTOM_MESSAGE_ID' });
+                      setSelectedSocket((prev) =>
+                        prev ? { ...prev, unseenCustomMessageId: undefined } : prev,
+                      );
                     }}
                   />
                 ),
@@ -138,7 +196,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
               }
             : {
                 layout: 'single-pane',
-                pane: <EmptySocketSelection hasSockets={state.sockets.length > 0} />,
+                pane: <EmptySocketSelection hasSockets={sockets.length > 0} />,
               }
         }
       ></AppLayout>

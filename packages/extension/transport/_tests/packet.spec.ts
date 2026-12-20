@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isPacket } from '../sharedTypes/validators';
+import { isPacket } from '../packet';
 
 describe('isPacket', () => {
   it('returns true for ClearDevtoolsStatePacket packet', () => {

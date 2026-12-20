@@ -1,6 +1,6 @@
 import { defineContentScript } from '#imports';
-import { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging';
-import { WindowConnector } from '@/utils/windowMessaging';
+import { ServiceWorkerConnector } from '@/transport/serviceWorkerConnector';
+import { WindowConnector } from '@/transport/windowConnector';
 
 const setupRelaySync = () => {
   const windowConnector = new WindowConnector({

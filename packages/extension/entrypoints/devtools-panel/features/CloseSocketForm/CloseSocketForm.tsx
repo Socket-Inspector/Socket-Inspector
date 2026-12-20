@@ -4,7 +4,7 @@ import type { CloseSocketFormCloseCode } from './closeSocketFormCloseCodes';
 import { Button } from '@socket-inspector/shadcn/Button';
 import { CloseReasonInput } from './CloseReasonInput';
 import { FieldGroup } from '@socket-inspector/shadcn/Field';
-import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketDetails } from '@/domain/socket';
 
 export type CloseSocketFormSubmitData = {
   code: number;

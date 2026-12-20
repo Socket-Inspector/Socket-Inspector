@@ -1,7 +1,6 @@
 import { browser, type Browser, defineBackground } from '#imports';
 import { touchLastError } from '@/utils/helpers';
-import type { Packet } from '@/utils/sharedTypes/sharedTypes';
-import { isPacket } from '@/utils/sharedTypes/validators';
+import { isPacket, type Packet } from '@/transport/packet';
 
 export default defineBackground(() => {
   const connections = new Map<number, Relay>();

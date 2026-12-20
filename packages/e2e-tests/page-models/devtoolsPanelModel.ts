@@ -73,6 +73,19 @@ export class DevtoolsPanelModel {
     });
   }
 
+  public async selectTableMessage(query: TableMessage) {
+    await this.locateTableMessage(query).click();
+  }
+
+  public async copySelectedMessageToComposer() {
+    await this.page.getByRole('button', { name: 'Copy to Message Composer' }).click();
+  }
+
+  public async copyTableMessageToComposer(query: TableMessage) {
+    await this.locateTableMessage(query).click({ button: 'right' });
+    await this.page.getByRole('menuitem', { name: 'Copy to Message Composer' }).click();
+  }
+
   /** Asserts the table shows exactly `queries`, in order. */
   public async assertTableMessages(queries: Array<TableRowQuery>) {
     const rowLocators = this.locators.messageTableLocator.locator(
@@ -106,8 +119,16 @@ export class DevtoolsPanelModel {
     await this.page.getByRole('radio', { name: destination }).click();
   }
 
+  public async assertComposerDestination(destination: 'Client' | 'Server') {
+    await expect(this.page.getByRole('radio', { name: destination })).toBeChecked();
+  }
+
   public async selectComposerPayloadType(payloadType: 'JSON' | 'Text') {
     await this.page.getByRole('radio', { name: payloadType }).click();
+  }
+
+  public async assertComposerPayloadType(payloadType: 'JSON' | 'Text') {
+    await expect(this.page.getByRole('radio', { name: payloadType })).toBeChecked();
   }
 
   public async enterComposerPayload(payload: string) {
@@ -115,6 +136,11 @@ export class DevtoolsPanelModel {
     await editor.click();
     await this.page.keyboard.press('ControlOrMeta+KeyA');
     await this.page.keyboard.type(payload);
+  }
+
+  public async assertComposerPayload(expectedPayload: string) {
+    const viewLines = this.page.getByRole('code').nth(0).locator('.view-lines');
+    await expect(viewLines).toHaveText(expectedPayload);
   }
 
   public async clearComposerPayload() {

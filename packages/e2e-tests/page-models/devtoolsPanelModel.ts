@@ -178,6 +178,9 @@ export class DevtoolsPanelModel {
         name: 'Compose Message',
       }),
       messageTableLocator: this.page.getByTestId('message-table'),
+      selectedTableRowsLocator: this.page
+        .getByTestId('message-table')
+        .locator('tbody tr[aria-selected="true"]'),
       clearAllMessagesLocator: this.page.getByRole('button', {
         name: 'Clear all messages',
       }),

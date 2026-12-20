@@ -1,7 +1,7 @@
-import { test } from '../fixtures';
-import { DevtoolsPanelModel } from '../page-models/devtoolsPanelModel';
+import { test, expect } from '../fixtures';
+import { DevtoolsPanelModel, type TableMessage } from '../page-models/devtoolsPanelModel';
 import { SidebarPageModel } from '../page-models/sidebarPageModel';
-import { assertVisible } from '../playwrightHelpers';
+import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
 test('it can select an open socket from the sidebar', async ({
   page,
@@ -226,4 +226,41 @@ test('it clears the old connections when host page is refreshed', async ({
 
   await initialConnection.server.expectClosed();
   await sidebar.assertSidebarSockets([{ url: newConnection.url, status: 'Connected' }]);
+});
+
+test('selecting a message and then switching sockets clears the message selection', async ({
+  page,
+  harness,
+  devtoolsPanelUrl,
+}) => {
+  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.loadDevtoolsPanel();
+
+  const hostPage = await harness.openHostPage();
+  const firstConnection = hostPage.connection;
+  await firstConnection.client.send('first_ping');
+
+  const secondConnection = await hostPage.addConnection();
+  await secondConnection.client.send('second_ping');
+
+  await devtoolsPanel.bringToFront();
+
+  // select a message on the first socket
+  await sidebar.clickSocketLink({ url: firstConnection.url, status: 'Connected' });
+  const firstPing: TableMessage = { type: 'message', text: 'first_ping', direction: 'outgoing' };
+  await devtoolsPanel.selectTableMessage(firstPing);
+  await expect(devtoolsPanel.locateTableMessage(firstPing)).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await assertNotVisible(devtoolsPanel.locators.selectMessageText);
+
+  // switch to the second socket: no message is selected
+  await sidebar.clickSocketLink({ url: secondConnection.url, status: 'Connected' });
+  await devtoolsPanel.assertTableMessages([
+    { type: 'message', text: 'second_ping', direction: 'outgoing' },
+  ]);
+  await expect(devtoolsPanel.locators.selectedTableRowsLocator).toHaveCount(0);
+  await assertVisible(devtoolsPanel.locators.selectMessageText);
 });

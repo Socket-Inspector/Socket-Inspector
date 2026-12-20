@@ -85,6 +85,12 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     onSelectMessage={(messageId) => {
                       dispatch({ type: 'SELECT_MESSAGE', payload: { messageId } });
                     }}
+                    onFilterChange={() => {
+                      dispatch({ type: 'SELECT_MESSAGE', payload: { messageId: undefined } });
+                    }}
+                    onSearchChange={() => {
+                      dispatch({ type: 'SELECT_MESSAGE', payload: { messageId: undefined } });
+                    }}
                     onClearMessages={() => {
                       dispatch({ type: 'CLEAR_SELECTED_SOCKET_MESSAGES' });
                     }}

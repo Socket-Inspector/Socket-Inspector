@@ -32,7 +32,9 @@ export type MessageTableProps = {
   messages: Array<SocketMessage>;
   selectedMessageId?: SocketMessage['id'];
   unseenCustomMessageId?: SocketMessage['id'];
-  onSelectMessage: (messageId: SocketMessage['id'] | undefined) => void;
+  onSelectMessage: (messageId: SocketMessage['id']) => void;
+  onFilterChange: () => void;
+  onSearchChange: () => void;
   onClearMessages: () => void;
   onTogglePause: () => void;
   onCopyToComposer: (message: SocketMessage) => void;
@@ -49,6 +51,8 @@ export function MessageTable({
   selectedMessageId,
   unseenCustomMessageId,
   onSelectMessage,
+  onFilterChange,
+  onSearchChange,
   onClearMessages,
   onTogglePause,
   onCopyToComposer,
@@ -210,11 +214,11 @@ export function MessageTable({
         }}
         onFilterChange={(value) => {
           setFilterValue(value);
-          onSelectMessage(undefined);
+          onFilterChange();
         }}
         onSearchChange={(value) => {
           setSearchText(value);
-          onSelectMessage(undefined);
+          onSearchChange();
         }}
         onPauseToggle={() => {
           onTogglePause();

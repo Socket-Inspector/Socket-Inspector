@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import Editor from '@monaco-editor/react';
 import { processJsonPayload, processTextPayload } from '@/utils/payloadProcessors';
 import type { SocketDetails, UserInjectedSocketMessage } from '@/utils/sharedTypes/sharedTypes';
@@ -8,10 +8,14 @@ import { Button } from '@socket-inspector/shadcn/Button';
 import { Label } from '@socket-inspector/shadcn/Label';
 import { FormatButton } from './FormatButton';
 
-export type MessageComposerFormData = {
+export type MessageComposerValue = {
   destination: UserInjectedSocketMessage['destination'];
-  payloadType: 'raw' | 'json';
   payload: string;
+};
+
+export type MessageComposerHandle = {
+  setValue: (value: MessageComposerValue) => void;
+  clearError: () => void;
 };
 
 export type MessageComposerSubmitData = {
@@ -20,22 +24,19 @@ export type MessageComposerSubmitData = {
 };
 
 export type MessageComposerProps = {
+  ref?: Ref<MessageComposerHandle>;
   theme: 'light' | 'dark';
-  socketId: SocketDetails['id'];
   socketStatus: SocketDetails['status'];
-  composerPrefill?: MessageComposerFormData;
-  onSendMessage: (message: MessageComposerSubmitData) => void;
-  onPrefillApplied: () => void;
+  onSubmit: (message: MessageComposerSubmitData) => void;
 };
 
-export function MessageComposer({
-  theme,
-  socketId,
-  socketStatus,
-  composerPrefill,
-  onSendMessage,
-  onPrefillApplied,
-}: MessageComposerProps) {
+type MessageComposerFormData = {
+  destination: UserInjectedSocketMessage['destination'];
+  payloadType: 'raw' | 'json';
+  payload: string;
+};
+
+export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageComposerProps) {
   const [formValues, setFormValues] = useState<MessageComposerFormData>({
     destination: 'client',
     payloadType: 'json',
@@ -43,24 +44,24 @@ export function MessageComposer({
   });
   const [formError, setFormError] = useState<string | null>(null);
 
-  const [previousSocketId, setPreviousSocketId] = useState(socketId);
-  if (socketId !== previousSocketId) {
-    // clear form errors when user switches sockets
-    setPreviousSocketId(socketId);
-    setFormError(null);
-  }
-
-  const [appliedPrefill, setAppliedPrefill] = useState<MessageComposerFormData>();
-  if (composerPrefill && composerPrefill !== appliedPrefill) {
-    setAppliedPrefill(composerPrefill);
-    setFormValues(composerPrefill);
-    setFormError(null);
-  }
-  useEffect(() => {
-    if (composerPrefill) {
-      onPrefillApplied();
-    }
-  }, [composerPrefill, onPrefillApplied]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      setValue: ({ destination, payload }) => {
+        const validJSON = processJsonPayload(payload).success;
+        setFormValues({
+          destination,
+          payloadType: validJSON ? 'json' : 'raw',
+          payload,
+        });
+        setFormError(null);
+      },
+      clearError: () => {
+        setFormError(null);
+      },
+    }),
+    [],
+  );
 
   const isFormatButtonDisabled = formValues.payloadType === 'raw';
   // using a ref here to avoid closure issues in the <Editor> onMount fn
@@ -74,7 +75,7 @@ export function MessageComposer({
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
 
-  const onSubmit = () => {
+  const handleSubmit = () => {
     if (socketStatus === 'CONNECTING') {
       setFormError('Wait for server to connect before sending message');
       return;
@@ -93,7 +94,7 @@ export function MessageComposer({
       return;
     }
 
-    onSendMessage({
+    onSubmit({
       destination,
       payload: processingResult.data,
     });
@@ -107,7 +108,7 @@ export function MessageComposer({
       aria-labelledby="composer-heading"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit();
+        handleSubmit();
       }}
     >
       <h2 id="composer-heading" className="mb-4 text-base font-semibold">

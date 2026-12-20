@@ -113,10 +113,6 @@ export function MessageTable({
   const firstVirtualItem = virtualItems[0];
   const lastVirtualItem = virtualItems.at(-1);
 
-  const selectMessage = (messageId: SocketMessage['id']) => {
-    onSelectMessage(messageId);
-  };
-
   const selectNextMessage = () => {
     const firstMessage = filteredMessages[0];
     if (!firstMessage) {
@@ -125,7 +121,7 @@ export function MessageTable({
 
     if (!selectedMessageId) {
       // If no message is selected yet, select the first message
-      selectMessage(firstMessage.id);
+      onSelectMessage(firstMessage.id);
       return;
     }
 
@@ -143,7 +139,7 @@ export function MessageTable({
     }
 
     rowVirtualizer.scrollToIndex(nextIndex);
-    selectMessage(nextMessage.id);
+    onSelectMessage(nextMessage.id);
   };
 
   const selectPreviousMessage = () => {
@@ -170,7 +166,7 @@ export function MessageTable({
     }
 
     rowVirtualizer.scrollToIndex(previousIndex);
-    selectMessage(previousMessage.id);
+    onSelectMessage(previousMessage.id);
   };
 
   const getPayloadPreviewId = (messageId: SocketMessage['id']) => `msg-${messageId}-preview`;
@@ -310,7 +306,7 @@ export function MessageTable({
                         data-index={virtualRow.index}
                         data-state={message.id === selectedMessageId ? 'selected' : undefined}
                         onClick={() => {
-                          selectMessage(message.id);
+                          onSelectMessage(message.id);
                         }}
                       >
                         <TableCell

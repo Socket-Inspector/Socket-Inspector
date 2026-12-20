@@ -176,15 +176,6 @@ export function MessageTable({
       return undefined;
     }
 
-    /**
-     * The selected index should always be mounted because we
-     * scroll the table when a new index is selected. We also
-     * clear the selected index when filtering the messages or
-     * changing the selected socket.
-     *
-     * However, we'll be extra-safe and ensure the selected
-     * index is mounted.
-     */
     const isSelectedIndexMounted = virtualItems.some((item) => {
       const messageId = filteredMessages[item.index]?.id;
       return messageId === selectedMessageId;

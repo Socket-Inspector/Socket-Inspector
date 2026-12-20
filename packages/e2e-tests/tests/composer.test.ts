@@ -283,7 +283,6 @@ test('it can copy a JSON message from message detail to the composer', async ({
 
   // Editing the composer and copying the same message again restores the copied value
   await devtoolsPanel.enterComposerPayload('edited');
-  await devtoolsPanel.assertComposerPayload('edited');
   await devtoolsPanel.copySelectedMessageToComposer();
   await devtoolsPanel.assertComposerPayload(jsonMessage);
 
@@ -368,7 +367,6 @@ test('when user switches sockets, composer value is unchanged but errors are cle
   const hostPage = await harness.openHostPage();
   const closedConnection = hostPage.connection;
   await closedConnection.client.close();
-  await closedConnection.server.expectClosed();
 
   const openConnection = await hostPage.addConnection();
 

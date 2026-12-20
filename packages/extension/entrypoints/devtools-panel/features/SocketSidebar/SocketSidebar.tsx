@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from '@socket-inspector/shadcn/Sidebar';
-import type { SocketDetails } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketDetails } from '@/domain/socket';
 import { SocketStatusIcon } from './SocketStatusIcon';
 import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';

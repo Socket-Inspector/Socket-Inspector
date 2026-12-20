@@ -1,4 +1,4 @@
-import type { SocketDetails, SocketMessage } from '@/utils/sharedTypes/sharedTypes';
+import type { SocketDetails, SocketMessage } from '@/domain/socket';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailWebSocket } from './MessageDetailWebSocket';

@@ -1,10 +1,5 @@
 import type { z } from 'zod';
 import type {
-  SocketCloseDetailsSchema,
-  SocketDetailsSchema,
-  SocketMessageEndpointsSchema,
-  SocketMessageSchema,
-  UserInjectedSocketMessageSchema,
   SocketDetailsPacketSchema,
   SocketMessagePacketSchema,
   UserInjectedSocketMessagePacketSchema,
@@ -16,13 +11,6 @@ import type {
   PacketSchema,
   DetectedSocketIOPacketSchema,
 } from './schemas';
-
-/***** Domain Types *****/
-export type SocketCloseDetails = z.infer<typeof SocketCloseDetailsSchema>;
-export type SocketDetails = z.infer<typeof SocketDetailsSchema>;
-export type SocketMessageEndpoints = z.infer<typeof SocketMessageEndpointsSchema>;
-export type SocketMessage = z.infer<typeof SocketMessageSchema>;
-export type UserInjectedSocketMessage = z.infer<typeof UserInjectedSocketMessageSchema>;
 
 /***** Packet Types *****/
 export type SocketDetailsPacket = z.infer<typeof SocketDetailsPacketSchema>;

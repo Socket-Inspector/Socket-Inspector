@@ -8,11 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@socket-inspector/shadcn/Table';
-import type {
-  SocketCloseDetails,
-  SocketDetails,
-  SocketMessage,
-} from '@/utils/sharedTypes/sharedTypes';
+import type { SocketCloseDetails, SocketDetails, SocketMessage } from '@/domain/socket';
 import { Badge } from '@socket-inspector/shadcn/Badge';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {

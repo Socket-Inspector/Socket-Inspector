@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
-import type {
-  CloseConnectionPacket,
-  Packet,
-  SocketDetails,
-  SocketMessage,
-} from '@/utils/sharedTypes/sharedTypes.ts';
+import type { CloseConnectionPacket, Packet } from '@/utils/sharedTypes/sharedTypes.ts';
+import type { SocketDetails, SocketMessage } from '@/domain/socket.ts';
 import { SidebarProvider } from '@socket-inspector/shadcn/Sidebar';
 import { useTheme } from './useTheme.ts';
 import { SocketSidebar } from '../features/SocketSidebar/SocketSidebar.tsx';

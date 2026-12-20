@@ -1,5 +1,5 @@
 import ReactDOM from 'react-dom/client';
-import { ServiceWorkerConnector } from '@/utils/serviceWorkerMessaging.ts';
+import { ServiceWorkerConnector } from '@/transport/serviceWorkerConnector.ts';
 import { browser } from '#imports';
 import { loader } from '@monaco-editor/react';
 import { monaco } from './monaco.ts';

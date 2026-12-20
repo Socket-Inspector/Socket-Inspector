@@ -2,7 +2,7 @@ import type { Browser } from '#imports';
 import { describe, beforeEach, vi, it, expect } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import background from '../background';
-import { createDebugPacket } from '@/utils/packetFactory';
+import { createDebugPacket } from '@/transport/packetFactory';
 import type { ClearDevtoolsStatePacket } from '@/transport/packet';
 
 describe('Extension Service Worker', () => {

@@ -2,7 +2,7 @@ import { defineContentScript } from '#imports';
 import type { SocketDetails } from '@/domain/socket';
 import type { Packet } from '@/transport/packet';
 import { isSocketIO } from '@/utils/socketIO/isSocketIO';
-import { WindowConnector } from '@/utils/windowMessaging';
+import { WindowConnector } from '@/transport/windowConnector';
 import {
   type CloseDetails,
   type InterceptedMessage,

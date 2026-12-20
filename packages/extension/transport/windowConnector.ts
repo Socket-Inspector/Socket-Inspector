@@ -1,6 +1,6 @@
-import type { LogFn } from './customLogger';
+import type { LogFn } from '@/utils/customLogger';
 import { createDebugPacket } from './packetFactory';
-import type { Packet } from '@/transport/packet';
+import type { Packet } from './packet';
 
 export type WindowScriptName = 'ISOLATED_WORLD' | 'MAIN_WORLD';
 

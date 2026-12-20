@@ -1,4 +1,4 @@
-import type { DebuggingPacket } from '@/transport/packet';
+import type { DebuggingPacket } from './packet';
 
 export function createDebugPacket(message: string): DebuggingPacket {
   return {

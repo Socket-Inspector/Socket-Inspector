@@ -1,10 +1,10 @@
 import type { Browser } from '#imports';
 import { describe, beforeEach, vi, it, expect } from 'vitest';
-import { ServiceWorkerConnector } from '../serviceWorkerMessaging';
-import { createLogger } from '../customLogger';
+import { ServiceWorkerConnector } from '../serviceWorkerConnector';
+import { createLogger } from '@/utils/customLogger';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { createDebugPacket } from '../packetFactory';
-import type { Packet, SocketDetailsPacket } from '@/transport/packet';
+import type { Packet, SocketDetailsPacket } from '../packet';
 
 describe('ServiceWorkerConnector', () => {
   beforeEach(() => {

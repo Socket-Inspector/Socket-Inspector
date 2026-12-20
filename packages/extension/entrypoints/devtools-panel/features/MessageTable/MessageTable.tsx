@@ -27,10 +27,6 @@ import { copyToClipboard } from '@/utils/helpers';
 import { messageTableCloseCodeItems } from './messageTableCloseCodes';
 import { MessageTableCloseRow } from './MessageTableCloseRow';
 
-type MessageTableRow =
-  | { type: 'message'; message: SocketMessage }
-  | { type: 'close'; displayText: string; timestampISO: string };
-
 export type MessageTableProps = {
   socket: SocketDetails;
   messages: Array<SocketMessage>;
@@ -42,6 +38,10 @@ export type MessageTableProps = {
   onCopyToComposer: (message: SocketMessage) => void;
   onCustomMessageSeen: () => void;
 };
+
+type MessageTableRow =
+  | { type: 'message'; message: SocketMessage }
+  | { type: 'close'; displayText: string; timestampISO: string };
 
 export function MessageTable({
   socket,

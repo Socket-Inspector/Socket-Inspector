@@ -4,7 +4,7 @@ import { SidebarPageModel } from '../page-models/sidebarPageModel';
 
 test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);
+  const sidebar = new SidebarPageModel(page);
   await devtoolsPanel.loadDevtoolsPanel();
 
   const hostPage = await harness.openHostPage();

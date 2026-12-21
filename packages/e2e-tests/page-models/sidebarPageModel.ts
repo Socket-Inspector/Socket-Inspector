@@ -8,12 +8,10 @@ export type SidebarSocket = {
 
 export class SidebarPageModel {
   public readonly page: Page;
-  public readonly devtoolsPanelUrl: string;
   public readonly locators;
 
-  constructor(page: Page, devtoolsPanelUrl: string) {
+  constructor(page: Page) {
     this.page = page;
-    this.devtoolsPanelUrl = devtoolsPanelUrl;
     this.locators = this.getStaticLocators();
   }
   public locateSocketLink(socket: SidebarSocket, index: number = 0): Locator {
@@ -86,12 +84,10 @@ export class SidebarPageModel {
 
 export class CloseSocketPopupModel {
   public readonly page: Page;
-  public readonly devtoolsPanelUrl: string;
   public readonly locators;
 
-  constructor(page: Page, devtoolsPanelUrl: string) {
+  constructor(page: Page) {
     this.page = page;
-    this.devtoolsPanelUrl = devtoolsPanelUrl;
     this.locators = this.getStaticLocators();
   }
 

@@ -9,8 +9,8 @@ test('the close panel closes both the client and server', async ({
   devtoolsPanelUrl,
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);
-  const closeSocketPopup = new CloseSocketPopupModel(page, devtoolsPanelUrl);
+  const sidebar = new SidebarPageModel(page);
+  const closeSocketPopup = new CloseSocketPopupModel(page);
   await devtoolsPanel.loadDevtoolsPanel();
 
   const hostPage = await harness.openHostPage();
@@ -36,8 +36,8 @@ test('the close panel sends the selected close code and reason to the client', a
   devtoolsPanelUrl,
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);
-  const closeSocketPopup = new CloseSocketPopupModel(page, devtoolsPanelUrl);
+  const sidebar = new SidebarPageModel(page);
+  const closeSocketPopup = new CloseSocketPopupModel(page);
   await devtoolsPanel.loadDevtoolsPanel();
 
   const hostPage = await harness.openHostPage();
@@ -65,8 +65,8 @@ test('hovering the sidebar close button displays the close tooltip', async ({
   devtoolsPanelUrl,
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page, devtoolsPanelUrl);
-  const closeSocketPopup = new CloseSocketPopupModel(page, devtoolsPanelUrl);
+  const sidebar = new SidebarPageModel(page);
+  const closeSocketPopup = new CloseSocketPopupModel(page);
   await devtoolsPanel.loadDevtoolsPanel();
 
   const hostPage = await harness.openHostPage();

@@ -91,16 +91,6 @@ export class CloseSocketPopupModel {
     this.locators = this.getStaticLocators();
   }
 
-  private getStaticLocators() {
-    const popup = this.page.getByRole('dialog', { name: 'Close Connection' });
-    return {
-      header: popup.getByRole('heading', { name: 'Close Connection' }),
-      closeCodeSelect: popup.getByRole('combobox'),
-      reasonInput: popup.getByRole('textbox', { name: 'Close Reason' }),
-      submitButton: popup.getByRole('button', { name: 'Close Connection', exact: true }),
-    };
-  }
-
   public async selectCloseCode(code: string) {
     await this.locators.closeCodeSelect.click();
     await this.page.getByRole('option', { name: code }).click();
@@ -109,5 +99,15 @@ export class CloseSocketPopupModel {
 
   public async enterCloseReason(reason: string) {
     await this.locators.reasonInput.fill(reason);
+  }
+
+  private getStaticLocators() {
+    const popup = this.page.getByRole('dialog', { name: 'Close Connection' });
+    return {
+      header: popup.getByRole('heading', { name: 'Close Connection' }),
+      closeCodeSelect: popup.getByRole('combobox'),
+      reasonInput: popup.getByRole('textbox', { name: 'Close Reason' }),
+      submitButton: popup.getByRole('button', { name: 'Close Connection', exact: true }),
+    };
   }
 }

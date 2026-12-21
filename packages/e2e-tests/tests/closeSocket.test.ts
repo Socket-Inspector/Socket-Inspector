@@ -1,7 +1,6 @@
 import { test } from '../fixtures';
-import { CloseSocketPopupModel } from '../page-models/closeSocketPopupModel';
 import { DevtoolsPanelModel } from '../page-models/devtoolsPanelModel';
-import { SidebarPageModel } from '../page-models/sidebarPageModel';
+import { CloseSocketPopupModel, SidebarPageModel } from '../page-models/sidebarPageModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
 test('the close panel closes both the client and server', async ({

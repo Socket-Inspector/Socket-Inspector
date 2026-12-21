@@ -7,8 +7,8 @@ export type SidebarSocket = {
 };
 
 export class SidebarPageModel {
-  public readonly page: Page;
   public readonly locators;
+  private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
@@ -83,8 +83,8 @@ export class SidebarPageModel {
 }
 
 export class CloseSocketPopupModel {
-  public readonly page: Page;
   public readonly locators;
+  private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;

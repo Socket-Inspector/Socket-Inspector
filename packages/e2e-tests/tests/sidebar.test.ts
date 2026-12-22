@@ -19,7 +19,7 @@ test('it can select an open socket from the sidebar', async ({
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
-  await devtoolsPanel.assertTableMessages([]);
+  await devtoolsPanel.table.assertMessages([]);
   await assertVisible(devtoolsPanel.locators.noMessagesCapturedText);
 });
 
@@ -123,7 +123,7 @@ test('closing a socket from the client and opening a new one', async ({
   await devtoolsPanel.bringToFront();
 
   await sidebar.clickSocketLink({ url: initialConnection.url, status: 'Connected' });
-  await devtoolsPanel.assertTableMessages([
+  await devtoolsPanel.table.assertMessages([
     { type: 'message', text: 'old_ping', direction: 'outgoing' },
     { type: 'message', text: 'old_pong', direction: 'incoming' },
   ]);
@@ -142,14 +142,14 @@ test('closing a socket from the client and opening a new one', async ({
     { url: initialConnection.url, status: 'Disconnected' },
     { url: newConnection.url, status: 'Connected' },
   ]);
-  await devtoolsPanel.assertTableMessages([
+  await devtoolsPanel.table.assertMessages([
     { type: 'message', text: 'old_ping', direction: 'outgoing' },
     { type: 'message', text: 'old_pong', direction: 'incoming' },
     { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
   ]);
 
   await sidebar.clickSocketLink({ url: newConnection.url, status: 'Connected' });
-  await devtoolsPanel.assertTableMessages([
+  await devtoolsPanel.table.assertMessages([
     { type: 'message', text: 'new_ping', direction: 'outgoing' },
     { type: 'message', text: 'new_pong', direction: 'incoming' },
   ]);
@@ -174,7 +174,7 @@ test('closing a socket from the server and opening a new one', async ({
 
   await devtoolsPanel.bringToFront();
   await sidebar.clickSocketLink({ url: initialConnection.url, status: 'Connected' });
-  await devtoolsPanel.assertTableMessages([
+  await devtoolsPanel.table.assertMessages([
     { type: 'message', text: 'old_ping', direction: 'outgoing' },
     { type: 'message', text: 'old_pong', direction: 'incoming' },
   ]);
@@ -193,14 +193,14 @@ test('closing a socket from the server and opening a new one', async ({
     { url: initialConnection.url, status: 'Disconnected' },
     { url: newConnection.url, status: 'Connected' },
   ]);
-  await devtoolsPanel.assertTableMessages([
+  await devtoolsPanel.table.assertMessages([
     { type: 'message', text: 'old_ping', direction: 'outgoing' },
     { type: 'message', text: 'old_pong', direction: 'incoming' },
     { type: 'close', text: 'Connection Closed: 4000 — server_shutting_down' },
   ]);
 
   await sidebar.clickSocketLink({ url: newConnection.url, status: 'Connected' });
-  await devtoolsPanel.assertTableMessages([
+  await devtoolsPanel.table.assertMessages([
     { type: 'message', text: 'new_ping', direction: 'outgoing' },
     { type: 'message', text: 'new_pong', direction: 'incoming' },
   ]);
@@ -249,8 +249,8 @@ test('selecting a message and then switching sockets clears the message selectio
   // select a message on the first socket
   await sidebar.clickSocketLink({ url: firstConnection.url, status: 'Connected' });
   const firstPing: TableMessage = { type: 'message', text: 'first_ping', direction: 'outgoing' };
-  await devtoolsPanel.selectTableMessage(firstPing);
-  await expect(devtoolsPanel.locateTableMessage(firstPing)).toHaveAttribute(
+  await devtoolsPanel.table.selectMessage(firstPing);
+  await expect(devtoolsPanel.table.locateMessage(firstPing)).toHaveAttribute(
     'aria-selected',
     'true',
   );
@@ -258,9 +258,9 @@ test('selecting a message and then switching sockets clears the message selectio
 
   // switch to the second socket: no message is selected
   await sidebar.clickSocketLink({ url: secondConnection.url, status: 'Connected' });
-  await devtoolsPanel.assertTableMessages([
+  await devtoolsPanel.table.assertMessages([
     { type: 'message', text: 'second_ping', direction: 'outgoing' },
   ]);
-  await expect(devtoolsPanel.locators.selectedTableRowsLocator).toHaveCount(0);
+  await expect(devtoolsPanel.table.locators.selectedRowsLocator).toHaveCount(0);
   await assertVisible(devtoolsPanel.locators.selectMessageText);
 });

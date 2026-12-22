@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Ban } from 'lucide-react';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import {
   Table,
@@ -9,7 +10,6 @@ import {
   TableRow,
 } from '@socket-inspector/shadcn/Table';
 import type { SocketCloseDetails, SocketDetails, SocketMessage } from '@/domain/socket';
-import { Badge } from '@socket-inspector/shadcn/Badge';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   ContextMenu,
@@ -21,7 +21,7 @@ import { TableActions, type MessageFilterOption } from './MessageTableActions';
 import { MessageDirectionIcon } from './MessageDirectionIcon';
 import { copyToClipboard } from '@/utils/helpers';
 import { messageTableCloseCodeItems } from './messageTableCloseCodes';
-import { MessageTableCloseRow } from './MessageTableCloseRow';
+import { CustomMessageBadge } from './CustomMessageBadge';
 
 export type MessageTableProps = {
   socket: SocketDetails;
@@ -58,8 +58,6 @@ export function MessageTable({
 
   const [searchText, setSearchText] = useState('');
   const [filterValue, setFilterValue] = useState<MessageFilterOption>('all');
-
-  const isPaused = socket.isPaused;
 
   const matchesSearch = (text: string) => text.toLowerCase().includes(searchText.toLowerCase());
 
@@ -204,7 +202,7 @@ export function MessageTable({
       <TableActions
         searchText={searchText}
         filterValue={filterValue}
-        isPaused={isPaused}
+        isPaused={socket.isPaused}
         onClear={() => {
           onClearMessages();
         }}
@@ -276,12 +274,29 @@ export function MessageTable({
                 }
                 if (row.type === 'close') {
                   return (
-                    <MessageTableCloseRow
+                    <TableRow
                       key={virtualRow.key}
-                      text={row.displayText}
-                      time={formatTimestamp(row.timestampISO)}
-                      ariaRowIndex={virtualRow.index + 2}
-                    ></MessageTableCloseRow>
+                      className="text-muted-foreground hover:bg-transparent"
+                      role="row"
+                      aria-rowindex={virtualRow.index + 2}
+                      data-testid="message-table-close-row"
+                    >
+                      <TableCell
+                        role="gridcell"
+                        aria-colindex={1}
+                        className="flex items-center space-x-2 px-2 py-1 text-xs"
+                      >
+                        <Ban aria-hidden className="h-4 w-4 flex-none shrink-0 text-red-400" />
+                        <span className="min-w-0 flex-1 truncate">{row.displayText}</span>
+                      </TableCell>
+                      <TableCell
+                        role="gridcell"
+                        aria-colindex={2}
+                        className="px-2 py-1 text-xs tabular-nums"
+                      >
+                        {formatTimestamp(row.timestampISO)}
+                      </TableCell>
+                    </TableRow>
                   );
                 }
                 const { message } = row;
@@ -310,12 +325,7 @@ export function MessageTable({
                             direction={message.endpoints.destination === 'server' ? 'up' : 'down'}
                           ></MessageDirectionIcon>
                           {message.endpoints.source === 'chrome_extension' && (
-                            <Badge
-                              variant="outline"
-                              className="h-[15px] border-orange-500 bg-orange-50 text-orange-700 dark:border-orange-600 dark:bg-orange-950 dark:text-orange-300"
-                            >
-                              Custom
-                            </Badge>
+                            <CustomMessageBadge />
                           )}
                           <span
                             className="min-w-0 flex-1 truncate"

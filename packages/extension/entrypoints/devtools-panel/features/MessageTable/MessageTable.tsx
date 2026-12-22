@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Ban } from 'lucide-react';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import {
   Table,
@@ -20,7 +21,6 @@ import { TableActions, type MessageFilterOption } from './MessageTableActions';
 import { MessageDirectionIcon } from './MessageDirectionIcon';
 import { copyToClipboard } from '@/utils/helpers';
 import { messageTableCloseCodeItems } from './messageTableCloseCodes';
-import { MessageTableCloseRow } from './MessageTableCloseRow';
 import { CustomMessageBadge } from './CustomMessageBadge';
 
 export type MessageTableProps = {
@@ -274,12 +274,29 @@ export function MessageTable({
                 }
                 if (row.type === 'close') {
                   return (
-                    <MessageTableCloseRow
+                    <TableRow
                       key={virtualRow.key}
-                      text={row.displayText}
-                      time={formatTimestamp(row.timestampISO)}
-                      ariaRowIndex={virtualRow.index + 2}
-                    ></MessageTableCloseRow>
+                      className="text-muted-foreground hover:bg-transparent"
+                      role="row"
+                      aria-rowindex={virtualRow.index + 2}
+                      data-testid="message-table-close-row"
+                    >
+                      <TableCell
+                        role="gridcell"
+                        aria-colindex={1}
+                        className="flex items-center space-x-2 px-2 py-1 text-xs"
+                      >
+                        <Ban aria-hidden className="h-4 w-4 flex-none shrink-0 text-red-400" />
+                        <span className="min-w-0 flex-1 truncate">{row.displayText}</span>
+                      </TableCell>
+                      <TableCell
+                        role="gridcell"
+                        aria-colindex={2}
+                        className="px-2 py-1 text-xs tabular-nums"
+                      >
+                        {formatTimestamp(row.timestampISO)}
+                      </TableCell>
+                    </TableRow>
                   );
                 }
                 const { message } = row;

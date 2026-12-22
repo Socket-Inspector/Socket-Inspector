@@ -15,15 +15,15 @@ export type TableCloseRow = {
 export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class MessageTableModel {
-  public readonly tableLocator: Locator;
-  public readonly selectedRowsLocator: Locator;
+  public readonly table: Locator;
+  public readonly selectedRows: Locator;
 
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
-    this.tableLocator = page.getByTestId('message-table');
-    this.selectedRowsLocator = this.tableLocator.locator('tbody tr[aria-selected="true"]');
+    this.table = page.getByTestId('message-table');
+    this.selectedRows = this.table.locator('tbody tr[aria-selected="true"]');
   }
 
   public async clearMessages() {
@@ -60,7 +60,7 @@ export class MessageTableModel {
   }
 
   public locateMessage({ text, direction }: TableMessage): Locator {
-    return this.tableLocator.getByRole('row').filter({
+    return this.table.getByRole('row').filter({
       hasText: text,
       has: this.page.getByRole('img', { name: direction }),
     });
@@ -77,7 +77,7 @@ export class MessageTableModel {
 
   /** Asserts the table shows exactly `queries`, in order. */
   public async assertMessages(queries: Array<TableRowQuery>) {
-    const rowLocators = this.tableLocator.locator('tbody tr:not([aria-hidden="true"])');
+    const rowLocators = this.table.locator('tbody tr:not([aria-hidden="true"])');
 
     await expect(rowLocators).toHaveCount(queries.length);
 

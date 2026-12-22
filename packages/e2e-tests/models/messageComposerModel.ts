@@ -3,7 +3,7 @@ import { expect } from '../fixtures';
 
 export class MessageComposerModel {
   public readonly header: Locator;
-  public readonly errorLocator: Locator;
+  public readonly error: Locator;
 
   private readonly page: Page;
 
@@ -12,7 +12,7 @@ export class MessageComposerModel {
     this.header = page.getByRole('heading', {
       name: 'Compose Message',
     });
-    this.errorLocator = page.locator('#composer-error');
+    this.error = page.locator('#composer-error');
   }
 
   public async selectDestination(destination: 'Client' | 'Server') {
@@ -53,13 +53,13 @@ export class MessageComposerModel {
 
   public async assertError(errorText: string) {
     await expect(
-      this.errorLocator.filter({
+      this.error.filter({
         hasText: errorText,
       }),
     ).toBeVisible();
   }
 
   public async assertNoErrors() {
-    await expect(this.errorLocator).toHaveText('');
+    await expect(this.error).toHaveText('');
   }
 }

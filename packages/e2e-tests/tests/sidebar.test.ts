@@ -203,6 +203,6 @@ test('selecting a message and then switching sockets clears the message selectio
   await extension.table.assertMessages([
     { type: 'message', text: 'second_ping', direction: 'outgoing' },
   ]);
-  await expect(extension.table.selectedRowsLocator).toHaveCount(0);
+  await expect(extension.table.selectedRows).toHaveCount(0);
   await assertVisible(extension.detail.selectMessageText);
 });

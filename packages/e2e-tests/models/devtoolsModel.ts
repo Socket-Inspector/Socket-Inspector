@@ -7,7 +7,7 @@ import { SidebarModel } from './sidebarModel';
 
 export class DevtoolsModel {
   public readonly sidebar: SidebarModel;
-  public readonly closeSocket: CloseSocketModel;
+  public readonly closeSocketPopup: CloseSocketModel;
   public readonly table: MessageTableModel;
   public readonly detail: MessageDetailModel;
   public readonly composer: MessageComposerModel;
@@ -19,7 +19,7 @@ export class DevtoolsModel {
     this.page = page;
     this.devtoolsPanelUrl = devtoolsPanelUrl;
     this.sidebar = new SidebarModel(page);
-    this.closeSocket = new CloseSocketModel(page);
+    this.closeSocketPopup = new CloseSocketModel(page);
     this.table = new MessageTableModel(page);
     this.detail = new MessageDetailModel(page);
     this.composer = new MessageComposerModel(page);

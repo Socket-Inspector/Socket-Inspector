@@ -1,33 +1,30 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures';
 
 export class CloseSocketModel {
-  public readonly locators;
+  public readonly header: Locator;
+  public readonly closeCodeSelect: Locator;
+  public readonly reasonInput: Locator;
+  public readonly submitButton: Locator;
 
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
-    this.locators = this.getStaticLocators();
+    const popup = page.getByRole('dialog', { name: 'Close Connection' });
+    this.header = popup.getByRole('heading', { name: 'Close Connection' });
+    this.closeCodeSelect = popup.getByRole('combobox');
+    this.reasonInput = popup.getByRole('textbox', { name: 'Close Reason' });
+    this.submitButton = popup.getByRole('button', { name: 'Close Connection', exact: true });
   }
 
   public async selectCloseCode(code: string) {
-    await this.locators.closeCodeSelect.click();
+    await this.closeCodeSelect.click();
     await this.page.getByRole('option', { name: code }).click();
-    await expect(this.locators.closeCodeSelect).toContainText(code);
+    await expect(this.closeCodeSelect).toContainText(code);
   }
 
   public async enterCloseReason(reason: string) {
-    await this.locators.reasonInput.fill(reason);
-  }
-
-  private getStaticLocators() {
-    const popup = this.page.getByRole('dialog', { name: 'Close Connection' });
-    return {
-      header: popup.getByRole('heading', { name: 'Close Connection' }),
-      closeCodeSelect: popup.getByRole('combobox'),
-      reasonInput: popup.getByRole('textbox', { name: 'Close Reason' }),
-      submitButton: popup.getByRole('button', { name: 'Close Connection', exact: true }),
-    };
+    await this.reasonInput.fill(reason);
   }
 }

@@ -1,89 +1,70 @@
 import { test } from '../fixtures';
-import { DevtoolsModel } from '../models/devtoolsModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
-test('the close panel closes both the client and server', async ({
-  page,
-  harness,
-  devtoolsPanelUrl,
-}) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('the close panel closes both the client and server', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
-  await devtoolsPanel.focus();
+  await extension.focus();
 
   const connection = hostPage.connection;
 
-  await devtoolsPanel.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
 
-  await devtoolsPanel.sidebar.clickSocketCloseButton(connection.url);
-  await assertVisible(devtoolsPanel.closeSocket.locators.header);
-  await devtoolsPanel.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
-  await devtoolsPanel.closeSocket.locators.submitButton.click();
+  await extension.sidebar.clickSocketCloseButton(connection.url);
+  await assertVisible(extension.closeSocketPopup.header);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
+  await extension.closeSocketPopup.submitButton.click();
 
   await connection.client.expectClosed({ code: 1000, reason: '' });
   await connection.server.expectClosed({ code: 1000, reason: '' });
-  await devtoolsPanel.sidebar.assertSidebarSockets([
-    { url: connection.url, status: 'Disconnected' },
-  ]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
 test('the close panel sends the selected close code and reason to the client', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
-  await devtoolsPanel.focus();
+  await extension.focus();
 
   const connection = hostPage.connection;
 
-  await devtoolsPanel.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
 
-  await devtoolsPanel.sidebar.clickSocketCloseButton(connection.url);
-  await assertVisible(devtoolsPanel.closeSocket.locators.header);
-  await devtoolsPanel.closeSocket.selectCloseCode('1008');
-  await devtoolsPanel.closeSocket.enterCloseReason('Session ended');
-  await devtoolsPanel.closeSocket.locators.submitButton.click();
+  await extension.sidebar.clickSocketCloseButton(connection.url);
+  await assertVisible(extension.closeSocketPopup.header);
+  await extension.closeSocketPopup.selectCloseCode('1008');
+  await extension.closeSocketPopup.enterCloseReason('Session ended');
+  await extension.closeSocketPopup.submitButton.click();
 
   await connection.client.expectClosed({ code: 1008, reason: 'Session ended' });
   // The browser can't send 1008 from the client side, so the server only needs to see a close.
   await connection.server.expectClosed();
-  await devtoolsPanel.sidebar.assertSidebarSockets([
-    { url: connection.url, status: 'Disconnected' },
-  ]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
 test('hovering the sidebar close button displays the close tooltip', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
+  page,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
-  await devtoolsPanel.focus();
+  await extension.focus();
 
   const connection = hostPage.connection;
 
-  await devtoolsPanel.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
-  await assertNotVisible(devtoolsPanel.sidebar.locators.closeConnectionTooltip);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
+  await assertNotVisible(extension.sidebar.closeConnectionTooltip);
 
-  await devtoolsPanel.sidebar.hoverSocketCloseButton(connection.url);
-  await assertVisible(devtoolsPanel.sidebar.locators.closeConnectionTooltip);
+  await extension.sidebar.hoverSocketCloseButton(connection.url);
+  await assertVisible(extension.sidebar.closeConnectionTooltip);
 
   await page.mouse.move(0, 0, { steps: 5 });
-  await assertNotVisible(devtoolsPanel.sidebar.locators.closeConnectionTooltip);
+  await assertNotVisible(extension.sidebar.closeConnectionTooltip);
 
-  await devtoolsPanel.sidebar.hoverSocketCloseButton(connection.url);
-  await assertVisible(devtoolsPanel.sidebar.locators.closeConnectionTooltip);
+  await extension.sidebar.hoverSocketCloseButton(connection.url);
+  await assertVisible(extension.sidebar.closeConnectionTooltip);
 
-  await devtoolsPanel.sidebar.clickSocketCloseButton(connection.url);
-  await assertNotVisible(devtoolsPanel.sidebar.locators.closeConnectionTooltip);
-  await assertVisible(devtoolsPanel.closeSocket.locators.header);
+  await extension.sidebar.clickSocketCloseButton(connection.url);
+  await assertNotVisible(extension.sidebar.closeConnectionTooltip);
+  await assertVisible(extension.closeSocketPopup.header);
 });

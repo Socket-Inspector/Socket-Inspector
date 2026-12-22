@@ -7,17 +7,36 @@ export type SidebarSocket = {
 };
 
 export class SidebarModel {
-  public readonly locators;
+  public readonly header: Locator;
+  public readonly nav: Locator;
+  public readonly noWebsocketsText: Locator;
+  public readonly selectWebsocketText: Locator;
+  public readonly closeConnectionTooltip: Locator;
 
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
-    this.locators = this.getStaticLocators();
+    this.header = page.getByText('WebSocket Connections', {
+      exact: true,
+    });
+    this.nav = page.getByRole('navigation', {
+      name: 'WebSocket Connections',
+    });
+    this.noWebsocketsText = page.getByText('Currently recording WebSocket activity', {
+      exact: true,
+    });
+    this.selectWebsocketText = page.getByText('Select a WebSocket', {
+      exact: true,
+    });
+    this.closeConnectionTooltip = page.getByRole('tooltip', {
+      name: 'Close Connection',
+      exact: true,
+    });
   }
 
   public locateSocketLink(socket: SidebarSocket, index: number = 0): Locator {
-    return this.locators.sidebarNav
+    return this.nav
       .getByRole('button', {
         name: socket.url,
       })
@@ -32,8 +51,8 @@ export class SidebarModel {
     await locator.click();
   }
 
-  public async assertSidebarSockets(queries: Array<SidebarSocket>) {
-    const linkLocators = this.locators.sidebarNav
+  public async assertSockets(queries: Array<SidebarSocket>) {
+    const linkLocators = this.nav
       .getByRole('button')
       .filter({ has: this.page.getByRole('img', { name: /Connecting|Connected|Disconnected/ }) });
 
@@ -55,7 +74,7 @@ export class SidebarModel {
   }
 
   public locateSocketCloseButton(url: string, index: number = 0): Locator {
-    return this.locators.sidebarNav
+    return this.nav
       .getByRole('button', { name: `Close connection to ${url}`, exact: true })
       .nth(index);
   }
@@ -66,26 +85,5 @@ export class SidebarModel {
 
   public async hoverSocketCloseButton(url: string, index: number = 0) {
     await this.locateSocketCloseButton(url, index).hover();
-  }
-
-  private getStaticLocators() {
-    return {
-      sidebarHeader: this.page.getByText('WebSocket Connections', {
-        exact: true,
-      }),
-      sidebarNav: this.page.getByRole('navigation', {
-        name: 'WebSocket Connections',
-      }),
-      noWebsocketsText: this.page.getByText('Currently recording WebSocket activity', {
-        exact: true,
-      }),
-      selectWebsocketText: this.page.getByText('Select a WebSocket', {
-        exact: true,
-      }),
-      closeConnectionTooltip: this.page.getByRole('tooltip', {
-        name: 'Close Connection',
-        exact: true,
-      }),
-    };
   }
 }

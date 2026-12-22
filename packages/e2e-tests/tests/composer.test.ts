@@ -1,176 +1,151 @@
 import { test } from '../fixtures';
-import { DevtoolsModel } from '../models/devtoolsModel';
 
-test('it can send a message to the server', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it can send a message to the server', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await devtoolsPanel.table.assertMessages([]);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
 
   const toServer = JSON.stringify({ from: 'composer', to: 'server' });
-  await devtoolsPanel.composer.selectDestination('Server');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
-  await devtoolsPanel.composer.enterPayload(toServer);
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(toServer);
+  await extension.composer.submitMessage();
 
   await connection.server.expectMessages([toServer]);
   await connection.client.expectMessagesToStay([]);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toServer, direction: 'outgoing' },
   ]);
 
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toServer, direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 });
 
-test('it can send a message to the client', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it can send a message to the client', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await devtoolsPanel.table.assertMessages([]);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
-  await devtoolsPanel.composer.selectDestination('Client');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
-  await devtoolsPanel.composer.enterPayload(toClient);
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.selectDestination('Client');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(toClient);
+  await extension.composer.submitMessage();
 
   await connection.client.expectMessages([toClient]);
   await connection.server.expectMessagesToStay([]);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toClient, direction: 'incoming' },
   ]);
 });
 
 test('if the client replies to a custom message synchronously in its message listener, then the reply appears after the custom message in the table', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
   await connection.client.replyOnMessage({ when: 'ping', reply: 'pong' });
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await devtoolsPanel.table.assertMessages([]);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
 
-  await devtoolsPanel.composer.selectDestination('Client');
-  await devtoolsPanel.composer.selectPayloadType('Text');
-  await devtoolsPanel.composer.enterPayload('ping');
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.selectDestination('Client');
+  await extension.composer.selectPayloadType('Text');
+  await extension.composer.enterPayload('ping');
+  await extension.composer.submitMessage();
 
   await connection.client.expectMessages(['ping']);
   await connection.server.expectMessages(['pong']);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'incoming' },
     { type: 'message', text: 'pong', direction: 'outgoing' },
   ]);
 });
 
-test('it shows an error if payload is empty', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it shows an error if payload is empty', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await devtoolsPanel.composer.assertNoErrors();
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.composer.assertNoErrors();
 
-  await devtoolsPanel.composer.selectDestination('Server');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
-  await devtoolsPanel.composer.submitMessage();
-  await devtoolsPanel.composer.assertError('Payload must not be empty');
-  await devtoolsPanel.table.assertMessages([]);
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
+  await extension.table.assertMessages([]);
 
-  await devtoolsPanel.composer.selectPayloadType('Text');
-  await devtoolsPanel.composer.assertNoErrors();
-  await devtoolsPanel.composer.submitMessage();
-  await devtoolsPanel.composer.assertError('Payload must not be empty');
-  await devtoolsPanel.table.assertMessages([]);
+  await extension.composer.selectPayloadType('Text');
+  await extension.composer.assertNoErrors();
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
+  await extension.table.assertMessages([]);
 });
 
 test('correcting an empty payload error allows the message to be sent', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await devtoolsPanel.composer.selectDestination('Client');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
-  await devtoolsPanel.composer.submitMessage();
-  await devtoolsPanel.composer.assertError('Payload must not be empty');
-  await devtoolsPanel.table.assertMessages([]);
+  await extension.composer.selectDestination('Client');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
+  await extension.table.assertMessages([]);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
-  await devtoolsPanel.composer.enterPayload(toClient);
-  await devtoolsPanel.composer.submitMessage();
-  await devtoolsPanel.composer.assertNoErrors();
+  await extension.composer.enterPayload(toClient);
+  await extension.composer.submitMessage();
+  await extension.composer.assertNoErrors();
 
   await connection.client.expectMessages([toClient]);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toClient, direction: 'incoming' },
   ]);
 });
 
-test('it can still send a message when the websocket is paused', async ({
-  page,
-  harness,
-  devtoolsPanelUrl,
-}) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it can still send a message when the websocket is paused', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('baseline ping');
   await connection.server.expectMessages(['baseline ping']);
   await connection.server.send('baseline pong');
   await connection.client.expectMessages(['baseline pong']);
 
-  await devtoolsPanel.table.clearMessages();
-  await devtoolsPanel.table.assertMessages([]);
-  await devtoolsPanel.table.togglePauseCapture();
+  await extension.table.clearMessages();
+  await extension.table.assertMessages([]);
+  await extension.table.togglePauseCapture();
 
   const toServer = JSON.stringify({ from: 'composer', to: 'server' });
-  await devtoolsPanel.composer.selectDestination('Server');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
-  await devtoolsPanel.composer.enterPayload(toServer);
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(toServer);
+  await extension.composer.submitMessage();
 
   await connection.server.expectMessages(['baseline ping', toServer]);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toServer, direction: 'outgoing' },
   ]);
 
@@ -178,212 +153,189 @@ test('it can still send a message when the websocket is paused', async ({
   await connection.client.expectMessagesToStay(['baseline pong']);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
-  await devtoolsPanel.composer.selectDestination('Client');
-  await devtoolsPanel.composer.clearPayload();
-  await devtoolsPanel.composer.enterPayload(toClient);
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.selectDestination('Client');
+  await extension.composer.clearPayload();
+  await extension.composer.enterPayload(toClient);
+  await extension.composer.submitMessage();
 
   await connection.client.expectMessages(['baseline pong', toClient]);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toServer, direction: 'outgoing' },
     { type: 'message', text: toClient, direction: 'incoming' },
   ]);
 });
 
-test('it shows an error when sending invalid json', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it shows an error when sending invalid json', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await devtoolsPanel.composer.assertNoErrors();
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.composer.assertNoErrors();
 
-  await devtoolsPanel.composer.selectDestination('Server');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
-  await devtoolsPanel.composer.enterPayload('{from:composer"');
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload('{from:composer"');
+  await extension.composer.submitMessage();
 
-  await devtoolsPanel.composer.assertError('Payload must be valid JSON');
+  await extension.composer.assertError('Payload must be valid JSON');
   await connection.server.expectMessagesToStay([]);
-  await devtoolsPanel.table.assertMessages([]);
+  await extension.table.assertMessages([]);
 });
 
 test('it shows an error when sending a message on a closed socket', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   await connection.client.close();
   await connection.server.expectClosed();
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
-  await devtoolsPanel.composer.assertNoErrors();
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.composer.assertNoErrors();
 
-  await devtoolsPanel.composer.selectDestination('Server');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
-  await devtoolsPanel.composer.enterPayload(JSON.stringify({ from: 'composer', to: 'server' }));
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(JSON.stringify({ from: 'composer', to: 'server' }));
+  await extension.composer.submitMessage();
 
-  await devtoolsPanel.composer.assertError('Cannot send a message on a closed socket');
+  await extension.composer.assertError('Cannot send a message on a closed socket');
   await connection.server.expectMessagesToStay([]);
-  await devtoolsPanel.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
   ]);
 });
 
 test('it can copy a JSON message from message detail to the composer', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   const jsonMessage = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(jsonMessage);
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await devtoolsPanel.composer.selectPayloadType('Text');
+  await extension.composer.selectPayloadType('Text');
 
-  await devtoolsPanel.table.selectMessage({
+  await extension.table.selectMessage({
     type: 'message',
     text: jsonMessage,
     direction: 'outgoing',
   });
-  await devtoolsPanel.detail.copyToComposer();
+  await extension.detail.copyToComposer();
 
-  await devtoolsPanel.composer.assertDestination('Server');
-  await devtoolsPanel.composer.assertPayloadType('JSON');
-  await devtoolsPanel.composer.assertPayload(jsonMessage);
+  await extension.composer.assertDestination('Server');
+  await extension.composer.assertPayloadType('JSON');
+  await extension.composer.assertPayload(jsonMessage);
 
   // Editing the composer and copying the same message again restores the copied value
-  await devtoolsPanel.composer.enterPayload('edited');
-  await devtoolsPanel.detail.copyToComposer();
-  await devtoolsPanel.composer.assertPayload(jsonMessage);
+  await extension.composer.enterPayload('edited');
+  await extension.detail.copyToComposer();
+  await extension.composer.assertPayload(jsonMessage);
 
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.submitMessage();
   await connection.server.expectMessages([jsonMessage, jsonMessage]);
 });
 
 test('copying a message to the composer clears any active composer error', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   const message = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(message);
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await devtoolsPanel.composer.submitMessage();
-  await devtoolsPanel.composer.assertError('Payload must not be empty');
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
 
-  await devtoolsPanel.table.copyMessageToComposer({
+  await extension.table.copyMessageToComposer({
     type: 'message',
     text: message,
     direction: 'outgoing',
   });
-  await devtoolsPanel.composer.assertNoErrors();
+  await extension.composer.assertNoErrors();
 });
 
 test('it can copy a plain text message from the table context menu to the composer', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   const textMessage = 'plain text from server';
   await connection.server.send(textMessage);
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await devtoolsPanel.composer.selectDestination('Server');
-  await devtoolsPanel.composer.selectPayloadType('JSON');
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
 
-  await devtoolsPanel.table.copyMessageToComposer({
+  await extension.table.copyMessageToComposer({
     type: 'message',
     text: textMessage,
     direction: 'incoming',
   });
 
-  await devtoolsPanel.composer.assertNoErrors();
-  await devtoolsPanel.composer.assertDestination('Client');
-  await devtoolsPanel.composer.assertPayloadType('Text');
-  await devtoolsPanel.composer.assertPayload(textMessage);
+  await extension.composer.assertNoErrors();
+  await extension.composer.assertDestination('Client');
+  await extension.composer.assertPayloadType('Text');
+  await extension.composer.assertPayload(textMessage);
 
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.submitMessage();
   await connection.client.expectMessages([textMessage, textMessage]);
 });
 
 test('when user switches sockets, composer value is unchanged but errors are cleared', async ({
-  page,
+  extension,
   harness,
-  devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const closedConnection = hostPage.connection;
   await closedConnection.client.close();
 
   const openConnection = await hostPage.addConnection();
 
-  await devtoolsPanel.focus();
-  await devtoolsPanel.sidebar.clickSocketLink({
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({
     url: closedConnection.url,
     status: 'Disconnected',
   });
 
   const payload = 'keep this payload';
-  await devtoolsPanel.composer.selectDestination('Server');
-  await devtoolsPanel.composer.selectPayloadType('Text');
-  await devtoolsPanel.composer.enterPayload(payload);
-  await devtoolsPanel.composer.submitMessage();
-  await devtoolsPanel.composer.assertError('Cannot send a message on a closed socket');
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('Text');
+  await extension.composer.enterPayload(payload);
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Cannot send a message on a closed socket');
 
   // Clicking the already-selected socket keeps the active error
-  await devtoolsPanel.sidebar.clickSocketLink({
+  await extension.sidebar.clickSocketLink({
     url: closedConnection.url,
     status: 'Disconnected',
   });
-  await devtoolsPanel.composer.assertError('Cannot send a message on a closed socket');
+  await extension.composer.assertError('Cannot send a message on a closed socket');
 
   // Switching to a different socket clears the error while preserving composer values
-  await devtoolsPanel.sidebar.clickSocketLink({ url: openConnection.url, status: 'Connected' });
-  await devtoolsPanel.composer.assertNoErrors();
-  await devtoolsPanel.composer.assertDestination('Server');
-  await devtoolsPanel.composer.assertPayloadType('Text');
-  await devtoolsPanel.composer.assertPayload(payload);
+  await extension.sidebar.clickSocketLink({ url: openConnection.url, status: 'Connected' });
+  await extension.composer.assertNoErrors();
+  await extension.composer.assertDestination('Server');
+  await extension.composer.assertPayloadType('Text');
+  await extension.composer.assertPayload(payload);
 
-  await devtoolsPanel.composer.submitMessage();
+  await extension.composer.submitMessage();
   await openConnection.server.expectMessages([payload]);
 });

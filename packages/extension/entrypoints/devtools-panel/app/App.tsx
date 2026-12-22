@@ -14,6 +14,10 @@ import {
 import { MessageDetail } from '../features/MessageDetail/MessageDetail';
 import { AppLayout } from '../layout/AppLayout';
 
+export type AppProps = {
+  serviceWorkerConnector: ServiceWorkerConnector;
+};
+
 type SocketMessages = Record<SocketDetails['id'], Array<SocketMessage>>;
 
 type SelectedSocketState = {
@@ -22,7 +26,7 @@ type SelectedSocketState = {
   unseenCustomMessageId?: SocketMessage['id'];
 };
 
-export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
+export function App({ serviceWorkerConnector }: AppProps) {
   const theme = useTheme();
 
   const [sockets, setSockets] = useState<Array<SocketDetails>>([]);
@@ -42,7 +46,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
     : undefined;
 
   useEffect(() => {
-    props.serviceWorkerConnector.subscribe((packet: Packet) => {
+    serviceWorkerConnector.subscribe((packet: Packet) => {
       if (packet.type === 'SocketDetailsPacket') {
         const { socket } = packet.payload;
         setSockets((prev) => {
@@ -78,7 +82,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
         setSelectedSocket(undefined);
       }
     });
-  }, [props.serviceWorkerConnector]);
+  }, [serviceWorkerConnector]);
 
   const composerRef = useRef<MessageComposerHandle>(null);
   const copyMessageToComposer = (message: SocketMessage) => {
@@ -118,7 +122,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
               if (reason) {
                 packet.payload.reason = reason;
               }
-              props.serviceWorkerConnector.sendPacket(packet);
+              serviceWorkerConnector.sendPacket(packet);
             }}
           ></SocketSidebar>
         }
@@ -147,7 +151,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                       clearSelectedMessage();
                     }}
                     onTogglePause={() => {
-                      props.serviceWorkerConnector.sendPacket({
+                      serviceWorkerConnector.sendPacket({
                         type: selectedSocketDetails.isPaused
                           ? 'ResumeSocketPacket'
                           : 'PauseSocketPacket',
@@ -176,7 +180,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     theme={theme}
                     socketStatus={selectedSocketDetails.status}
                     onSubmit={({ destination, payload }) => {
-                      props.serviceWorkerConnector.sendPacket({
+                      serviceWorkerConnector.sendPacket({
                         type: 'UserInjectedSocketMessagePacket',
                         payload: {
                           message: {

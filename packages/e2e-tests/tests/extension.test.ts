@@ -55,7 +55,7 @@ test('table can capture messages from host page', async ({ page, harness, devtoo
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
-  await assertVisible(devtoolsPanel.locators.selectMessageText);
+  await assertVisible(devtoolsPanel.detail.locators.selectMessageText);
 });
 
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
@@ -131,7 +131,7 @@ test('clearing the table messages', async ({ page, harness, devtoolsPanelUrl }) 
 
   await devtoolsPanel.table.clearMessages();
   await devtoolsPanel.table.assertMessages([]);
-  await assertVisible(devtoolsPanel.locators.noMessagesCapturedText);
+  await assertVisible(devtoolsPanel.detail.locators.noMessagesCapturedText);
 });
 
 test('using the direction dropdown', async ({ page, harness, devtoolsPanelUrl }) => {
@@ -231,7 +231,7 @@ test('it shows a close row when the client closes with a code and reason', async
   await devtoolsPanel.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 4001 — session expired' },
   ]);
-  await assertVisible(devtoolsPanel.locators.connectionClosedText);
+  await assertVisible(devtoolsPanel.detail.locators.connectionClosedText);
 });
 
 test('it shows a close row when the client closes without a code', async ({
@@ -484,7 +484,7 @@ test('clearing the table keeps the close row', async ({ page, harness, devtoolsP
 
   await devtoolsPanel.table.clearMessages();
   await devtoolsPanel.table.assertMessages([closeRow]);
-  await assertVisible(devtoolsPanel.locators.connectionClosedText);
+  await assertVisible(devtoolsPanel.detail.locators.connectionClosedText);
 });
 
 test('pausing capture does not hide the close row', async ({ page, harness, devtoolsPanelUrl }) => {
@@ -527,12 +527,12 @@ test('a selected socket that closes before any messages shows only the close row
   await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
-  await assertVisible(devtoolsPanel.locators.noMessagesCapturedText);
+  await assertVisible(devtoolsPanel.detail.locators.noMessagesCapturedText);
 
   await connection.client.close({ code: 1000 });
 
   await devtoolsPanel.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1000 Normal Closure' },
   ]);
-  await assertVisible(devtoolsPanel.locators.connectionClosedText);
+  await assertVisible(devtoolsPanel.detail.locators.connectionClosedText);
 });

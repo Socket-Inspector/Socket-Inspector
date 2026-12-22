@@ -15,8 +15,8 @@ export type TableCloseRow = {
 export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class DevtoolsPanelModel {
-  public readonly locators;
   public readonly table: MessageTableModel;
+  public readonly detail: MessageDetailModel;
   public readonly composer: MessageComposerModel;
   private readonly page: Page;
   private readonly devtoolsPanelUrl: string;
@@ -24,8 +24,8 @@ export class DevtoolsPanelModel {
   constructor(page: Page, devtoolsPanelUrl: string) {
     this.page = page;
     this.devtoolsPanelUrl = devtoolsPanelUrl;
-    this.locators = this.getStaticLocators();
     this.table = new MessageTableModel(page);
+    this.detail = new MessageDetailModel(page);
     this.composer = new MessageComposerModel(page);
   }
 
@@ -35,24 +35,6 @@ export class DevtoolsPanelModel {
 
   public async focus() {
     await this.page.bringToFront();
-  }
-
-  public async copySelectedMessageToComposer() {
-    await this.page.getByRole('button', { name: 'Copy to Message Composer' }).click();
-  }
-
-  private getStaticLocators() {
-    return {
-      noMessagesCapturedText: this.page.getByText('No messages captured', {
-        exact: true,
-      }),
-      connectionClosedText: this.page.getByText('Connection closed', {
-        exact: true,
-      }),
-      selectMessageText: this.page.getByText('Select a message', {
-        exact: true,
-      }),
-    };
   }
 }
 
@@ -146,6 +128,34 @@ class MessageTableModel {
     return {
       tableLocator: table,
       selectedRowsLocator: table.locator('tbody tr[aria-selected="true"]'),
+    };
+  }
+}
+
+class MessageDetailModel {
+  public readonly locators;
+  private readonly page: Page;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.locators = this.getStaticLocators();
+  }
+
+  public async copyToComposer() {
+    await this.page.getByRole('button', { name: 'Copy to Message Composer' }).click();
+  }
+
+  private getStaticLocators() {
+    return {
+      noMessagesCapturedText: this.page.getByText('No messages captured', {
+        exact: true,
+      }),
+      connectionClosedText: this.page.getByText('Connection closed', {
+        exact: true,
+      }),
+      selectMessageText: this.page.getByText('Select a message', {
+        exact: true,
+      }),
     };
   }
 }

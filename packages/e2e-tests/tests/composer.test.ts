@@ -275,7 +275,7 @@ test('it can copy a JSON message from message detail to the composer', async ({
     text: jsonMessage,
     direction: 'outgoing',
   });
-  await devtoolsPanel.copySelectedMessageToComposer();
+  await devtoolsPanel.detail.copyToComposer();
 
   await devtoolsPanel.composer.assertDestination('Server');
   await devtoolsPanel.composer.assertPayloadType('JSON');
@@ -283,7 +283,7 @@ test('it can copy a JSON message from message detail to the composer', async ({
 
   // Editing the composer and copying the same message again restores the copied value
   await devtoolsPanel.composer.enterPayload('edited');
-  await devtoolsPanel.copySelectedMessageToComposer();
+  await devtoolsPanel.detail.copyToComposer();
   await devtoolsPanel.composer.assertPayload(jsonMessage);
 
   await devtoolsPanel.composer.submitMessage();

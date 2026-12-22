@@ -20,7 +20,7 @@ test('it can select an open socket from the sidebar', async ({
 
   await sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
   await devtoolsPanel.table.assertMessages([]);
-  await assertVisible(devtoolsPanel.locators.noMessagesCapturedText);
+  await assertVisible(devtoolsPanel.detail.locators.noMessagesCapturedText);
 });
 
 test('it can select a socket closed by the client from the sidebar', async ({
@@ -254,7 +254,7 @@ test('selecting a message and then switching sockets clears the message selectio
     'aria-selected',
     'true',
   );
-  await assertNotVisible(devtoolsPanel.locators.selectMessageText);
+  await assertNotVisible(devtoolsPanel.detail.locators.selectMessageText);
 
   // switch to the second socket: no message is selected
   await sidebar.clickSocketLink({ url: secondConnection.url, status: 'Connected' });
@@ -262,5 +262,5 @@ test('selecting a message and then switching sockets clears the message selectio
     { type: 'message', text: 'second_ping', direction: 'outgoing' },
   ]);
   await expect(devtoolsPanel.table.locators.selectedRowsLocator).toHaveCount(0);
-  await assertVisible(devtoolsPanel.locators.selectMessageText);
+  await assertVisible(devtoolsPanel.detail.locators.selectMessageText);
 });

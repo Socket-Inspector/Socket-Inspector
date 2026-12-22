@@ -49,16 +49,14 @@ function MessageDetailContent({
     );
   }
 
-  const copyPayloadToClipboard = () => {
-    void copyToClipboard(selectedMessage.payload);
-  };
-
   return (
     <div className="h-full w-full">
       <ScrollArea className="h-full w-full">
         <MessageDetailWebSocket
           rawText={selectedMessage.payload}
-          onCopyToClipboardClicked={copyPayloadToClipboard}
+          onCopyToClipboardClicked={() => {
+            void copyToClipboard(selectedMessage.payload);
+          }}
           onCopyToComposerClicked={() => {
             onCopyToComposer(selectedMessage);
           }}

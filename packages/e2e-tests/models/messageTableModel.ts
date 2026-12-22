@@ -14,50 +14,9 @@ export type TableCloseRow = {
 
 export type TableRowQuery = TableMessage | TableCloseRow;
 
-export class DevtoolsPanelModel {
+export class MessageTableModel {
   public readonly locators;
-  public readonly table: MessageTableModel;
-  public readonly composer: MessageComposerModel;
-  private readonly page: Page;
-  private readonly devtoolsPanelUrl: string;
 
-  constructor(page: Page, devtoolsPanelUrl: string) {
-    this.page = page;
-    this.devtoolsPanelUrl = devtoolsPanelUrl;
-    this.locators = this.getStaticLocators();
-    this.table = new MessageTableModel(page);
-    this.composer = new MessageComposerModel(page);
-  }
-
-  public async loadDevtoolsPanel() {
-    await this.page.goto(this.devtoolsPanelUrl);
-  }
-
-  public async bringToFront() {
-    await this.page.bringToFront();
-  }
-
-  public async copySelectedMessageToComposer() {
-    await this.page.getByRole('button', { name: 'Copy to Message Composer' }).click();
-  }
-
-  private getStaticLocators() {
-    return {
-      noMessagesCapturedText: this.page.getByText('No messages captured', {
-        exact: true,
-      }),
-      connectionClosedText: this.page.getByText('Connection closed', {
-        exact: true,
-      }),
-      selectMessageText: this.page.getByText('Select a message', {
-        exact: true,
-      }),
-    };
-  }
-}
-
-class MessageTableModel {
-  public readonly locators;
   private readonly page: Page;
 
   constructor(page: Page) {
@@ -146,73 +105,6 @@ class MessageTableModel {
     return {
       tableLocator: table,
       selectedRowsLocator: table.locator('tbody tr[aria-selected="true"]'),
-    };
-  }
-}
-
-class MessageComposerModel {
-  public readonly locators;
-  private readonly page: Page;
-
-  constructor(page: Page) {
-    this.page = page;
-    this.locators = this.getStaticLocators();
-  }
-
-  public async selectDestination(destination: 'Client' | 'Server') {
-    await this.page.getByRole('radio', { name: destination }).click();
-  }
-
-  public async assertDestination(destination: 'Client' | 'Server') {
-    await expect(this.page.getByRole('radio', { name: destination })).toBeChecked();
-  }
-
-  public async selectPayloadType(payloadType: 'JSON' | 'Text') {
-    await this.page.getByRole('radio', { name: payloadType }).click();
-  }
-
-  public async assertPayloadType(payloadType: 'JSON' | 'Text') {
-    await expect(this.page.getByRole('radio', { name: payloadType })).toBeChecked();
-  }
-
-  public async enterPayload(payload: string) {
-    const editor = this.page.getByRole('code').nth(0);
-    await editor.click();
-    await this.page.keyboard.press('ControlOrMeta+KeyA');
-    await this.page.keyboard.type(payload);
-  }
-
-  public async assertPayload(expectedPayload: string) {
-    const viewLines = this.page.getByRole('code').nth(0).locator('.view-lines');
-    await expect(viewLines).toHaveText(expectedPayload);
-  }
-
-  public async clearPayload() {
-    await this.enterPayload('');
-  }
-
-  public async submitMessage() {
-    await this.page.getByRole('button', { name: 'Send Message' }).click();
-  }
-
-  public async assertError(errorText: string) {
-    await expect(
-      this.locators.errorLocator.filter({
-        hasText: errorText,
-      }),
-    ).toBeVisible();
-  }
-
-  public async assertNoErrors() {
-    await expect(this.locators.errorLocator).toHaveText('');
-  }
-
-  private getStaticLocators() {
-    return {
-      header: this.page.getByRole('heading', {
-        name: 'Compose Message',
-      }),
-      errorLocator: this.page.locator('#composer-error'),
     };
   }
 }

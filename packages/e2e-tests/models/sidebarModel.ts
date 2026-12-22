@@ -6,14 +6,16 @@ export type SidebarSocket = {
   status: 'Connecting' | 'Connected' | 'Disconnected';
 };
 
-export class SidebarPageModel {
+export class SidebarModel {
   public readonly locators;
+
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
     this.locators = this.getStaticLocators();
   }
+
   public locateSocketLink(socket: SidebarSocket, index: number = 0): Locator {
     return this.locators.sidebarNav
       .getByRole('button', {
@@ -24,10 +26,12 @@ export class SidebarPageModel {
       })
       .nth(index);
   }
+
   public async clickSocketLink(socket: SidebarSocket, index: number = 0) {
     const locator = this.locateSocketLink(socket, index);
     await locator.click();
   }
+
   public async assertSidebarSockets(queries: Array<SidebarSocket>) {
     const linkLocators = this.locators.sidebarNav
       .getByRole('button')
@@ -49,17 +53,21 @@ export class SidebarPageModel {
       ).toBeVisible();
     }
   }
+
   public locateSocketCloseButton(url: string, index: number = 0): Locator {
     return this.locators.sidebarNav
       .getByRole('button', { name: `Close connection to ${url}`, exact: true })
       .nth(index);
   }
+
   public async clickSocketCloseButton(url: string, index: number = 0) {
     await this.locateSocketCloseButton(url, index).click();
   }
+
   public async hoverSocketCloseButton(url: string, index: number = 0) {
     await this.locateSocketCloseButton(url, index).hover();
   }
+
   private getStaticLocators() {
     return {
       sidebarHeader: this.page.getByText('WebSocket Connections', {
@@ -78,36 +86,6 @@ export class SidebarPageModel {
         name: 'Close Connection',
         exact: true,
       }),
-    };
-  }
-}
-
-export class CloseSocketPopupModel {
-  public readonly locators;
-  private readonly page: Page;
-
-  constructor(page: Page) {
-    this.page = page;
-    this.locators = this.getStaticLocators();
-  }
-
-  public async selectCloseCode(code: string) {
-    await this.locators.closeCodeSelect.click();
-    await this.page.getByRole('option', { name: code }).click();
-    await expect(this.locators.closeCodeSelect).toContainText(code);
-  }
-
-  public async enterCloseReason(reason: string) {
-    await this.locators.reasonInput.fill(reason);
-  }
-
-  private getStaticLocators() {
-    const popup = this.page.getByRole('dialog', { name: 'Close Connection' });
-    return {
-      header: popup.getByRole('heading', { name: 'Close Connection' }),
-      closeCodeSelect: popup.getByRole('combobox'),
-      reasonInput: popup.getByRole('textbox', { name: 'Close Reason' }),
-      submitButton: popup.getByRole('button', { name: 'Close Connection', exact: true }),
     };
   }
 }

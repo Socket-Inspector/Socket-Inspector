@@ -1,17 +1,15 @@
 import { test } from '../fixtures';
-import { DevtoolsPanelModel } from '../page-models/devtoolsPanelModel';
-import { SidebarPageModel } from '../page-models/sidebarPageModel';
+import { DevtoolsModel } from '../models/devtoolsModel';
 
 test('it can send a message to the server', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
 
   const toServer = JSON.stringify({ from: 'composer', to: 'server' });
@@ -35,15 +33,14 @@ test('it can send a message to the server', async ({ page, harness, devtoolsPane
 });
 
 test('it can send a message to the client', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
@@ -64,16 +61,15 @@ test('if the client replies to a custom message synchronously in its message lis
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
   await connection.client.replyOnMessage({ when: 'ping', reply: 'pong' });
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
 
   await devtoolsPanel.composer.selectDestination('Client');
@@ -90,15 +86,14 @@ test('if the client replies to a custom message synchronously in its message lis
 });
 
 test('it shows an error if payload is empty', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.composer.assertNoErrors();
 
   await devtoolsPanel.composer.selectDestination('Server');
@@ -119,15 +114,14 @@ test('correcting an empty payload error allows the message to be sent', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.selectDestination('Client');
   await devtoolsPanel.composer.selectPayloadType('JSON');
@@ -151,15 +145,14 @@ test('it can still send a message when the websocket is paused', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('baseline ping');
   await connection.server.expectMessages(['baseline ping']);
@@ -198,15 +191,14 @@ test('it can still send a message when the websocket is paused', async ({
 });
 
 test('it shows an error when sending invalid json', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.composer.assertNoErrors();
 
   await devtoolsPanel.composer.selectDestination('Server');
@@ -224,9 +216,8 @@ test('it shows an error when sending a message on a closed socket', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -234,8 +225,8 @@ test('it shows an error when sending a message on a closed socket', async ({
   await connection.client.close();
   await connection.server.expectClosed();
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
   await devtoolsPanel.composer.assertNoErrors();
 
   await devtoolsPanel.composer.selectDestination('Server');
@@ -255,9 +246,8 @@ test('it can copy a JSON message from message detail to the composer', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -265,8 +255,8 @@ test('it can copy a JSON message from message detail to the composer', async ({
   const jsonMessage = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(jsonMessage);
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.selectPayloadType('Text');
 
@@ -275,7 +265,7 @@ test('it can copy a JSON message from message detail to the composer', async ({
     text: jsonMessage,
     direction: 'outgoing',
   });
-  await devtoolsPanel.copySelectedMessageToComposer();
+  await devtoolsPanel.detail.copyToComposer();
 
   await devtoolsPanel.composer.assertDestination('Server');
   await devtoolsPanel.composer.assertPayloadType('JSON');
@@ -283,7 +273,7 @@ test('it can copy a JSON message from message detail to the composer', async ({
 
   // Editing the composer and copying the same message again restores the copied value
   await devtoolsPanel.composer.enterPayload('edited');
-  await devtoolsPanel.copySelectedMessageToComposer();
+  await devtoolsPanel.detail.copyToComposer();
   await devtoolsPanel.composer.assertPayload(jsonMessage);
 
   await devtoolsPanel.composer.submitMessage();
@@ -295,9 +285,8 @@ test('copying a message to the composer clears any active composer error', async
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -305,8 +294,8 @@ test('copying a message to the composer clears any active composer error', async
   const message = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(message);
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.submitMessage();
   await devtoolsPanel.composer.assertError('Payload must not be empty');
@@ -324,9 +313,8 @@ test('it can copy a plain text message from the table context menu to the compos
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -334,8 +322,8 @@ test('it can copy a plain text message from the table context menu to the compos
   const textMessage = 'plain text from server';
   await connection.server.send(textMessage);
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.selectDestination('Server');
   await devtoolsPanel.composer.selectPayloadType('JSON');
@@ -360,9 +348,8 @@ test('when user switches sockets, composer value is unchanged but errors are cle
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const closedConnection = hostPage.connection;
@@ -370,8 +357,11 @@ test('when user switches sockets, composer value is unchanged but errors are cle
 
   const openConnection = await hostPage.addConnection();
 
-  await devtoolsPanel.bringToFront();
-  await sidebar.clickSocketLink({ url: closedConnection.url, status: 'Disconnected' });
+  await devtoolsPanel.focus();
+  await devtoolsPanel.sidebar.clickSocketLink({
+    url: closedConnection.url,
+    status: 'Disconnected',
+  });
 
   const payload = 'keep this payload';
   await devtoolsPanel.composer.selectDestination('Server');
@@ -381,11 +371,14 @@ test('when user switches sockets, composer value is unchanged but errors are cle
   await devtoolsPanel.composer.assertError('Cannot send a message on a closed socket');
 
   // Clicking the already-selected socket keeps the active error
-  await sidebar.clickSocketLink({ url: closedConnection.url, status: 'Disconnected' });
+  await devtoolsPanel.sidebar.clickSocketLink({
+    url: closedConnection.url,
+    status: 'Disconnected',
+  });
   await devtoolsPanel.composer.assertError('Cannot send a message on a closed socket');
 
   // Switching to a different socket clears the error while preserving composer values
-  await sidebar.clickSocketLink({ url: openConnection.url, status: 'Connected' });
+  await devtoolsPanel.sidebar.clickSocketLink({ url: openConnection.url, status: 'Connected' });
   await devtoolsPanel.composer.assertNoErrors();
   await devtoolsPanel.composer.assertDestination('Server');
   await devtoolsPanel.composer.assertPayloadType('Text');

@@ -7,6 +7,7 @@ export class DevtoolsModel {
   public readonly table: MessageTableModel;
   public readonly detail: MessageDetailModel;
   public readonly composer: MessageComposerModel;
+  
   private readonly page: Page;
   private readonly devtoolsPanelUrl: string;
 

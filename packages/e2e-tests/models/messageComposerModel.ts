@@ -3,6 +3,7 @@ import { expect } from '../fixtures';
 
 export class MessageComposerModel {
   public readonly locators;
+  
   private readonly page: Page;
 
   constructor(page: Page) {

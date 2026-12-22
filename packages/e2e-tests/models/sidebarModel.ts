@@ -8,12 +8,14 @@ export type SidebarSocket = {
 
 export class SidebarModel {
   public readonly locators;
+  
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
     this.locators = this.getStaticLocators();
   }
+
   public locateSocketLink(socket: SidebarSocket, index: number = 0): Locator {
     return this.locators.sidebarNav
       .getByRole('button', {
@@ -24,10 +26,12 @@ export class SidebarModel {
       })
       .nth(index);
   }
+
   public async clickSocketLink(socket: SidebarSocket, index: number = 0) {
     const locator = this.locateSocketLink(socket, index);
     await locator.click();
   }
+
   public async assertSidebarSockets(queries: Array<SidebarSocket>) {
     const linkLocators = this.locators.sidebarNav
       .getByRole('button')
@@ -49,17 +53,21 @@ export class SidebarModel {
       ).toBeVisible();
     }
   }
+
   public locateSocketCloseButton(url: string, index: number = 0): Locator {
     return this.locators.sidebarNav
       .getByRole('button', { name: `Close connection to ${url}`, exact: true })
       .nth(index);
   }
+
   public async clickSocketCloseButton(url: string, index: number = 0) {
     await this.locateSocketCloseButton(url, index).click();
   }
+
   public async hoverSocketCloseButton(url: string, index: number = 0) {
     await this.locateSocketCloseButton(url, index).hover();
   }
+
   private getStaticLocators() {
     return {
       sidebarHeader: this.page.getByText('WebSocket Connections', {

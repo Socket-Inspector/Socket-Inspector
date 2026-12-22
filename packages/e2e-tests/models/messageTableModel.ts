@@ -16,6 +16,7 @@ export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class MessageTableModel {
   public readonly locators;
+  
   private readonly page: Page;
 
   constructor(page: Page) {

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 export class MessageDetailModel {
   public readonly locators;
+  
   private readonly page: Page;
 
   constructor(page: Page) {

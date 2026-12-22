@@ -5,10 +5,8 @@ import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 test('it can select an open socket from the sidebar', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
-
   await extension.focus();
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
   await extension.table.assertMessages([]);
   await assertVisible(extension.detail.noMessagesCapturedText);
@@ -84,7 +82,6 @@ test('closing a socket from the client and opening a new one', async ({ extensio
   await initialConnection.client.expectMessages(['old_pong']);
 
   await extension.focus();
-
   await extension.sidebar.clickSocketLink({ url: initialConnection.url, status: 'Connected' });
   await extension.table.assertMessages([
     { type: 'message', text: 'old_ping', direction: 'outgoing' },

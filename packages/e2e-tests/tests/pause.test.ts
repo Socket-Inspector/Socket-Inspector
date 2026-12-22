@@ -1,9 +1,9 @@
 import { test } from '../fixtures';
-import { DevtoolsPanelModel } from '../models/devtoolsModel';
+import { DevtoolsModel } from '../models/devtoolsModel';
 import { SidebarModel } from '../models/sidebarModel';
 
 test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 

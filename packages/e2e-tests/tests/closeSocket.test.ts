@@ -1,5 +1,5 @@
 import { test } from '../fixtures';
-import { DevtoolsPanelModel } from '../models/devtoolsModel';
+import { DevtoolsModel } from '../models/devtoolsModel';
 import { CloseSocketPopupModel, SidebarModel } from '../models/sidebarModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
@@ -8,7 +8,7 @@ test('the close panel closes both the client and server', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   const closeSocketPopup = new CloseSocketPopupModel(page);
   await devtoolsPanel.open();
@@ -35,7 +35,7 @@ test('the close panel sends the selected close code and reason to the client', a
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   const closeSocketPopup = new CloseSocketPopupModel(page);
   await devtoolsPanel.open();
@@ -64,7 +64,7 @@ test('hovering the sidebar close button displays the close tooltip', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   const closeSocketPopup = new CloseSocketPopupModel(page);
   await devtoolsPanel.open();

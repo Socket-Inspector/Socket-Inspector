@@ -14,7 +14,7 @@ export type TableCloseRow = {
 
 export type TableRowQuery = TableMessage | TableCloseRow;
 
-export class DevtoolsPanelModel {
+export class DevtoolsModel {
   public readonly table: MessageTableModel;
   public readonly detail: MessageDetailModel;
   public readonly composer: MessageComposerModel;

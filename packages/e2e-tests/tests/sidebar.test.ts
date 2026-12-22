@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { DevtoolsPanelModel, type TableMessage } from '../models/devtoolsModel';
+import { DevtoolsModel, type TableMessage } from '../models/devtoolsModel';
 import { SidebarModel } from '../models/sidebarModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
@@ -8,7 +8,7 @@ test('it can select an open socket from the sidebar', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -28,7 +28,7 @@ test('it can select a socket closed by the client from the sidebar', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -48,7 +48,7 @@ test('it can select a socket closed by the server from the sidebar', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -68,7 +68,7 @@ test('it can select a socket closed by the client with a code and no reason', as
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -88,7 +88,7 @@ test('it can select a socket closed by the server with a code and no reason', as
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -108,7 +108,7 @@ test('closing a socket from the client and opening a new one', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -160,7 +160,7 @@ test('closing a socket from the server and opening a new one', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -211,7 +211,7 @@ test('it clears the old connections when host page is refreshed', async ({
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
@@ -233,7 +233,7 @@ test('selecting a message and then switching sockets clears the message selectio
   harness,
   devtoolsPanelUrl,
 }) => {
-  const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
+  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 

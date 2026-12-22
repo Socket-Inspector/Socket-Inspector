@@ -1,10 +1,6 @@
 import { test } from '../fixtures';
-import { DevtoolsModel } from '../models/devtoolsModel';
 
-test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('using the pause function', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 

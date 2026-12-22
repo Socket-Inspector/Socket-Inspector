@@ -1,26 +1,18 @@
 import { test, expect } from '../fixtures';
-import { DevtoolsModel } from '../models/devtoolsModel';
 import type { TableCloseRow } from '../models/messageTableModel';
 import { assertVisible } from '../playwrightHelpers';
 
 test("if page has no websockets, then 'No WebSockets Detected' text displays", async ({
-  page,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
   await expect(devtoolsPanel.sidebar.locators.sidebarHeader).toBeVisible();
   await expect(devtoolsPanel.sidebar.locators.noWebsocketsText).toBeVisible();
 });
 
 test("if page has websockets, but none are selected, then 'Select a WebSocket' text displays", async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -32,10 +24,7 @@ test("if page has websockets, but none are selected, then 'Select a WebSocket' t
   ).toBeVisible();
 });
 
-test('table can capture messages from host page', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('table can capture messages from host page', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -55,13 +44,9 @@ test('table can capture messages from host page', async ({ page, harness, devtoo
 });
 
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -79,13 +64,9 @@ test('if the host page sends multiple messages to the server, then the table sho
 });
 
 test('if the server sends multiple messages to the host page, then the table shows all of them', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -102,10 +83,7 @@ test('if the server sends multiple messages to the host page, then the table sho
   ]);
 });
 
-test('clearing the table messages', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('clearing the table messages', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -127,10 +105,7 @@ test('clearing the table messages', async ({ page, harness, devtoolsPanelUrl }) 
   await assertVisible(devtoolsPanel.detail.locators.noMessagesCapturedText);
 });
 
-test('using the direction dropdown', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('using the direction dropdown', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -164,10 +139,7 @@ test('using the direction dropdown', async ({ page, harness, devtoolsPanelUrl })
   ]);
 });
 
-test('using the searchbox', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('using the searchbox', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -202,13 +174,9 @@ test('using the searchbox', async ({ page, harness, devtoolsPanelUrl }) => {
 });
 
 test('it shows a close row when the client closes with a code and reason', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -225,13 +193,9 @@ test('it shows a close row when the client closes with a code and reason', async
 });
 
 test('it shows a close row when the client closes without a code', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -247,13 +211,9 @@ test('it shows a close row when the client closes without a code', async ({
 });
 
 test('it shows a close row when the server closes with a standard code', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -269,13 +229,9 @@ test('it shows a close row when the server closes with a standard code', async (
 });
 
 test('it adds a close row after the messages when the selected socket closes', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -302,10 +258,7 @@ test('it adds a close row after the messages when the selected socket closes', a
   ]);
 });
 
-test('open sockets have no close row', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('open sockets have no close row', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -321,14 +274,7 @@ test('open sockets have no close row', async ({ page, harness, devtoolsPanelUrl 
   ]);
 });
 
-test('the searchbox matches against the close row text', async ({
-  page,
-  harness,
-  devtoolsPanelUrl,
-}) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('the searchbox matches against the close row text', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -387,14 +333,7 @@ test('the searchbox matches against the close row text', async ({
   ]);
 });
 
-test('the direction dropdown does not hide the close row', async ({
-  page,
-  harness,
-  devtoolsPanelUrl,
-}) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('the direction dropdown does not hide the close row', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -446,10 +385,7 @@ test('the direction dropdown does not hide the close row', async ({
   ]);
 });
 
-test('clearing the table keeps the close row', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('clearing the table keeps the close row', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -470,10 +406,7 @@ test('clearing the table keeps the close row', async ({ page, harness, devtoolsP
   await assertVisible(devtoolsPanel.detail.locators.connectionClosedText);
 });
 
-test('pausing capture does not hide the close row', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('pausing capture does not hide the close row', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -495,13 +428,9 @@ test('pausing capture does not hide the close row', async ({ page, harness, devt
 });
 
 test('a selected socket that closes before any messages shows only the close row', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 

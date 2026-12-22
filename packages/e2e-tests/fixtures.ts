@@ -1,6 +1,7 @@
 import { test as base, chromium, type BrowserContext } from '@playwright/test';
 import path from 'path';
 import { harnessFixture, type Harness } from './harness/harnessFixture';
+import { DevtoolsModel } from './models/devtoolsModel';
 
 const pathToExtension = path.resolve('../extension/.mock_output/chrome-mv3');
 
@@ -8,6 +9,7 @@ export const test = base.extend<{
   context: BrowserContext;
   extensionId: string;
   devtoolsPanelUrl: string;
+  devtoolsPanel: DevtoolsModel;
   harness: Harness;
 }>({
   // oxlint-disable-next-line no-empty-pattern
@@ -36,6 +38,11 @@ export const test = base.extend<{
   devtoolsPanelUrl: async ({ extensionId }, use) => {
     const url = `chrome-extension://${extensionId}/devtools-panel.html`;
     await use(url);
+  },
+  devtoolsPanel: async ({ page, devtoolsPanelUrl }, use) => {
+    const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
+    await devtoolsPanel.open();
+    await use(devtoolsPanel);
   },
   harness: harnessFixture,
 });

@@ -1,16 +1,8 @@
 import { test, expect } from '../fixtures';
-import { DevtoolsModel } from '../models/devtoolsModel';
 import type { TableMessage } from '../models/messageTableModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
-test('it can select an open socket from the sidebar', async ({
-  page,
-  harness,
-  devtoolsPanelUrl,
-}) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it can select an open socket from the sidebar', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -23,13 +15,9 @@ test('it can select an open socket from the sidebar', async ({
 });
 
 test('it can select a socket closed by the client from the sidebar', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -44,13 +32,9 @@ test('it can select a socket closed by the client from the sidebar', async ({
 });
 
 test('it can select a socket closed by the server from the sidebar', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -65,13 +49,9 @@ test('it can select a socket closed by the server from the sidebar', async ({
 });
 
 test('it can select a socket closed by the client with a code and no reason', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -86,13 +66,9 @@ test('it can select a socket closed by the client with a code and no reason', as
 });
 
 test('it can select a socket closed by the server with a code and no reason', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -107,13 +83,9 @@ test('it can select a socket closed by the server with a code and no reason', as
 });
 
 test('closing a socket from the client and opening a new one', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
 
   const initialConnection = hostPage.connection;
@@ -160,13 +132,9 @@ test('closing a socket from the client and opening a new one', async ({
 });
 
 test('closing a socket from the server and opening a new one', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const initialConnection = hostPage.connection;
 
@@ -212,13 +180,9 @@ test('closing a socket from the server and opening a new one', async ({
 });
 
 test('it clears the old connections when host page is refreshed', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const initialConnection = hostPage.connection;
 
@@ -237,13 +201,9 @@ test('it clears the old connections when host page is refreshed', async ({
 });
 
 test('selecting a message and then switching sockets clears the message selection', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const firstConnection = hostPage.connection;
   await firstConnection.client.send('first_ping');

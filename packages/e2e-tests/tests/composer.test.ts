@@ -1,10 +1,6 @@
 import { test } from '../fixtures';
-import { DevtoolsModel } from '../models/devtoolsModel';
 
-test('it can send a message to the server', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it can send a message to the server', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -32,10 +28,7 @@ test('it can send a message to the server', async ({ page, harness, devtoolsPane
   ]);
 });
 
-test('it can send a message to the client', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it can send a message to the client', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -57,13 +50,9 @@ test('it can send a message to the client', async ({ page, harness, devtoolsPane
 });
 
 test('if the client replies to a custom message synchronously in its message listener, then the reply appears after the custom message in the table', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
   await connection.client.replyOnMessage({ when: 'ping', reply: 'pong' });
@@ -85,10 +74,7 @@ test('if the client replies to a custom message synchronously in its message lis
   ]);
 });
 
-test('it shows an error if payload is empty', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it shows an error if payload is empty', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -110,13 +96,9 @@ test('it shows an error if payload is empty', async ({ page, harness, devtoolsPa
 });
 
 test('correcting an empty payload error allows the message to be sent', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -141,13 +123,9 @@ test('correcting an empty payload error allows the message to be sent', async ({
 });
 
 test('it can still send a message when the websocket is paused', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -190,10 +168,7 @@ test('it can still send a message when the websocket is paused', async ({
   ]);
 });
 
-test('it shows an error when sending invalid json', async ({ page, harness, devtoolsPanelUrl }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('it shows an error when sending invalid json', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -212,13 +187,9 @@ test('it shows an error when sending invalid json', async ({ page, harness, devt
 });
 
 test('it shows an error when sending a message on a closed socket', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -242,13 +213,9 @@ test('it shows an error when sending a message on a closed socket', async ({
 });
 
 test('it can copy a JSON message from message detail to the composer', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -281,13 +248,9 @@ test('it can copy a JSON message from message detail to the composer', async ({
 });
 
 test('copying a message to the composer clears any active composer error', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -309,13 +272,9 @@ test('copying a message to the composer clears any active composer error', async
 });
 
 test('it can copy a plain text message from the table context menu to the composer', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -344,13 +303,9 @@ test('it can copy a plain text message from the table context menu to the compos
 });
 
 test('when user switches sockets, composer value is unchanged but errors are cleared', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   const closedConnection = hostPage.connection;
   await closedConnection.client.close();

@@ -1,15 +1,7 @@
 import { test } from '../fixtures';
-import { DevtoolsModel } from '../models/devtoolsModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
-test('the close panel closes both the client and server', async ({
-  page,
-  harness,
-  devtoolsPanelUrl,
-}) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
+test('the close panel closes both the client and server', async ({ harness, devtoolsPanel }) => {
   const hostPage = await harness.openHostPage();
   await devtoolsPanel.focus();
 
@@ -30,13 +22,9 @@ test('the close panel closes both the client and server', async ({
 });
 
 test('the close panel sends the selected close code and reason to the client', async ({
-  page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   await devtoolsPanel.focus();
 
@@ -61,11 +49,8 @@ test('the close panel sends the selected close code and reason to the client', a
 test('hovering the sidebar close button displays the close tooltip', async ({
   page,
   harness,
-  devtoolsPanelUrl,
+  devtoolsPanel,
 }) => {
-  const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  await devtoolsPanel.open();
-
   const hostPage = await harness.openHostPage();
   await devtoolsPanel.focus();
 

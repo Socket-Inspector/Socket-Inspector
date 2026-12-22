@@ -120,7 +120,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
               }
               props.serviceWorkerConnector.sendPacket(packet);
             }}
-          />
+          ></SocketSidebar>
         }
         content={
           selectedSocket && selectedSocketDetails

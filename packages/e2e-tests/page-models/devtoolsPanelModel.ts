@@ -16,6 +16,7 @@ export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class DevtoolsPanelModel {
   public readonly locators;
+  public readonly table: MessageTableModel;
   public readonly composer: MessageComposerModel;
   private readonly page: Page;
   private readonly devtoolsPanelUrl: string;
@@ -24,6 +25,7 @@ export class DevtoolsPanelModel {
     this.page = page;
     this.devtoolsPanelUrl = devtoolsPanelUrl;
     this.locators = this.getStaticLocators();
+    this.table = new MessageTableModel(page);
     this.composer = new MessageComposerModel(page);
   }
 
@@ -35,7 +37,35 @@ export class DevtoolsPanelModel {
     await this.page.bringToFront();
   }
 
-  public async clearTableMessages() {
+  public async copySelectedMessageToComposer() {
+    await this.page.getByRole('button', { name: 'Copy to Message Composer' }).click();
+  }
+
+  private getStaticLocators() {
+    return {
+      noMessagesCapturedText: this.page.getByText('No messages captured', {
+        exact: true,
+      }),
+      connectionClosedText: this.page.getByText('Connection closed', {
+        exact: true,
+      }),
+      selectMessageText: this.page.getByText('Select a message', {
+        exact: true,
+      }),
+    };
+  }
+}
+
+class MessageTableModel {
+  public readonly locators;
+  private readonly page: Page;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.locators = this.getStaticLocators();
+  }
+
+  public async clearMessages() {
     await this.page
       .getByRole('button', {
         name: 'Clear messages from table',
@@ -68,31 +98,25 @@ export class DevtoolsPanelModel {
     await this.enterSearchText('');
   }
 
-  public locateTableMessage({ text, direction }: TableMessage): Locator {
-    return this.locators.messageTableLocator.getByRole('row').filter({
+  public locateMessage({ text, direction }: TableMessage): Locator {
+    return this.locators.tableLocator.getByRole('row').filter({
       hasText: text,
       has: this.page.getByRole('img', { name: direction }),
     });
   }
 
-  public async selectTableMessage(query: TableMessage) {
-    await this.locateTableMessage(query).click();
+  public async selectMessage(query: TableMessage) {
+    await this.locateMessage(query).click();
   }
 
-  public async copySelectedMessageToComposer() {
-    await this.page.getByRole('button', { name: 'Copy to Message Composer' }).click();
-  }
-
-  public async copyTableMessageToComposer(query: TableMessage) {
-    await this.locateTableMessage(query).click({ button: 'right' });
+  public async copyMessageToComposer(query: TableMessage) {
+    await this.locateMessage(query).click({ button: 'right' });
     await this.page.getByRole('menuitem', { name: 'Copy to Message Composer' }).click();
   }
 
   /** Asserts the table shows exactly `queries`, in order. */
-  public async assertTableMessages(queries: Array<TableRowQuery>) {
-    const rowLocators = this.locators.messageTableLocator.locator(
-      'tbody tr:not([aria-hidden="true"])',
-    );
+  public async assertMessages(queries: Array<TableRowQuery>) {
+    const rowLocators = this.locators.tableLocator.locator('tbody tr:not([aria-hidden="true"])');
 
     await expect(rowLocators).toHaveCount(queries.length);
 
@@ -118,26 +142,10 @@ export class DevtoolsPanelModel {
   }
 
   private getStaticLocators() {
+    const table = this.page.getByTestId('message-table');
     return {
-      noMessagesCapturedText: this.page.getByText('No messages captured', {
-        exact: true,
-      }),
-      connectionClosedText: this.page.getByText('Connection closed', {
-        exact: true,
-      }),
-      selectMessageText: this.page.getByText('Select a message', {
-        exact: true,
-      }),
-      messageTableLocator: this.page.getByTestId('message-table'),
-      selectedTableRowsLocator: this.page
-        .getByTestId('message-table')
-        .locator('tbody tr[aria-selected="true"]'),
-      clearAllMessagesLocator: this.page.getByRole('button', {
-        name: 'Clear all messages',
-      }),
-      pauseToggleButton: this.page.getByRole('button', {
-        name: /Pause Message Capture|Resume Message Capture/,
-      }),
+      tableLocator: table,
+      selectedRowsLocator: table.locator('tbody tr[aria-selected="true"]'),
     };
   }
 }

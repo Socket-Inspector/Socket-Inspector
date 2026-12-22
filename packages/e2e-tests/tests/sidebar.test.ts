@@ -9,7 +9,7 @@ test('it can select an open socket from the sidebar', async ({ extension, harnes
   await extension.focus();
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await extension.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
   await extension.table.assertMessages([]);
   await assertVisible(extension.detail.locators.noMessagesCapturedText);
 });
@@ -26,7 +26,7 @@ test('it can select a socket closed by the client from the sidebar', async ({
 
   await extension.focus();
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
-  await extension.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
 test('it can select a socket closed by the server from the sidebar', async ({
@@ -41,7 +41,7 @@ test('it can select a socket closed by the server from the sidebar', async ({
 
   await extension.focus();
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
-  await extension.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
 test('it can select a socket closed by the client with a code and no reason', async ({
@@ -56,7 +56,7 @@ test('it can select a socket closed by the client with a code and no reason', as
 
   await extension.focus();
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
-  await extension.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
 test('it can select a socket closed by the server with a code and no reason', async ({
@@ -71,7 +71,7 @@ test('it can select a socket closed by the server with a code and no reason', as
 
   await extension.focus();
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
-  await extension.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
+  await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
 test('closing a socket from the client and opening a new one', async ({ extension, harness }) => {
@@ -93,7 +93,7 @@ test('closing a socket from the client and opening a new one', async ({ extensio
 
   await initialConnection.client.close();
   await initialConnection.server.expectClosed();
-  await extension.sidebar.assertSidebarSockets([
+  await extension.sidebar.assertSockets([
     { url: initialConnection.url, status: 'Disconnected' },
   ]);
 
@@ -103,7 +103,7 @@ test('closing a socket from the client and opening a new one', async ({ extensio
   await newConnection.server.send('new_pong');
   await newConnection.client.expectMessages(['new_pong']);
 
-  await extension.sidebar.assertSidebarSockets([
+  await extension.sidebar.assertSockets([
     { url: initialConnection.url, status: 'Disconnected' },
     { url: newConnection.url, status: 'Connected' },
   ]);
@@ -138,7 +138,7 @@ test('closing a socket from the server and opening a new one', async ({ extensio
 
   await initialConnection.server.close({ code: 4000, reason: 'server_shutting_down' });
   await initialConnection.client.expectClosed({ code: 4000, reason: 'server_shutting_down' });
-  await extension.sidebar.assertSidebarSockets([
+  await extension.sidebar.assertSockets([
     { url: initialConnection.url, status: 'Disconnected' },
   ]);
 
@@ -148,7 +148,7 @@ test('closing a socket from the server and opening a new one', async ({ extensio
   await newConnection.server.send('new_pong');
   await newConnection.client.expectMessages(['new_pong']);
 
-  await extension.sidebar.assertSidebarSockets([
+  await extension.sidebar.assertSockets([
     { url: initialConnection.url, status: 'Disconnected' },
     { url: newConnection.url, status: 'Connected' },
   ]);
@@ -173,7 +173,7 @@ test('it clears the old connections when host page is refreshed', async ({
   const initialConnection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.assertSidebarSockets([
+  await extension.sidebar.assertSockets([
     { url: initialConnection.url, status: 'Connected' },
   ]);
 
@@ -181,7 +181,7 @@ test('it clears the old connections when host page is refreshed', async ({
   const newConnection = hostPage.connection;
 
   await initialConnection.server.expectClosed();
-  await extension.sidebar.assertSidebarSockets([{ url: newConnection.url, status: 'Connected' }]);
+  await extension.sidebar.assertSockets([{ url: newConnection.url, status: 'Connected' }]);
 });
 
 test('selecting a message and then switching sockets clears the message selection', async ({

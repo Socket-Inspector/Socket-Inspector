@@ -32,7 +32,7 @@ export class SidebarModel {
     await locator.click();
   }
 
-  public async assertSidebarSockets(queries: Array<SidebarSocket>) {
+  public async assertSockets(queries: Array<SidebarSocket>) {
     const linkLocators = this.locators.sidebarNav
       .getByRole('button')
       .filter({ has: this.page.getByRole('img', { name: /Connecting|Connected|Disconnected/ }) });

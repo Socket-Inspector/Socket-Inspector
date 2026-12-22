@@ -6,7 +6,7 @@ export type SidebarSocket = {
   status: 'Connecting' | 'Connected' | 'Disconnected';
 };
 
-export class SidebarPageModel {
+export class SidebarModel {
   public readonly locators;
   private readonly page: Page;
 

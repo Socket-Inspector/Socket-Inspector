@@ -1,10 +1,10 @@
 import { test } from '../fixtures';
 import { DevtoolsPanelModel } from '../page-models/devtoolsPanelModel';
-import { SidebarPageModel } from '../page-models/sidebarPageModel';
+import { SidebarModel } from '../page-models/sidebarPageModel';
 
 test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarPageModel(page);
+  const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();

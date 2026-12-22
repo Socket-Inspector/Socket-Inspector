@@ -2,27 +2,29 @@ import { test, expect } from '../fixtures';
 import type { TableCloseRow } from '../models/messageTableModel';
 import { assertVisible } from '../playwrightHelpers';
 
-test("if page has no websockets, then 'No WebSockets Detected' text displays", async ({ si }) => {
-  await expect(si.sidebar.locators.sidebarHeader).toBeVisible();
-  await expect(si.sidebar.locators.noWebsocketsText).toBeVisible();
+test("if page has no websockets, then 'No WebSockets Detected' text displays", async ({
+  extension,
+}) => {
+  await expect(extension.sidebar.locators.sidebarHeader).toBeVisible();
+  await expect(extension.sidebar.locators.noWebsocketsText).toBeVisible();
 });
 
 test("if page has websockets, but none are selected, then 'Select a WebSocket' text displays", async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await expect(si.sidebar.locators.sidebarHeader).toBeVisible();
-  await expect(si.sidebar.locators.selectWebsocketText).toBeVisible();
+  await extension.focus();
+  await expect(extension.sidebar.locators.sidebarHeader).toBeVisible();
+  await expect(extension.sidebar.locators.selectWebsocketText).toBeVisible();
   await expect(
-    si.sidebar.locateSocketLink({ url: connection.url, status: 'Connected' }),
+    extension.sidebar.locateSocketLink({ url: connection.url, status: 'Connected' }),
   ).toBeVisible();
 });
 
-test('table can capture messages from host page', async ({ si, harness }) => {
+test('table can capture messages from host page', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -31,18 +33,18 @@ test('table can capture messages from host page', async ({ si, harness }) => {
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
-  await assertVisible(si.detail.locators.selectMessageText);
+  await assertVisible(extension.detail.locators.selectMessageText);
 });
 
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
@@ -52,17 +54,17 @@ test('if the host page sends multiple messages to the server, then the table sho
   await connection.client.send('ping 2');
   await connection.server.expectMessages(['ping 1', 'ping 2']);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping 1', direction: 'outgoing' },
     { type: 'message', text: 'ping 2', direction: 'outgoing' },
   ]);
 });
 
 test('if the server sends multiple messages to the host page, then the table shows all of them', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
@@ -72,16 +74,16 @@ test('if the server sends multiple messages to the host page, then the table sho
   await connection.server.send('pong 2');
   await connection.client.expectMessages(['pong 1', 'pong 2']);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'pong 1', direction: 'incoming' },
     { type: 'message', text: 'pong 2', direction: 'incoming' },
   ]);
 });
 
-test('clearing the table messages', async ({ si, harness }) => {
+test('clearing the table messages', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -90,20 +92,20 @@ test('clearing the table messages', async ({ si, harness }) => {
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 
-  await si.table.clearMessages();
-  await si.table.assertMessages([]);
-  await assertVisible(si.detail.locators.noMessagesCapturedText);
+  await extension.table.clearMessages();
+  await extension.table.assertMessages([]);
+  await assertVisible(extension.detail.locators.noMessagesCapturedText);
 });
 
-test('using the direction dropdown', async ({ si, harness }) => {
+test('using the direction dropdown', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -112,28 +114,28 @@ test('using the direction dropdown', async ({ si, harness }) => {
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 
-  await si.table.selectDirectionFilter('Sent');
-  await si.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
+  await extension.table.selectDirectionFilter('Sent');
+  await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 
-  await si.table.selectDirectionFilter('Received');
-  await si.table.assertMessages([{ type: 'message', text: 'pong', direction: 'incoming' }]);
+  await extension.table.selectDirectionFilter('Received');
+  await extension.table.assertMessages([{ type: 'message', text: 'pong', direction: 'incoming' }]);
 
-  await si.table.selectDirectionFilter('All');
-  await si.table.assertMessages([
+  await extension.table.selectDirectionFilter('All');
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 });
 
-test('using the searchbox', async ({ si, harness }) => {
+test('using the searchbox', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -142,29 +144,29 @@ test('using the searchbox', async ({ si, harness }) => {
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 
-  await si.table.enterSearchText('ping');
-  await si.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
+  await extension.table.enterSearchText('ping');
+  await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 
-  await si.table.enterSearchText('pong');
-  await si.table.assertMessages([{ type: 'message', text: 'pong', direction: 'incoming' }]);
+  await extension.table.enterSearchText('pong');
+  await extension.table.assertMessages([{ type: 'message', text: 'pong', direction: 'incoming' }]);
 
-  await si.table.clearSearchText();
-  await si.table.assertMessages([
+  await extension.table.clearSearchText();
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 });
 
 test('it shows a close row when the client closes with a code and reason', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
@@ -173,32 +175,35 @@ test('it shows a close row when the client closes with a code and reason', async
   await connection.client.close({ code: 4001, reason: 'session expired' });
   await connection.server.expectClosed({ code: 4001, reason: 'session expired' });
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 4001 — session expired' },
   ]);
-  await assertVisible(si.detail.locators.connectionClosedText);
+  await assertVisible(extension.detail.locators.connectionClosedText);
 });
 
-test('it shows a close row when the client closes without a code', async ({ si, harness }) => {
+test('it shows a close row when the client closes without a code', async ({
+  extension,
+  harness,
+}) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   await connection.client.close();
   await connection.server.expectClosed();
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
   ]);
 });
 
 test('it shows a close row when the server closes with a standard code', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
@@ -207,30 +212,30 @@ test('it shows a close row when the server closes with a standard code', async (
   await connection.server.close({ code: 1000 });
   await connection.client.expectClosed({ code: 1000, reason: '' });
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1000 Normal Closure' },
   ]);
 });
 
 test('it adds a close row after the messages when the selected socket closes', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping');
   await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
@@ -238,28 +243,28 @@ test('it adds a close row after the messages when the selected socket closes', a
   await connection.server.close({ code: 4000, reason: 'server shutting down' });
   await connection.client.expectClosed({ code: 4000, reason: 'server shutting down' });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
     { type: 'close', text: 'Connection Closed: 4000 — server shutting down' },
   ]);
 });
 
-test('open sockets have no close row', async ({ si, harness }) => {
+test('open sockets have no close row', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await si.table.assertMessages([]);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
 
   await connection.client.send('ping');
   await connection.server.expectMessages(['ping']);
 
-  await si.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
+  await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 });
 
-test('the searchbox matches against the close row text', async ({ si, harness }) => {
+test('the searchbox matches against the close row text', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -270,53 +275,53 @@ test('the searchbox matches against the close row text', async ({ si, harness })
   await connection.server.close({ code: 1000, reason: 'session expired' });
   await connection.client.expectClosed({ code: 1000, reason: 'session expired' });
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = {
     type: 'close',
     text: 'Connection Closed: 1000 Normal Closure — session expired',
   };
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
     closeRow,
   ]);
 
   // matches the "Connection Closed" prefix (case-insensitive)
-  await si.table.enterSearchText('closed');
-  await si.table.assertMessages([closeRow]);
+  await extension.table.enterSearchText('closed');
+  await extension.table.assertMessages([closeRow]);
 
   // matches the close code
-  await si.table.enterSearchText('1000');
-  await si.table.assertMessages([closeRow]);
+  await extension.table.enterSearchText('1000');
+  await extension.table.assertMessages([closeRow]);
 
   // matches the close code label (case-insensitive)
-  await si.table.enterSearchText('normal');
-  await si.table.assertMessages([closeRow]);
+  await extension.table.enterSearchText('normal');
+  await extension.table.assertMessages([closeRow]);
 
   // matches the close reason
-  await si.table.enterSearchText('expired');
-  await si.table.assertMessages([closeRow]);
+  await extension.table.enterSearchText('expired');
+  await extension.table.assertMessages([closeRow]);
 
   // search that only matches a message hides the close row
-  await si.table.enterSearchText('ping');
-  await si.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
+  await extension.table.enterSearchText('ping');
+  await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 
   // search that matches nothing hides every row
-  await si.table.enterSearchText('no match');
-  await si.table.assertMessages([]);
+  await extension.table.enterSearchText('no match');
+  await extension.table.assertMessages([]);
 
-  await si.table.clearSearchText();
-  await si.table.assertMessages([
+  await extension.table.clearSearchText();
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
     closeRow,
   ]);
 });
 
-test('the direction dropdown does not hide the close row', async ({ si, harness }) => {
+test('the direction dropdown does not hide the close row', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -327,101 +332,101 @@ test('the direction dropdown does not hide the close row', async ({ si, harness 
   await connection.server.close({ code: 1000 });
   await connection.client.expectClosed({ code: 1000, reason: '' });
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = { type: 'close', text: 'Connection Closed: 1000 Normal Closure' };
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
     closeRow,
   ]);
 
-  await si.table.selectDirectionFilter('Sent');
-  await si.table.assertMessages([
+  await extension.table.selectDirectionFilter('Sent');
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     closeRow,
   ]);
 
-  await si.table.selectDirectionFilter('Received');
-  await si.table.assertMessages([
+  await extension.table.selectDirectionFilter('Received');
+  await extension.table.assertMessages([
     { type: 'message', text: 'pong', direction: 'incoming' },
     closeRow,
   ]);
 
   // the direction filter and search combine: the close row still needs to match the search
-  await si.table.enterSearchText('pong');
-  await si.table.assertMessages([{ type: 'message', text: 'pong', direction: 'incoming' }]);
+  await extension.table.enterSearchText('pong');
+  await extension.table.assertMessages([{ type: 'message', text: 'pong', direction: 'incoming' }]);
 
-  await si.table.enterSearchText('normal');
-  await si.table.assertMessages([closeRow]);
+  await extension.table.enterSearchText('normal');
+  await extension.table.assertMessages([closeRow]);
 
-  await si.table.clearSearchText();
-  await si.table.selectDirectionFilter('All');
-  await si.table.assertMessages([
+  await extension.table.clearSearchText();
+  await extension.table.selectDirectionFilter('All');
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
     closeRow,
   ]);
 });
 
-test('clearing the table keeps the close row', async ({ si, harness }) => {
+test('clearing the table keeps the close row', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   await connection.client.send('ping');
   await connection.server.close({ code: 1000 });
-  await si.focus();
+  await extension.focus();
 
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = { type: 'close', text: 'Connection Closed: 1000 Normal Closure' };
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     closeRow,
   ]);
 
-  await si.table.clearMessages();
-  await si.table.assertMessages([closeRow]);
-  await assertVisible(si.detail.locators.connectionClosedText);
+  await extension.table.clearMessages();
+  await extension.table.assertMessages([closeRow]);
+  await assertVisible(extension.detail.locators.connectionClosedText);
 });
 
-test('pausing capture does not hide the close row', async ({ si, harness }) => {
+test('pausing capture does not hide the close row', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping');
-  await si.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
+  await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 
-  await si.table.togglePauseCapture();
+  await extension.table.togglePauseCapture();
   await connection.server.close({ code: 1000 });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'close', text: 'Connection Closed: 1000 Normal Closure' },
   ]);
 });
 
 test('a selected socket that closes before any messages shows only the close row', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await si.table.assertMessages([]);
-  await assertVisible(si.detail.locators.noMessagesCapturedText);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
+  await assertVisible(extension.detail.locators.noMessagesCapturedText);
 
   await connection.client.close({ code: 1000 });
 
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1000 Normal Closure' },
   ]);
-  await assertVisible(si.detail.locators.connectionClosedText);
+  await assertVisible(extension.detail.locators.connectionClosedText);
 });

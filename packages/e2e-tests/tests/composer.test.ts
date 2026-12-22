@@ -1,234 +1,251 @@
 import { test } from '../fixtures';
 
-test('it can send a message to the server', async ({ si, harness }) => {
+test('it can send a message to the server', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await si.table.assertMessages([]);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
 
   const toServer = JSON.stringify({ from: 'composer', to: 'server' });
-  await si.composer.selectDestination('Server');
-  await si.composer.selectPayloadType('JSON');
-  await si.composer.enterPayload(toServer);
-  await si.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(toServer);
+  await extension.composer.submitMessage();
 
   await connection.server.expectMessages([toServer]);
   await connection.client.expectMessagesToStay([]);
-  await si.table.assertMessages([{ type: 'message', text: toServer, direction: 'outgoing' }]);
+  await extension.table.assertMessages([
+    { type: 'message', text: toServer, direction: 'outgoing' },
+  ]);
 
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toServer, direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
 });
 
-test('it can send a message to the client', async ({ si, harness }) => {
+test('it can send a message to the client', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await si.table.assertMessages([]);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
-  await si.composer.selectDestination('Client');
-  await si.composer.selectPayloadType('JSON');
-  await si.composer.enterPayload(toClient);
-  await si.composer.submitMessage();
+  await extension.composer.selectDestination('Client');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(toClient);
+  await extension.composer.submitMessage();
 
   await connection.client.expectMessages([toClient]);
   await connection.server.expectMessagesToStay([]);
-  await si.table.assertMessages([{ type: 'message', text: toClient, direction: 'incoming' }]);
+  await extension.table.assertMessages([
+    { type: 'message', text: toClient, direction: 'incoming' },
+  ]);
 });
 
 test('if the client replies to a custom message synchronously in its message listener, then the reply appears after the custom message in the table', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
   await connection.client.replyOnMessage({ when: 'ping', reply: 'pong' });
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await si.table.assertMessages([]);
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.table.assertMessages([]);
 
-  await si.composer.selectDestination('Client');
-  await si.composer.selectPayloadType('Text');
-  await si.composer.enterPayload('ping');
-  await si.composer.submitMessage();
+  await extension.composer.selectDestination('Client');
+  await extension.composer.selectPayloadType('Text');
+  await extension.composer.enterPayload('ping');
+  await extension.composer.submitMessage();
 
   await connection.client.expectMessages(['ping']);
   await connection.server.expectMessages(['pong']);
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'incoming' },
     { type: 'message', text: 'pong', direction: 'outgoing' },
   ]);
 });
 
-test('it shows an error if payload is empty', async ({ si, harness }) => {
+test('it shows an error if payload is empty', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await si.composer.assertNoErrors();
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.composer.assertNoErrors();
 
-  await si.composer.selectDestination('Server');
-  await si.composer.selectPayloadType('JSON');
-  await si.composer.submitMessage();
-  await si.composer.assertError('Payload must not be empty');
-  await si.table.assertMessages([]);
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
+  await extension.table.assertMessages([]);
 
-  await si.composer.selectPayloadType('Text');
-  await si.composer.assertNoErrors();
-  await si.composer.submitMessage();
-  await si.composer.assertError('Payload must not be empty');
-  await si.table.assertMessages([]);
+  await extension.composer.selectPayloadType('Text');
+  await extension.composer.assertNoErrors();
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
+  await extension.table.assertMessages([]);
 });
 
-test('correcting an empty payload error allows the message to be sent', async ({ si, harness }) => {
+test('correcting an empty payload error allows the message to be sent', async ({
+  extension,
+  harness,
+}) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.composer.selectDestination('Client');
-  await si.composer.selectPayloadType('JSON');
-  await si.composer.submitMessage();
-  await si.composer.assertError('Payload must not be empty');
-  await si.table.assertMessages([]);
+  await extension.composer.selectDestination('Client');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
+  await extension.table.assertMessages([]);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
-  await si.composer.enterPayload(toClient);
-  await si.composer.submitMessage();
-  await si.composer.assertNoErrors();
+  await extension.composer.enterPayload(toClient);
+  await extension.composer.submitMessage();
+  await extension.composer.assertNoErrors();
 
   await connection.client.expectMessages([toClient]);
-  await si.table.assertMessages([{ type: 'message', text: toClient, direction: 'incoming' }]);
+  await extension.table.assertMessages([
+    { type: 'message', text: toClient, direction: 'incoming' },
+  ]);
 });
 
-test('it can still send a message when the websocket is paused', async ({ si, harness }) => {
+test('it can still send a message when the websocket is paused', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('baseline ping');
   await connection.server.expectMessages(['baseline ping']);
   await connection.server.send('baseline pong');
   await connection.client.expectMessages(['baseline pong']);
 
-  await si.table.clearMessages();
-  await si.table.assertMessages([]);
-  await si.table.togglePauseCapture();
+  await extension.table.clearMessages();
+  await extension.table.assertMessages([]);
+  await extension.table.togglePauseCapture();
 
   const toServer = JSON.stringify({ from: 'composer', to: 'server' });
-  await si.composer.selectDestination('Server');
-  await si.composer.selectPayloadType('JSON');
-  await si.composer.enterPayload(toServer);
-  await si.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(toServer);
+  await extension.composer.submitMessage();
 
   await connection.server.expectMessages(['baseline ping', toServer]);
-  await si.table.assertMessages([{ type: 'message', text: toServer, direction: 'outgoing' }]);
+  await extension.table.assertMessages([
+    { type: 'message', text: toServer, direction: 'outgoing' },
+  ]);
 
   await connection.server.send('blocked pong');
   await connection.client.expectMessagesToStay(['baseline pong']);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
-  await si.composer.selectDestination('Client');
-  await si.composer.clearPayload();
-  await si.composer.enterPayload(toClient);
-  await si.composer.submitMessage();
+  await extension.composer.selectDestination('Client');
+  await extension.composer.clearPayload();
+  await extension.composer.enterPayload(toClient);
+  await extension.composer.submitMessage();
 
   await connection.client.expectMessages(['baseline pong', toClient]);
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'message', text: toServer, direction: 'outgoing' },
     { type: 'message', text: toClient, direction: 'incoming' },
   ]);
 });
 
-test('it shows an error when sending invalid json', async ({ si, harness }) => {
+test('it shows an error when sending invalid json', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
-  await si.composer.assertNoErrors();
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.composer.assertNoErrors();
 
-  await si.composer.selectDestination('Server');
-  await si.composer.selectPayloadType('JSON');
-  await si.composer.enterPayload('{from:composer"');
-  await si.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload('{from:composer"');
+  await extension.composer.submitMessage();
 
-  await si.composer.assertError('Payload must be valid JSON');
+  await extension.composer.assertError('Payload must be valid JSON');
   await connection.server.expectMessagesToStay([]);
-  await si.table.assertMessages([]);
+  await extension.table.assertMessages([]);
 });
 
-test('it shows an error when sending a message on a closed socket', async ({ si, harness }) => {
+test('it shows an error when sending a message on a closed socket', async ({
+  extension,
+  harness,
+}) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   await connection.client.close();
   await connection.server.expectClosed();
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
-  await si.composer.assertNoErrors();
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.composer.assertNoErrors();
 
-  await si.composer.selectDestination('Server');
-  await si.composer.selectPayloadType('JSON');
-  await si.composer.enterPayload(JSON.stringify({ from: 'composer', to: 'server' }));
-  await si.composer.submitMessage();
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
+  await extension.composer.enterPayload(JSON.stringify({ from: 'composer', to: 'server' }));
+  await extension.composer.submitMessage();
 
-  await si.composer.assertError('Cannot send a message on a closed socket');
+  await extension.composer.assertError('Cannot send a message on a closed socket');
   await connection.server.expectMessagesToStay([]);
-  await si.table.assertMessages([
+  await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
   ]);
 });
 
-test('it can copy a JSON message from message detail to the composer', async ({ si, harness }) => {
+test('it can copy a JSON message from message detail to the composer', async ({
+  extension,
+  harness,
+}) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   const jsonMessage = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(jsonMessage);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.composer.selectPayloadType('Text');
+  await extension.composer.selectPayloadType('Text');
 
-  await si.table.selectMessage({
+  await extension.table.selectMessage({
     type: 'message',
     text: jsonMessage,
     direction: 'outgoing',
   });
-  await si.detail.copyToComposer();
+  await extension.detail.copyToComposer();
 
-  await si.composer.assertDestination('Server');
-  await si.composer.assertPayloadType('JSON');
-  await si.composer.assertPayload(jsonMessage);
+  await extension.composer.assertDestination('Server');
+  await extension.composer.assertPayloadType('JSON');
+  await extension.composer.assertPayload(jsonMessage);
 
   // Editing the composer and copying the same message again restores the copied value
-  await si.composer.enterPayload('edited');
-  await si.detail.copyToComposer();
-  await si.composer.assertPayload(jsonMessage);
+  await extension.composer.enterPayload('edited');
+  await extension.detail.copyToComposer();
+  await extension.composer.assertPayload(jsonMessage);
 
-  await si.composer.submitMessage();
+  await extension.composer.submitMessage();
   await connection.server.expectMessages([jsonMessage, jsonMessage]);
 });
 
 test('copying a message to the composer clears any active composer error', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
@@ -237,22 +254,22 @@ test('copying a message to the composer clears any active composer error', async
   const message = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(message);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.composer.submitMessage();
-  await si.composer.assertError('Payload must not be empty');
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Payload must not be empty');
 
-  await si.table.copyMessageToComposer({
+  await extension.table.copyMessageToComposer({
     type: 'message',
     text: message,
     direction: 'outgoing',
   });
-  await si.composer.assertNoErrors();
+  await extension.composer.assertNoErrors();
 });
 
 test('it can copy a plain text message from the table context menu to the composer', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
@@ -261,29 +278,29 @@ test('it can copy a plain text message from the table context menu to the compos
   const textMessage = 'plain text from server';
   await connection.server.send(textMessage);
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
-  await si.composer.selectDestination('Server');
-  await si.composer.selectPayloadType('JSON');
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('JSON');
 
-  await si.table.copyMessageToComposer({
+  await extension.table.copyMessageToComposer({
     type: 'message',
     text: textMessage,
     direction: 'incoming',
   });
 
-  await si.composer.assertNoErrors();
-  await si.composer.assertDestination('Client');
-  await si.composer.assertPayloadType('Text');
-  await si.composer.assertPayload(textMessage);
+  await extension.composer.assertNoErrors();
+  await extension.composer.assertDestination('Client');
+  await extension.composer.assertPayloadType('Text');
+  await extension.composer.assertPayload(textMessage);
 
-  await si.composer.submitMessage();
+  await extension.composer.submitMessage();
   await connection.client.expectMessages([textMessage, textMessage]);
 });
 
 test('when user switches sockets, composer value is unchanged but errors are cleared', async ({
-  si,
+  extension,
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
@@ -292,33 +309,33 @@ test('when user switches sockets, composer value is unchanged but errors are cle
 
   const openConnection = await hostPage.addConnection();
 
-  await si.focus();
-  await si.sidebar.clickSocketLink({
+  await extension.focus();
+  await extension.sidebar.clickSocketLink({
     url: closedConnection.url,
     status: 'Disconnected',
   });
 
   const payload = 'keep this payload';
-  await si.composer.selectDestination('Server');
-  await si.composer.selectPayloadType('Text');
-  await si.composer.enterPayload(payload);
-  await si.composer.submitMessage();
-  await si.composer.assertError('Cannot send a message on a closed socket');
+  await extension.composer.selectDestination('Server');
+  await extension.composer.selectPayloadType('Text');
+  await extension.composer.enterPayload(payload);
+  await extension.composer.submitMessage();
+  await extension.composer.assertError('Cannot send a message on a closed socket');
 
   // Clicking the already-selected socket keeps the active error
-  await si.sidebar.clickSocketLink({
+  await extension.sidebar.clickSocketLink({
     url: closedConnection.url,
     status: 'Disconnected',
   });
-  await si.composer.assertError('Cannot send a message on a closed socket');
+  await extension.composer.assertError('Cannot send a message on a closed socket');
 
   // Switching to a different socket clears the error while preserving composer values
-  await si.sidebar.clickSocketLink({ url: openConnection.url, status: 'Connected' });
-  await si.composer.assertNoErrors();
-  await si.composer.assertDestination('Server');
-  await si.composer.assertPayloadType('Text');
-  await si.composer.assertPayload(payload);
+  await extension.sidebar.clickSocketLink({ url: openConnection.url, status: 'Connected' });
+  await extension.composer.assertNoErrors();
+  await extension.composer.assertDestination('Server');
+  await extension.composer.assertPayloadType('Text');
+  await extension.composer.assertPayload(payload);
 
-  await si.composer.submitMessage();
+  await extension.composer.submitMessage();
   await openConnection.server.expectMessages([payload]);
 });

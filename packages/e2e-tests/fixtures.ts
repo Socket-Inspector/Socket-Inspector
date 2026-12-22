@@ -9,7 +9,7 @@ export const test = base.extend<{
   context: BrowserContext;
   extensionId: string;
   devtoolsPanelUrl: string;
-  si: DevtoolsModel;
+  extension: DevtoolsModel;
   harness: Harness;
 }>({
   // oxlint-disable-next-line no-empty-pattern
@@ -39,10 +39,10 @@ export const test = base.extend<{
     const url = `chrome-extension://${extensionId}/devtools-panel.html`;
     await use(url);
   },
-  si: async ({ page, devtoolsPanelUrl }, use) => {
-    const si = new DevtoolsModel(page, devtoolsPanelUrl);
-    await si.open();
-    await use(si);
+  extension: async ({ page, devtoolsPanelUrl }, use) => {
+    const extension = new DevtoolsModel(page, devtoolsPanelUrl);
+    await extension.open();
+    await use(extension);
   },
   harness: harnessFixture,
 });

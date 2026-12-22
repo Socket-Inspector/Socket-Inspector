@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect } from '../fixtures';
 
-export class CloseSocketPopupModel {
+export class CloseSocketModel {
   public readonly locators;
   
   private readonly page: Page;

@@ -1,6 +1,6 @@
 import { test } from '../fixtures';
 import { DevtoolsModel } from '../models/devtoolsModel';
-import { CloseSocketPopupModel } from '../models/closeSocketPopupModel';
+import { CloseSocketModel } from '../models/closeSocketModel';
 import { SidebarModel } from '../models/sidebarModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
@@ -11,7 +11,7 @@ test('the close panel closes both the client and server', async ({
 }) => {
   const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
-  const closeSocketPopup = new CloseSocketPopupModel(page);
+  const closeSocket = new CloseSocketModel(page);
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
@@ -22,9 +22,9 @@ test('the close panel closes both the client and server', async ({
   await sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
 
   await sidebar.clickSocketCloseButton(connection.url);
-  await assertVisible(closeSocketPopup.locators.header);
+  await assertVisible(closeSocket.locators.header);
   await sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
-  await closeSocketPopup.locators.submitButton.click();
+  await closeSocket.locators.submitButton.click();
 
   await connection.client.expectClosed({ code: 1000, reason: '' });
   await connection.server.expectClosed({ code: 1000, reason: '' });
@@ -38,7 +38,7 @@ test('the close panel sends the selected close code and reason to the client', a
 }) => {
   const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
-  const closeSocketPopup = new CloseSocketPopupModel(page);
+  const closeSocket = new CloseSocketModel(page);
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
@@ -49,10 +49,10 @@ test('the close panel sends the selected close code and reason to the client', a
   await sidebar.assertSidebarSockets([{ url: connection.url, status: 'Connected' }]);
 
   await sidebar.clickSocketCloseButton(connection.url);
-  await assertVisible(closeSocketPopup.locators.header);
-  await closeSocketPopup.selectCloseCode('1008');
-  await closeSocketPopup.enterCloseReason('Session ended');
-  await closeSocketPopup.locators.submitButton.click();
+  await assertVisible(closeSocket.locators.header);
+  await closeSocket.selectCloseCode('1008');
+  await closeSocket.enterCloseReason('Session ended');
+  await closeSocket.locators.submitButton.click();
 
   await connection.client.expectClosed({ code: 1008, reason: 'Session ended' });
   // The browser can't send 1008 from the client side, so the server only needs to see a close.
@@ -67,7 +67,7 @@ test('hovering the sidebar close button displays the close tooltip', async ({
 }) => {
   const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarModel(page);
-  const closeSocketPopup = new CloseSocketPopupModel(page);
+  const closeSocket = new CloseSocketModel(page);
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
@@ -89,5 +89,5 @@ test('hovering the sidebar close button displays the close tooltip', async ({
 
   await sidebar.clickSocketCloseButton(connection.url);
   await assertNotVisible(sidebar.locators.closeConnectionTooltip);
-  await assertVisible(closeSocketPopup.locators.header);
+  await assertVisible(closeSocket.locators.header);
 });

@@ -1,6 +1,5 @@
 import { test, expect } from '../fixtures';
 import type { TableCloseRow } from '../models/messageTableModel';
-import { assertVisible } from '../playwrightHelpers';
 
 test("if page has no websockets, then 'No WebSockets Detected' text displays", async ({
   extension,
@@ -34,13 +33,13 @@ test('table can capture messages from host page', async ({ extension, harness })
   await connection.client.expectMessages(['pong']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
-  await assertVisible(extension.detail.selectMessageText);
+  await expect(extension.detail.selectMessageText).toBeVisible();
 });
 
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
@@ -55,7 +54,7 @@ test('if the host page sends multiple messages to the server, then the table sho
   await connection.server.expectMessages(['ping 1', 'ping 2']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.table.assertMessages([
     { type: 'message', text: 'ping 1', direction: 'outgoing' },
@@ -75,7 +74,7 @@ test('if the server sends multiple messages to the host page, then the table sho
   await connection.client.expectMessages(['pong 1', 'pong 2']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.table.assertMessages([
     { type: 'message', text: 'pong 1', direction: 'incoming' },
@@ -93,7 +92,7 @@ test('clearing the table messages', async ({ extension, harness }) => {
   await connection.client.expectMessages(['pong']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
@@ -102,7 +101,7 @@ test('clearing the table messages', async ({ extension, harness }) => {
 
   await extension.table.clearMessages();
   await extension.table.assertMessages([]);
-  await assertVisible(extension.detail.noMessagesCapturedText);
+  await expect(extension.detail.noMessagesCapturedText).toBeVisible();
 });
 
 test('using the direction dropdown', async ({ extension, harness }) => {
@@ -115,7 +114,7 @@ test('using the direction dropdown', async ({ extension, harness }) => {
   await connection.client.expectMessages(['pong']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
@@ -145,7 +144,7 @@ test('using the searchbox', async ({ extension, harness }) => {
   await connection.client.expectMessages(['pong']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
@@ -176,12 +175,12 @@ test('it shows a close row when the client closes with a code and reason', async
   await connection.server.expectClosed({ code: 4001, reason: 'session expired' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
 
   await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 4001 — session expired' },
   ]);
-  await assertVisible(extension.detail.connectionClosedText);
+  await expect(extension.detail.connectionClosedText).toBeVisible();
 });
 
 test('it shows a close row when the client closes without a code', async ({
@@ -195,7 +194,7 @@ test('it shows a close row when the client closes without a code', async ({
   await connection.server.expectClosed();
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
 
   await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
@@ -213,7 +212,7 @@ test('it shows a close row when the server closes with a standard code', async (
   await connection.client.expectClosed({ code: 1000, reason: '' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
 
   await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1000 Normal Closure' },
@@ -228,7 +227,7 @@ test('it adds a close row after the messages when the selected socket closes', a
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping');
   await connection.server.expectMessages(['ping']);
@@ -255,7 +254,7 @@ test('open sockets have no close row', async ({ extension, harness }) => {
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.table.assertMessages([]);
 
   await connection.client.send('ping');
@@ -276,7 +275,7 @@ test('the searchbox matches against the close row text', async ({ extension, har
   await connection.client.expectClosed({ code: 1000, reason: 'session expired' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = {
     type: 'close',
@@ -333,7 +332,7 @@ test('the direction dropdown does not hide the close row', async ({ extension, h
   await connection.client.expectClosed({ code: 1000, reason: '' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = { type: 'close', text: 'Connection Closed: 1000 Normal Closure' };
 
@@ -379,7 +378,7 @@ test('clearing the table keeps the close row', async ({ extension, harness }) =>
   await connection.server.close({ code: 1000 });
   await extension.focus();
 
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = { type: 'close', text: 'Connection Closed: 1000 Normal Closure' };
   await extension.table.assertMessages([
@@ -389,7 +388,7 @@ test('clearing the table keeps the close row', async ({ extension, harness }) =>
 
   await extension.table.clearMessages();
   await extension.table.assertMessages([closeRow]);
-  await assertVisible(extension.detail.connectionClosedText);
+  await expect(extension.detail.connectionClosedText).toBeVisible();
 });
 
 test('pausing capture does not hide the close row', async ({ extension, harness }) => {
@@ -397,7 +396,7 @@ test('pausing capture does not hide the close row', async ({ extension, harness 
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping');
   await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
@@ -419,14 +418,14 @@ test('a selected socket that closes before any messages shows only the close row
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.table.assertMessages([]);
-  await assertVisible(extension.detail.noMessagesCapturedText);
+  await expect(extension.detail.noMessagesCapturedText).toBeVisible();
 
   await connection.client.close({ code: 1000 });
 
   await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1000 Normal Closure' },
   ]);
-  await assertVisible(extension.detail.connectionClosedText);
+  await expect(extension.detail.connectionClosedText).toBeVisible();
 });

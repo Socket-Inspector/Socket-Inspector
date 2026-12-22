@@ -5,7 +5,7 @@ test('it can send a message to the server', async ({ extension, harness }) => {
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.table.assertMessages([]);
 
   const toServer = JSON.stringify({ from: 'composer', to: 'server' });
@@ -33,7 +33,7 @@ test('it can send a message to the client', async ({ extension, harness }) => {
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.table.assertMessages([]);
 
   const toClient = JSON.stringify({ from: 'composer', to: 'client' });
@@ -58,7 +58,7 @@ test('if the client replies to a custom message synchronously in its message lis
   await connection.client.replyOnMessage({ when: 'ping', reply: 'pong' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.table.assertMessages([]);
 
   await extension.composer.selectDestination('Client');
@@ -79,7 +79,7 @@ test('it shows an error if payload is empty', async ({ extension, harness }) => 
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.composer.assertNoErrors();
 
   await extension.composer.selectDestination('Server');
@@ -103,7 +103,7 @@ test('correcting an empty payload error allows the message to be sent', async ({
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.composer.selectDestination('Client');
   await extension.composer.selectPayloadType('JSON');
@@ -127,7 +127,7 @@ test('it can still send a message when the websocket is paused', async ({ extens
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('baseline ping');
   await connection.server.expectMessages(['baseline ping']);
@@ -170,7 +170,7 @@ test('it shows an error when sending invalid json', async ({ extension, harness 
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.composer.assertNoErrors();
 
   await extension.composer.selectDestination('Server');
@@ -194,7 +194,7 @@ test('it shows an error when sending a message on a closed socket', async ({
   await connection.server.expectClosed();
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
   await extension.composer.assertNoErrors();
 
   await extension.composer.selectDestination('Server');
@@ -220,7 +220,7 @@ test('it can copy a JSON message from message detail to the composer', async ({
   await connection.client.send(jsonMessage);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.composer.selectPayloadType('Text');
 
@@ -255,7 +255,7 @@ test('copying a message to the composer clears any active composer error', async
   await connection.client.send(message);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.composer.submitMessage();
   await extension.composer.assertError('Payload must not be empty');
@@ -279,7 +279,7 @@ test('it can copy a plain text message from the table context menu to the compos
   await connection.server.send(textMessage);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await extension.composer.selectDestination('Server');
   await extension.composer.selectPayloadType('JSON');
@@ -310,7 +310,7 @@ test('when user switches sockets, composer value is unchanged but errors are cle
   const openConnection = await hostPage.addConnection();
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({
+  await extension.sidebar.selectSocket({
     url: closedConnection.url,
     status: 'Disconnected',
   });
@@ -323,14 +323,14 @@ test('when user switches sockets, composer value is unchanged but errors are cle
   await extension.composer.assertError('Cannot send a message on a closed socket');
 
   // Clicking the already-selected socket keeps the active error
-  await extension.sidebar.clickSocketLink({
+  await extension.sidebar.selectSocket({
     url: closedConnection.url,
     status: 'Disconnected',
   });
   await extension.composer.assertError('Cannot send a message on a closed socket');
 
   // Switching to a different socket clears the error while preserving composer values
-  await extension.sidebar.clickSocketLink({ url: openConnection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: openConnection.url, status: 'Connected' });
   await extension.composer.assertNoErrors();
   await extension.composer.assertDestination('Server');
   await extension.composer.assertPayloadType('Text');

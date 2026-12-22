@@ -3,7 +3,7 @@ import { expect } from '../fixtures';
 
 export class CloseSocketModel {
   public readonly locators;
-  
+
   private readonly page: Page;
 
   constructor(page: Page) {

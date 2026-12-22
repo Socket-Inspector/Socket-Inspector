@@ -1,17 +1,15 @@
 import { test } from '../fixtures';
 import { DevtoolsModel } from '../models/devtoolsModel';
-import { SidebarModel } from '../models/sidebarModel';
 
 test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsModel(page, devtoolsPanelUrl);
-  const sidebar = new SidebarModel(page);
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
   await devtoolsPanel.focus();
-  await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await devtoolsPanel.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping 1');
   await connection.server.expectMessages(['ping 1']);

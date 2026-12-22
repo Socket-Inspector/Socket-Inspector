@@ -8,7 +8,7 @@ export type SidebarSocket = {
 
 export class SidebarModel {
   public readonly locators;
-  
+
   private readonly page: Page;
 
   constructor(page: Page) {

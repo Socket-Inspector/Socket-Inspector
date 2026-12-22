@@ -16,6 +16,7 @@ export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class DevtoolsPanelModel {
   public readonly locators;
+  public readonly composer: MessageComposerModel;
   private readonly page: Page;
   private readonly devtoolsPanelUrl: string;
 
@@ -23,6 +24,7 @@ export class DevtoolsPanelModel {
     this.page = page;
     this.devtoolsPanelUrl = devtoolsPanelUrl;
     this.locators = this.getStaticLocators();
+    this.composer = new MessageComposerModel(page);
   }
 
   public async loadDevtoolsPanel() {
@@ -115,54 +117,6 @@ export class DevtoolsPanelModel {
     }
   }
 
-  public async selectComposerDestination(destination: 'Client' | 'Server') {
-    await this.page.getByRole('radio', { name: destination }).click();
-  }
-
-  public async assertComposerDestination(destination: 'Client' | 'Server') {
-    await expect(this.page.getByRole('radio', { name: destination })).toBeChecked();
-  }
-
-  public async selectComposerPayloadType(payloadType: 'JSON' | 'Text') {
-    await this.page.getByRole('radio', { name: payloadType }).click();
-  }
-
-  public async assertComposerPayloadType(payloadType: 'JSON' | 'Text') {
-    await expect(this.page.getByRole('radio', { name: payloadType })).toBeChecked();
-  }
-
-  public async enterComposerPayload(payload: string) {
-    const editor = this.page.getByRole('code').nth(0);
-    await editor.click();
-    await this.page.keyboard.press('ControlOrMeta+KeyA');
-    await this.page.keyboard.type(payload);
-  }
-
-  public async assertComposerPayload(expectedPayload: string) {
-    const viewLines = this.page.getByRole('code').nth(0).locator('.view-lines');
-    await expect(viewLines).toHaveText(expectedPayload);
-  }
-
-  public async clearComposerPayload() {
-    await this.enterComposerPayload('');
-  }
-
-  public async submitComposerMessage() {
-    await this.page.getByRole('button', { name: 'Send Message' }).click();
-  }
-
-  public async assertComposerError(errorText: string) {
-    await expect(
-      this.locators.composerErrorLocator.filter({
-        hasText: errorText,
-      }),
-    ).toBeVisible();
-  }
-
-  public async assertNoComposerErrors() {
-    await expect(this.locators.composerErrorLocator).toHaveText('');
-  }
-
   private getStaticLocators() {
     return {
       noMessagesCapturedText: this.page.getByText('No messages captured', {
@@ -174,9 +128,6 @@ export class DevtoolsPanelModel {
       selectMessageText: this.page.getByText('Select a message', {
         exact: true,
       }),
-      messageComposerHeader: this.page.getByRole('heading', {
-        name: 'Compose Message',
-      }),
       messageTableLocator: this.page.getByTestId('message-table'),
       selectedTableRowsLocator: this.page
         .getByTestId('message-table')
@@ -187,7 +138,73 @@ export class DevtoolsPanelModel {
       pauseToggleButton: this.page.getByRole('button', {
         name: /Pause Message Capture|Resume Message Capture/,
       }),
-      composerErrorLocator: this.page.locator('#composer-error'),
+    };
+  }
+}
+
+class MessageComposerModel {
+  public readonly locators;
+  private readonly page: Page;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.locators = this.getStaticLocators();
+  }
+
+  public async selectDestination(destination: 'Client' | 'Server') {
+    await this.page.getByRole('radio', { name: destination }).click();
+  }
+
+  public async assertDestination(destination: 'Client' | 'Server') {
+    await expect(this.page.getByRole('radio', { name: destination })).toBeChecked();
+  }
+
+  public async selectPayloadType(payloadType: 'JSON' | 'Text') {
+    await this.page.getByRole('radio', { name: payloadType }).click();
+  }
+
+  public async assertPayloadType(payloadType: 'JSON' | 'Text') {
+    await expect(this.page.getByRole('radio', { name: payloadType })).toBeChecked();
+  }
+
+  public async enterPayload(payload: string) {
+    const editor = this.page.getByRole('code').nth(0);
+    await editor.click();
+    await this.page.keyboard.press('ControlOrMeta+KeyA');
+    await this.page.keyboard.type(payload);
+  }
+
+  public async assertPayload(expectedPayload: string) {
+    const viewLines = this.page.getByRole('code').nth(0).locator('.view-lines');
+    await expect(viewLines).toHaveText(expectedPayload);
+  }
+
+  public async clearPayload() {
+    await this.enterPayload('');
+  }
+
+  public async submitMessage() {
+    await this.page.getByRole('button', { name: 'Send Message' }).click();
+  }
+
+  public async assertError(errorText: string) {
+    await expect(
+      this.locators.errorLocator.filter({
+        hasText: errorText,
+      }),
+    ).toBeVisible();
+  }
+
+  public async assertNoErrors() {
+    await expect(this.locators.errorLocator).toHaveText('');
+  }
+
+  private getStaticLocators() {
+    return {
+      header: this.page.getByRole('heading', {
+        name: 'Compose Message',
+      }),
+      errorLocator: this.page.locator('#composer-error'),
     };
   }
 }

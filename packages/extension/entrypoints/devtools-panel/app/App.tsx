@@ -160,7 +160,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                         prev ? { ...prev, unseenCustomMessageId: undefined } : prev,
                       );
                     }}
-                  />
+                  ></MessageTable>
                 ),
                 middle: (
                   <MessageDetail
@@ -168,7 +168,7 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                     socketHasMessages={selectedSocketMessages.length > 0}
                     selectedMessage={selectedMessage}
                     onCopyToComposer={copyMessageToComposer}
-                  />
+                  ></MessageDetail>
                 ),
                 rightOrBottom: (
                   <MessageComposer
@@ -187,12 +187,12 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                         },
                       });
                     }}
-                  />
+                  ></MessageComposer>
                 ),
               }
             : {
                 layout: 'single-pane',
-                pane: <EmptySocketSelection hasSockets={sockets.length > 0} />,
+                pane: <EmptySocketSelection hasSockets={sockets.length > 0}></EmptySocketSelection>,
               }
         }
       ></AppLayout>

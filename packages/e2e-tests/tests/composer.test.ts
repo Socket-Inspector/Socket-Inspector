@@ -5,7 +5,7 @@ import { SidebarPageModel } from '../page-models/sidebarPageModel';
 test('it can send a message to the server', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -37,7 +37,7 @@ test('it can send a message to the server', async ({ page, harness, devtoolsPane
 test('it can send a message to the client', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -66,7 +66,7 @@ test('if the client replies to a custom message synchronously in its message lis
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -92,7 +92,7 @@ test('if the client replies to a custom message synchronously in its message lis
 test('it shows an error if payload is empty', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -121,7 +121,7 @@ test('correcting an empty payload error allows the message to be sent', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -153,7 +153,7 @@ test('it can still send a message when the websocket is paused', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -200,7 +200,7 @@ test('it can still send a message when the websocket is paused', async ({
 test('it shows an error when sending invalid json', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -226,7 +226,7 @@ test('it shows an error when sending a message on a closed socket', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -257,7 +257,7 @@ test('it can copy a JSON message from message detail to the composer', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -297,7 +297,7 @@ test('copying a message to the composer clears any active composer error', async
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -326,7 +326,7 @@ test('it can copy a plain text message from the table context menu to the compos
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -362,7 +362,7 @@ test('when user switches sockets, composer value is unchanged but errors are cle
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const closedConnection = hostPage.connection;

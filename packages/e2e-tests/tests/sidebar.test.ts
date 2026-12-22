@@ -10,7 +10,7 @@ test('it can select an open socket from the sidebar', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -30,7 +30,7 @@ test('it can select a socket closed by the client from the sidebar', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -50,7 +50,7 @@ test('it can select a socket closed by the server from the sidebar', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -70,7 +70,7 @@ test('it can select a socket closed by the client with a code and no reason', as
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -90,7 +90,7 @@ test('it can select a socket closed by the server with a code and no reason', as
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -110,7 +110,7 @@ test('closing a socket from the client and opening a new one', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
 
@@ -162,7 +162,7 @@ test('closing a socket from the server and opening a new one', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const initialConnection = hostPage.connection;
@@ -213,7 +213,7 @@ test('it clears the old connections when host page is refreshed', async ({
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const initialConnection = hostPage.connection;
@@ -235,7 +235,7 @@ test('selecting a message and then switching sockets clears the message selectio
 }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);
   const sidebar = new SidebarPageModel(page);
-  await devtoolsPanel.loadDevtoolsPanel();
+  await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
   const firstConnection = hostPage.connection;

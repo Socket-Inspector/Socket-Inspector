@@ -29,7 +29,7 @@ export class DevtoolsPanelModel {
     this.composer = new MessageComposerModel(page);
   }
 
-  public async loadDevtoolsPanel() {
+  public async open() {
     await this.page.goto(this.devtoolsPanelUrl);
   }
 

@@ -9,7 +9,6 @@ import {
   TableRow,
 } from '@socket-inspector/shadcn/Table';
 import type { SocketCloseDetails, SocketDetails, SocketMessage } from '@/domain/socket';
-import { Badge } from '@socket-inspector/shadcn/Badge';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   ContextMenu,
@@ -22,6 +21,7 @@ import { MessageDirectionIcon } from './MessageDirectionIcon';
 import { copyToClipboard } from '@/utils/helpers';
 import { messageTableCloseCodeItems } from './messageTableCloseCodes';
 import { MessageTableCloseRow } from './MessageTableCloseRow';
+import { CustomMessageBadge } from './CustomMessageBadge';
 
 export type MessageTableProps = {
   socket: SocketDetails;
@@ -310,12 +310,7 @@ export function MessageTable({
                             direction={message.endpoints.destination === 'server' ? 'up' : 'down'}
                           ></MessageDirectionIcon>
                           {message.endpoints.source === 'chrome_extension' && (
-                            <Badge
-                              variant="outline"
-                              className="h-[15px] border-orange-500 bg-orange-50 text-orange-700 dark:border-orange-600 dark:bg-orange-950 dark:text-orange-300"
-                            >
-                              Custom
-                            </Badge>
+                            <CustomMessageBadge />
                           )}
                           <span
                             className="min-w-0 flex-1 truncate"

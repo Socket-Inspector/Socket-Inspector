@@ -5,7 +5,7 @@ test('using the pause function', async ({ extension, harness }) => {
   const connection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping 1');
   await connection.server.expectMessages(['ping 1']);

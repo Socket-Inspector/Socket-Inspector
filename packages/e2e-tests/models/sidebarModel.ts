@@ -46,7 +46,7 @@ export class SidebarModel {
       .nth(index);
   }
 
-  public async clickSocketLink(socket: SidebarSocket, index: number = 0) {
+  public async selectSocket(socket: SidebarSocket, index: number = 0) {
     const locator = this.locateSocketLink(socket, index);
     await locator.click();
   }

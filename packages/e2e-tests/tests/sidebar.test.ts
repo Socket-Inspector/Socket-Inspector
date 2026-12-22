@@ -5,7 +5,7 @@ test('it can select an open socket from the sidebar', async ({ extension, harnes
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
   await extension.table.assertMessages([]);
   await expect(extension.detail.noMessagesCapturedText).toBeVisible();
@@ -22,7 +22,7 @@ test('it can select a socket closed by the client from the sidebar', async ({
   await connection.server.expectClosed();
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
@@ -37,7 +37,7 @@ test('it can select a socket closed by the server from the sidebar', async ({
   await connection.client.expectClosed({ code: 4000, reason: 'server shutting down' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
@@ -52,7 +52,7 @@ test('it can select a socket closed by the client with a code and no reason', as
   await connection.server.expectClosed({ code: 4000, reason: '' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
@@ -67,7 +67,7 @@ test('it can select a socket closed by the server with a code and no reason', as
   await connection.client.expectClosed({ code: 4000, reason: '' });
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
@@ -81,7 +81,7 @@ test('closing a socket from the client and opening a new one', async ({ extensio
   await initialConnection.client.expectMessages(['old_pong']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: initialConnection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: initialConnection.url, status: 'Connected' });
   await extension.table.assertMessages([
     { type: 'message', text: 'old_ping', direction: 'outgoing' },
     { type: 'message', text: 'old_pong', direction: 'incoming' },
@@ -107,7 +107,7 @@ test('closing a socket from the client and opening a new one', async ({ extensio
     { type: 'close', text: 'Connection Closed: 1005 No Status Received' },
   ]);
 
-  await extension.sidebar.clickSocketLink({ url: newConnection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: newConnection.url, status: 'Connected' });
   await extension.table.assertMessages([
     { type: 'message', text: 'new_ping', direction: 'outgoing' },
     { type: 'message', text: 'new_pong', direction: 'incoming' },
@@ -124,7 +124,7 @@ test('closing a socket from the server and opening a new one', async ({ extensio
   await initialConnection.client.expectMessages(['old_pong']);
 
   await extension.focus();
-  await extension.sidebar.clickSocketLink({ url: initialConnection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: initialConnection.url, status: 'Connected' });
   await extension.table.assertMessages([
     { type: 'message', text: 'old_ping', direction: 'outgoing' },
     { type: 'message', text: 'old_pong', direction: 'incoming' },
@@ -150,7 +150,7 @@ test('closing a socket from the server and opening a new one', async ({ extensio
     { type: 'close', text: 'Connection Closed: 4000 — server_shutting_down' },
   ]);
 
-  await extension.sidebar.clickSocketLink({ url: newConnection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: newConnection.url, status: 'Connected' });
   await extension.table.assertMessages([
     { type: 'message', text: 'new_ping', direction: 'outgoing' },
     { type: 'message', text: 'new_pong', direction: 'incoming' },
@@ -188,14 +188,14 @@ test('selecting a message and then switching sockets clears the message selectio
   await extension.focus();
 
   // select a message on the first socket
-  await extension.sidebar.clickSocketLink({ url: firstConnection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: firstConnection.url, status: 'Connected' });
   const firstPing: TableMessage = { type: 'message', text: 'first_ping', direction: 'outgoing' };
   await extension.table.selectMessage(firstPing);
   await expect(extension.table.locateMessage(firstPing)).toHaveAttribute('aria-selected', 'true');
   await expect(extension.detail.selectMessageText).not.toBeVisible();
 
   // switch to the second socket: no message is selected
-  await extension.sidebar.clickSocketLink({ url: secondConnection.url, status: 'Connected' });
+  await extension.sidebar.selectSocket({ url: secondConnection.url, status: 'Connected' });
   await extension.table.assertMessages([
     { type: 'message', text: 'second_ping', direction: 'outgoing' },
   ]);

@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
-import { DevtoolsModel, type TableMessage } from '../models/devtoolsModel';
+import { DevtoolsModel } from '../models/devtoolsModel';
+import type { TableMessage } from '../models/messageTableModel';
 import { SidebarModel } from '../models/sidebarModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 

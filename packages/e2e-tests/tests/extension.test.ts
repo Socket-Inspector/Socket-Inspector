@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
-import { DevtoolsModel, type TableCloseRow } from '../models/devtoolsModel';
+import { DevtoolsModel } from '../models/devtoolsModel';
+import type { TableCloseRow } from '../models/messageTableModel';
 import { SidebarModel } from '../models/sidebarModel';
 import { assertVisible } from '../playwrightHelpers';
 

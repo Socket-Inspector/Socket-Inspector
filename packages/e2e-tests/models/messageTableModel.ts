@@ -15,13 +15,15 @@ export type TableCloseRow = {
 export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class MessageTableModel {
-  public readonly locators;
+  public readonly tableLocator: Locator;
+  public readonly selectedRowsLocator: Locator;
 
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
-    this.locators = this.getStaticLocators();
+    this.tableLocator = page.getByTestId('message-table');
+    this.selectedRowsLocator = this.tableLocator.locator('tbody tr[aria-selected="true"]');
   }
 
   public async clearMessages() {
@@ -58,7 +60,7 @@ export class MessageTableModel {
   }
 
   public locateMessage({ text, direction }: TableMessage): Locator {
-    return this.locators.tableLocator.getByRole('row').filter({
+    return this.tableLocator.getByRole('row').filter({
       hasText: text,
       has: this.page.getByRole('img', { name: direction }),
     });
@@ -75,7 +77,7 @@ export class MessageTableModel {
 
   /** Asserts the table shows exactly `queries`, in order. */
   public async assertMessages(queries: Array<TableRowQuery>) {
-    const rowLocators = this.locators.tableLocator.locator('tbody tr:not([aria-hidden="true"])');
+    const rowLocators = this.tableLocator.locator('tbody tr:not([aria-hidden="true"])');
 
     await expect(rowLocators).toHaveCount(queries.length);
 
@@ -98,13 +100,5 @@ export class MessageTableModel {
       const TABLE_TIME_REGEX = /\d{2}:\d{2}:\d{2}\.\d{3}/;
       await expect(rowLocator.getByRole('gridcell').nth(1)).toHaveText(TABLE_TIME_REGEX);
     }
-  }
-
-  private getStaticLocators() {
-    const table = this.page.getByTestId('message-table');
-    return {
-      tableLocator: table,
-      selectedRowsLocator: table.locator('tbody tr[aria-selected="true"]'),
-    };
   }
 }

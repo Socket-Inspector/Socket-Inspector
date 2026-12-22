@@ -11,7 +11,7 @@ test('it can select an open socket from the sidebar', async ({ extension, harnes
 
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
   await extension.table.assertMessages([]);
-  await assertVisible(extension.detail.locators.noMessagesCapturedText);
+  await assertVisible(extension.detail.noMessagesCapturedText);
 });
 
 test('it can select a socket closed by the client from the sidebar', async ({
@@ -93,9 +93,7 @@ test('closing a socket from the client and opening a new one', async ({ extensio
 
   await initialConnection.client.close();
   await initialConnection.server.expectClosed();
-  await extension.sidebar.assertSockets([
-    { url: initialConnection.url, status: 'Disconnected' },
-  ]);
+  await extension.sidebar.assertSockets([{ url: initialConnection.url, status: 'Disconnected' }]);
 
   const newConnection = await hostPage.addConnection();
   await newConnection.client.send('new_ping');
@@ -138,9 +136,7 @@ test('closing a socket from the server and opening a new one', async ({ extensio
 
   await initialConnection.server.close({ code: 4000, reason: 'server_shutting_down' });
   await initialConnection.client.expectClosed({ code: 4000, reason: 'server_shutting_down' });
-  await extension.sidebar.assertSockets([
-    { url: initialConnection.url, status: 'Disconnected' },
-  ]);
+  await extension.sidebar.assertSockets([{ url: initialConnection.url, status: 'Disconnected' }]);
 
   const newConnection = await hostPage.addConnection();
   await newConnection.client.send('new_ping');
@@ -173,9 +169,7 @@ test('it clears the old connections when host page is refreshed', async ({
   const initialConnection = hostPage.connection;
 
   await extension.focus();
-  await extension.sidebar.assertSockets([
-    { url: initialConnection.url, status: 'Connected' },
-  ]);
+  await extension.sidebar.assertSockets([{ url: initialConnection.url, status: 'Connected' }]);
 
   await hostPage.refreshPage();
   const newConnection = hostPage.connection;
@@ -202,13 +196,13 @@ test('selecting a message and then switching sockets clears the message selectio
   const firstPing: TableMessage = { type: 'message', text: 'first_ping', direction: 'outgoing' };
   await extension.table.selectMessage(firstPing);
   await expect(extension.table.locateMessage(firstPing)).toHaveAttribute('aria-selected', 'true');
-  await assertNotVisible(extension.detail.locators.selectMessageText);
+  await assertNotVisible(extension.detail.selectMessageText);
 
   // switch to the second socket: no message is selected
   await extension.sidebar.clickSocketLink({ url: secondConnection.url, status: 'Connected' });
   await extension.table.assertMessages([
     { type: 'message', text: 'second_ping', direction: 'outgoing' },
   ]);
-  await expect(extension.table.locators.selectedRowsLocator).toHaveCount(0);
-  await assertVisible(extension.detail.locators.selectMessageText);
+  await expect(extension.table.selectedRowsLocator).toHaveCount(0);
+  await assertVisible(extension.detail.selectMessageText);
 });

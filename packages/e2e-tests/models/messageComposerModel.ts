@@ -1,14 +1,18 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures';
 
 export class MessageComposerModel {
-  public readonly locators;
+  public readonly header: Locator;
+  public readonly errorLocator: Locator;
 
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
-    this.locators = this.getStaticLocators();
+    this.header = page.getByRole('heading', {
+      name: 'Compose Message',
+    });
+    this.errorLocator = page.locator('#composer-error');
   }
 
   public async selectDestination(destination: 'Client' | 'Server') {
@@ -49,22 +53,13 @@ export class MessageComposerModel {
 
   public async assertError(errorText: string) {
     await expect(
-      this.locators.errorLocator.filter({
+      this.errorLocator.filter({
         hasText: errorText,
       }),
     ).toBeVisible();
   }
 
   public async assertNoErrors() {
-    await expect(this.locators.errorLocator).toHaveText('');
-  }
-
-  private getStaticLocators() {
-    return {
-      header: this.page.getByRole('heading', {
-        name: 'Compose Message',
-      }),
-      errorLocator: this.page.locator('#composer-error'),
-    };
+    await expect(this.errorLocator).toHaveText('');
   }
 }

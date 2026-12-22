@@ -5,8 +5,8 @@ import { assertVisible } from '../playwrightHelpers';
 test("if page has no websockets, then 'No WebSockets Detected' text displays", async ({
   extension,
 }) => {
-  await expect(extension.sidebar.locators.sidebarHeader).toBeVisible();
-  await expect(extension.sidebar.locators.noWebsocketsText).toBeVisible();
+  await expect(extension.sidebar.header).toBeVisible();
+  await expect(extension.sidebar.noWebsocketsText).toBeVisible();
 });
 
 test("if page has websockets, but none are selected, then 'Select a WebSocket' text displays", async ({
@@ -17,8 +17,8 @@ test("if page has websockets, but none are selected, then 'Select a WebSocket' t
   const connection = hostPage.connection;
 
   await extension.focus();
-  await expect(extension.sidebar.locators.sidebarHeader).toBeVisible();
-  await expect(extension.sidebar.locators.selectWebsocketText).toBeVisible();
+  await expect(extension.sidebar.header).toBeVisible();
+  await expect(extension.sidebar.selectWebsocketText).toBeVisible();
   await expect(
     extension.sidebar.locateSocketLink({ url: connection.url, status: 'Connected' }),
   ).toBeVisible();
@@ -40,7 +40,7 @@ test('table can capture messages from host page', async ({ extension, harness })
     { type: 'message', text: 'ping', direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
   ]);
-  await assertVisible(extension.detail.locators.selectMessageText);
+  await assertVisible(extension.detail.selectMessageText);
 });
 
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
@@ -102,7 +102,7 @@ test('clearing the table messages', async ({ extension, harness }) => {
 
   await extension.table.clearMessages();
   await extension.table.assertMessages([]);
-  await assertVisible(extension.detail.locators.noMessagesCapturedText);
+  await assertVisible(extension.detail.noMessagesCapturedText);
 });
 
 test('using the direction dropdown', async ({ extension, harness }) => {
@@ -181,7 +181,7 @@ test('it shows a close row when the client closes with a code and reason', async
   await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 4001 — session expired' },
   ]);
-  await assertVisible(extension.detail.locators.connectionClosedText);
+  await assertVisible(extension.detail.connectionClosedText);
 });
 
 test('it shows a close row when the client closes without a code', async ({
@@ -389,7 +389,7 @@ test('clearing the table keeps the close row', async ({ extension, harness }) =>
 
   await extension.table.clearMessages();
   await extension.table.assertMessages([closeRow]);
-  await assertVisible(extension.detail.locators.connectionClosedText);
+  await assertVisible(extension.detail.connectionClosedText);
 });
 
 test('pausing capture does not hide the close row', async ({ extension, harness }) => {
@@ -421,12 +421,12 @@ test('a selected socket that closes before any messages shows only the close row
   await extension.focus();
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await extension.table.assertMessages([]);
-  await assertVisible(extension.detail.locators.noMessagesCapturedText);
+  await assertVisible(extension.detail.noMessagesCapturedText);
 
   await connection.client.close({ code: 1000 });
 
   await extension.table.assertMessages([
     { type: 'close', text: 'Connection Closed: 1000 Normal Closure' },
   ]);
-  await assertVisible(extension.detail.locators.connectionClosedText);
+  await assertVisible(extension.detail.connectionClosedText);
 });

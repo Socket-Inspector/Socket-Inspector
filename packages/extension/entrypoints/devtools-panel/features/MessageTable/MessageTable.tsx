@@ -59,8 +59,6 @@ export function MessageTable({
   const [searchText, setSearchText] = useState('');
   const [filterValue, setFilterValue] = useState<MessageFilterOption>('all');
 
-  const isPaused = socket.isPaused;
-
   const matchesSearch = (text: string) => text.toLowerCase().includes(searchText.toLowerCase());
 
   const filteredMessages = messages
@@ -204,7 +202,7 @@ export function MessageTable({
       <TableActions
         searchText={searchText}
         filterValue={filterValue}
-        isPaused={isPaused}
+        isPaused={socket.isPaused}
         onClear={() => {
           onClearMessages();
         }}

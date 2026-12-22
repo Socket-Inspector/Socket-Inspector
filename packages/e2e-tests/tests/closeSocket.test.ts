@@ -14,7 +14,7 @@ test('the close panel closes both the client and server', async ({
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
 
   const connection = hostPage.connection;
 
@@ -41,7 +41,7 @@ test('the close panel sends the selected close code and reason to the client', a
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
 
   const connection = hostPage.connection;
 
@@ -70,7 +70,7 @@ test('hovering the sidebar close button displays the close tooltip', async ({
   await devtoolsPanel.open();
 
   const hostPage = await harness.openHostPage();
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
 
   const connection = hostPage.connection;
 

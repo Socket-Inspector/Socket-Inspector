@@ -10,7 +10,7 @@ test('it can send a message to the server', async ({ page, harness, devtoolsPane
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
 
@@ -42,7 +42,7 @@ test('it can send a message to the client', async ({ page, harness, devtoolsPane
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
 
@@ -72,7 +72,7 @@ test('if the client replies to a custom message synchronously in its message lis
   const connection = hostPage.connection;
   await connection.client.replyOnMessage({ when: 'ping', reply: 'pong' });
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
 
@@ -97,7 +97,7 @@ test('it shows an error if payload is empty', async ({ page, harness, devtoolsPa
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.composer.assertNoErrors();
 
@@ -126,7 +126,7 @@ test('correcting an empty payload error allows the message to be sent', async ({
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.selectDestination('Client');
@@ -158,7 +158,7 @@ test('it can still send a message when the websocket is paused', async ({
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('baseline ping');
@@ -205,7 +205,7 @@ test('it shows an error when sending invalid json', async ({ page, harness, devt
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.composer.assertNoErrors();
 
@@ -234,7 +234,7 @@ test('it shows an error when sending a message on a closed socket', async ({
   await connection.client.close();
   await connection.server.expectClosed();
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
   await devtoolsPanel.composer.assertNoErrors();
 
@@ -265,7 +265,7 @@ test('it can copy a JSON message from message detail to the composer', async ({
   const jsonMessage = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(jsonMessage);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.selectPayloadType('Text');
@@ -305,7 +305,7 @@ test('copying a message to the composer clears any active composer error', async
   const message = JSON.stringify({ greeting: 'hello' });
   await connection.client.send(message);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.submitMessage();
@@ -334,7 +334,7 @@ test('it can copy a plain text message from the table context menu to the compos
   const textMessage = 'plain text from server';
   await connection.server.send(textMessage);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.composer.selectDestination('Server');
@@ -370,7 +370,7 @@ test('when user switches sockets, composer value is unchanged but errors are cle
 
   const openConnection = await hostPage.addConnection();
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: closedConnection.url, status: 'Disconnected' });
 
   const payload = 'keep this payload';

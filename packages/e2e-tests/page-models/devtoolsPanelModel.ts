@@ -33,7 +33,7 @@ export class DevtoolsPanelModel {
     await this.page.goto(this.devtoolsPanelUrl);
   }
 
-  public async bringToFront() {
+  public async focus() {
     await this.page.bringToFront();
   }
 

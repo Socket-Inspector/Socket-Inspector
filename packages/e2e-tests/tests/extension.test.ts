@@ -27,7 +27,7 @@ test("if page has websockets, but none are selected, then 'Select a WebSocket' t
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await expect(sidebar.locators.sidebarHeader).toBeVisible();
   await expect(sidebar.locators.selectWebsocketText).toBeVisible();
   await expect(
@@ -48,7 +48,7 @@ test('table can capture messages from host page', async ({ page, harness, devtoo
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -74,7 +74,7 @@ test('if the host page sends multiple messages to the server, then the table sho
   await connection.client.send('ping 2');
   await connection.server.expectMessages(['ping 1', 'ping 2']);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -99,7 +99,7 @@ test('if the server sends multiple messages to the host page, then the table sho
   await connection.server.send('pong 2');
   await connection.client.expectMessages(['pong 1', 'pong 2']);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -121,7 +121,7 @@ test('clearing the table messages', async ({ page, harness, devtoolsPanelUrl }) 
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -147,7 +147,7 @@ test('using the direction dropdown', async ({ page, harness, devtoolsPanelUrl })
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -185,7 +185,7 @@ test('using the searchbox', async ({ page, harness, devtoolsPanelUrl }) => {
   await connection.server.send('pong');
   await connection.client.expectMessages(['pong']);
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -225,7 +225,7 @@ test('it shows a close row when the client closes with a code and reason', async
   await connection.client.close({ code: 4001, reason: 'session expired' });
   await connection.server.expectClosed({ code: 4001, reason: 'session expired' });
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -249,7 +249,7 @@ test('it shows a close row when the client closes without a code', async ({
   await connection.client.close();
   await connection.server.expectClosed();
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -272,7 +272,7 @@ test('it shows a close row when the server closes with a standard code', async (
   await connection.server.close({ code: 1000 });
   await connection.client.expectClosed({ code: 1000, reason: '' });
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   await devtoolsPanel.table.assertMessages([
@@ -292,7 +292,7 @@ test('it adds a close row after the messages when the selected socket closes', a
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping');
@@ -323,7 +323,7 @@ test('open sockets have no close row', async ({ page, harness, devtoolsPanelUrl 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
 
@@ -354,7 +354,7 @@ test('the searchbox matches against the close row text', async ({
   await connection.server.close({ code: 1000, reason: 'session expired' });
   await connection.client.expectClosed({ code: 1000, reason: 'session expired' });
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = {
@@ -421,7 +421,7 @@ test('the direction dropdown does not hide the close row', async ({
   await connection.server.close({ code: 1000 });
   await connection.client.expectClosed({ code: 1000, reason: '' });
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
   const closeRow: TableCloseRow = { type: 'close', text: 'Connection Closed: 1000 Normal Closure' };
@@ -472,7 +472,7 @@ test('clearing the table keeps the close row', async ({ page, harness, devtoolsP
 
   await connection.client.send('ping');
   await connection.server.close({ code: 1000 });
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
 
   await sidebar.clickSocketLink({ url: connection.url, status: 'Disconnected' });
 
@@ -495,7 +495,7 @@ test('pausing capture does not hide the close row', async ({ page, harness, devt
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping');
@@ -524,7 +524,7 @@ test('a selected socket that closes before any messages shows only the close row
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await devtoolsPanel.table.assertMessages([]);
   await assertVisible(devtoolsPanel.locators.noMessagesCapturedText);

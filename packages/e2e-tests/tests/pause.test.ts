@@ -10,7 +10,7 @@ test('using the pause function', async ({ page, harness, devtoolsPanelUrl }) => 
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
-  await devtoolsPanel.bringToFront();
+  await devtoolsPanel.focus();
   await sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping 1');

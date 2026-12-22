@@ -1,12 +1,12 @@
-import type { SocketDetails, SocketMessage } from '@/domain/socket';
+import type { SocketMessage } from '@/domain/socket';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailWebSocket } from './MessageDetailWebSocket';
 import { copyToClipboard } from '@/utils/helpers';
 
 export type MessageDetailProps = {
-  socketStatus: SocketDetails['status'];
-  hasMessages: boolean;
+  isSocketClosed: boolean;
+  socketHasMessages: boolean;
   selectedMessage?: SocketMessage;
   onCopyToComposer: (message: SocketMessage) => void;
 };
@@ -23,13 +23,13 @@ export function MessageDetail(props: MessageDetailProps) {
 }
 
 function MessageDetailContent({
-  socketStatus,
-  hasMessages,
+  isSocketClosed,
+  socketHasMessages,
   selectedMessage,
   onCopyToComposer,
 }: MessageDetailProps) {
-  if (!hasMessages) {
-    if (socketStatus === 'CLOSED') {
+  if (!socketHasMessages) {
+    if (isSocketClosed) {
       return <MessageDetailEmptyView headline="Connection closed"></MessageDetailEmptyView>;
     }
     return (

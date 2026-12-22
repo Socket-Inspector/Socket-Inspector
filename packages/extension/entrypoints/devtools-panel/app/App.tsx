@@ -164,8 +164,8 @@ export function App(props: { serviceWorkerConnector: ServiceWorkerConnector }) {
                 ),
                 middle: (
                   <MessageDetail
-                    socketStatus={selectedSocketDetails.status}
-                    hasMessages={selectedSocketMessages.length > 0}
+                    isSocketClosed={selectedSocketDetails.status === 'CLOSED'}
+                    socketHasMessages={selectedSocketMessages.length > 0}
                     selectedMessage={selectedMessage}
                     onCopyToComposer={copyMessageToComposer}
                   />

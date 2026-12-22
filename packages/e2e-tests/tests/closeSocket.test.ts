@@ -1,7 +1,7 @@
 import { test } from '../fixtures';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
-test('the close panel closes both the client and server', async ({ harness, si }) => {
+test('the close panel closes both the client and server', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   await si.focus();
 
@@ -20,8 +20,8 @@ test('the close panel closes both the client and server', async ({ harness, si }
 });
 
 test('the close panel sends the selected close code and reason to the client', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   await si.focus();
@@ -43,9 +43,9 @@ test('the close panel sends the selected close code and reason to the client', a
 });
 
 test('hovering the sidebar close button displays the close tooltip', async ({
-  page,
-  harness,
   si,
+  harness,
+  page,
 }) => {
   const hostPage = await harness.openHostPage();
   await si.focus();

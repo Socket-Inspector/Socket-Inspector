@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures';
 import type { TableMessage } from '../models/messageTableModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
-test('it can select an open socket from the sidebar', async ({ harness, si }) => {
+test('it can select an open socket from the sidebar', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -14,7 +14,7 @@ test('it can select an open socket from the sidebar', async ({ harness, si }) =>
   await assertVisible(si.detail.locators.noMessagesCapturedText);
 });
 
-test('it can select a socket closed by the client from the sidebar', async ({ harness, si }) => {
+test('it can select a socket closed by the client from the sidebar', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -26,7 +26,7 @@ test('it can select a socket closed by the client from the sidebar', async ({ ha
   await si.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
-test('it can select a socket closed by the server from the sidebar', async ({ harness, si }) => {
+test('it can select a socket closed by the server from the sidebar', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -39,8 +39,8 @@ test('it can select a socket closed by the server from the sidebar', async ({ ha
 });
 
 test('it can select a socket closed by the client with a code and no reason', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -54,8 +54,8 @@ test('it can select a socket closed by the client with a code and no reason', as
 });
 
 test('it can select a socket closed by the server with a code and no reason', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -68,7 +68,7 @@ test('it can select a socket closed by the server with a code and no reason', as
   await si.sidebar.assertSidebarSockets([{ url: connection.url, status: 'Disconnected' }]);
 });
 
-test('closing a socket from the client and opening a new one', async ({ harness, si }) => {
+test('closing a socket from the client and opening a new one', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
 
   const initialConnection = hostPage.connection;
@@ -112,7 +112,7 @@ test('closing a socket from the client and opening a new one', async ({ harness,
   ]);
 });
 
-test('closing a socket from the server and opening a new one', async ({ harness, si }) => {
+test('closing a socket from the server and opening a new one', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const initialConnection = hostPage.connection;
 
@@ -155,7 +155,7 @@ test('closing a socket from the server and opening a new one', async ({ harness,
   ]);
 });
 
-test('it clears the old connections when host page is refreshed', async ({ harness, si }) => {
+test('it clears the old connections when host page is refreshed', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const initialConnection = hostPage.connection;
 
@@ -170,8 +170,8 @@ test('it clears the old connections when host page is refreshed', async ({ harne
 });
 
 test('selecting a message and then switching sockets clears the message selection', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const firstConnection = hostPage.connection;

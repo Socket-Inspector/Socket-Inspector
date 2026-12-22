@@ -1,6 +1,6 @@
 import { test } from '../fixtures';
 
-test('using the pause function', async ({ harness, si }) => {
+test('using the pause function', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 

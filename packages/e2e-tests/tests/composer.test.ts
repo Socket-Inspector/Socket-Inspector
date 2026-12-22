@@ -1,6 +1,6 @@
 import { test } from '../fixtures';
 
-test('it can send a message to the server', async ({ harness, si }) => {
+test('it can send a message to the server', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -26,7 +26,7 @@ test('it can send a message to the server', async ({ harness, si }) => {
   ]);
 });
 
-test('it can send a message to the client', async ({ harness, si }) => {
+test('it can send a message to the client', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -46,8 +46,8 @@ test('it can send a message to the client', async ({ harness, si }) => {
 });
 
 test('if the client replies to a custom message synchronously in its message listener, then the reply appears after the custom message in the table', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -70,7 +70,7 @@ test('if the client replies to a custom message synchronously in its message lis
   ]);
 });
 
-test('it shows an error if payload is empty', async ({ harness, si }) => {
+test('it shows an error if payload is empty', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -91,7 +91,7 @@ test('it shows an error if payload is empty', async ({ harness, si }) => {
   await si.table.assertMessages([]);
 });
 
-test('correcting an empty payload error allows the message to be sent', async ({ harness, si }) => {
+test('correcting an empty payload error allows the message to be sent', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -113,7 +113,7 @@ test('correcting an empty payload error allows the message to be sent', async ({
   await si.table.assertMessages([{ type: 'message', text: toClient, direction: 'incoming' }]);
 });
 
-test('it can still send a message when the websocket is paused', async ({ harness, si }) => {
+test('it can still send a message when the websocket is paused', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -154,7 +154,7 @@ test('it can still send a message when the websocket is paused', async ({ harnes
   ]);
 });
 
-test('it shows an error when sending invalid json', async ({ harness, si }) => {
+test('it shows an error when sending invalid json', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -172,7 +172,7 @@ test('it shows an error when sending invalid json', async ({ harness, si }) => {
   await si.table.assertMessages([]);
 });
 
-test('it shows an error when sending a message on a closed socket', async ({ harness, si }) => {
+test('it shows an error when sending a message on a closed socket', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -195,7 +195,7 @@ test('it shows an error when sending a message on a closed socket', async ({ har
   ]);
 });
 
-test('it can copy a JSON message from message detail to the composer', async ({ harness, si }) => {
+test('it can copy a JSON message from message detail to the composer', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -228,8 +228,8 @@ test('it can copy a JSON message from message detail to the composer', async ({ 
 });
 
 test('copying a message to the composer clears any active composer error', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -252,8 +252,8 @@ test('copying a message to the composer clears any active composer error', async
 });
 
 test('it can copy a plain text message from the table context menu to the composer', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -283,8 +283,8 @@ test('it can copy a plain text message from the table context menu to the compos
 });
 
 test('when user switches sockets, composer value is unchanged but errors are cleared', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const closedConnection = hostPage.connection;

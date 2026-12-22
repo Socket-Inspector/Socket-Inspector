@@ -8,8 +8,8 @@ test("if page has no websockets, then 'No WebSockets Detected' text displays", a
 });
 
 test("if page has websockets, but none are selected, then 'Select a WebSocket' text displays", async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -22,7 +22,7 @@ test("if page has websockets, but none are selected, then 'Select a WebSocket' t
   ).toBeVisible();
 });
 
-test('table can capture messages from host page', async ({ harness, si }) => {
+test('table can capture messages from host page', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -42,8 +42,8 @@ test('table can capture messages from host page', async ({ harness, si }) => {
 });
 
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -62,8 +62,8 @@ test('if the host page sends multiple messages to the server, then the table sho
 });
 
 test('if the server sends multiple messages to the host page, then the table shows all of them', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -81,7 +81,7 @@ test('if the server sends multiple messages to the host page, then the table sho
   ]);
 });
 
-test('clearing the table messages', async ({ harness, si }) => {
+test('clearing the table messages', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -103,7 +103,7 @@ test('clearing the table messages', async ({ harness, si }) => {
   await assertVisible(si.detail.locators.noMessagesCapturedText);
 });
 
-test('using the direction dropdown', async ({ harness, si }) => {
+test('using the direction dropdown', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -133,7 +133,7 @@ test('using the direction dropdown', async ({ harness, si }) => {
   ]);
 });
 
-test('using the searchbox', async ({ harness, si }) => {
+test('using the searchbox', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -164,8 +164,8 @@ test('using the searchbox', async ({ harness, si }) => {
 });
 
 test('it shows a close row when the client closes with a code and reason', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -182,7 +182,7 @@ test('it shows a close row when the client closes with a code and reason', async
   await assertVisible(si.detail.locators.connectionClosedText);
 });
 
-test('it shows a close row when the client closes without a code', async ({ harness, si }) => {
+test('it shows a close row when the client closes without a code', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -198,8 +198,8 @@ test('it shows a close row when the client closes without a code', async ({ harn
 });
 
 test('it shows a close row when the server closes with a standard code', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -216,8 +216,8 @@ test('it shows a close row when the server closes with a standard code', async (
 });
 
 test('it adds a close row after the messages when the selected socket closes', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
@@ -245,7 +245,7 @@ test('it adds a close row after the messages when the selected socket closes', a
   ]);
 });
 
-test('open sockets have no close row', async ({ harness, si }) => {
+test('open sockets have no close row', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -259,7 +259,7 @@ test('open sockets have no close row', async ({ harness, si }) => {
   await si.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 });
 
-test('the searchbox matches against the close row text', async ({ harness, si }) => {
+test('the searchbox matches against the close row text', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -316,7 +316,7 @@ test('the searchbox matches against the close row text', async ({ harness, si })
   ]);
 });
 
-test('the direction dropdown does not hide the close row', async ({ harness, si }) => {
+test('the direction dropdown does not hide the close row', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -366,7 +366,7 @@ test('the direction dropdown does not hide the close row', async ({ harness, si 
   ]);
 });
 
-test('clearing the table keeps the close row', async ({ harness, si }) => {
+test('clearing the table keeps the close row', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -387,7 +387,7 @@ test('clearing the table keeps the close row', async ({ harness, si }) => {
   await assertVisible(si.detail.locators.connectionClosedText);
 });
 
-test('pausing capture does not hide the close row', async ({ harness, si }) => {
+test('pausing capture does not hide the close row', async ({ si, harness }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
@@ -407,8 +407,8 @@ test('pausing capture does not hide the close row', async ({ harness, si }) => {
 });
 
 test('a selected socket that closes before any messages shows only the close row', async ({
-  harness,
   si,
+  harness,
 }) => {
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;

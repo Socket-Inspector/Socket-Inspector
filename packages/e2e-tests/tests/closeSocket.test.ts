@@ -3,10 +3,9 @@ import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
 test('the close panel closes both the client and server', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
-  await extension.focus();
-
   const connection = hostPage.connection;
 
+  await extension.focus();
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
 
   await extension.sidebar.clickSocketCloseButton(connection.url);
@@ -24,10 +23,9 @@ test('the close panel sends the selected close code and reason to the client', a
   harness,
 }) => {
   const hostPage = await harness.openHostPage();
-  await extension.focus();
-
   const connection = hostPage.connection;
 
+  await extension.focus();
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
 
   await extension.sidebar.clickSocketCloseButton(connection.url);
@@ -48,10 +46,9 @@ test('hovering the sidebar close button displays the close tooltip', async ({
   page,
 }) => {
   const hostPage = await harness.openHostPage();
-  await extension.focus();
-
   const connection = hostPage.connection;
 
+  await extension.focus();
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
   await assertNotVisible(extension.sidebar.closeConnectionTooltip);
 

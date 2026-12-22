@@ -1,6 +1,6 @@
 import { test } from '../fixtures';
-import { DevtoolsPanelModel } from '../models/devtoolsPanelModel';
-import { SidebarModel } from '../models/sidebarPageModel';
+import { DevtoolsPanelModel } from '../models/devtoolsModel';
+import { SidebarModel } from '../models/sidebarModel';
 
 test('it can send a message to the server', async ({ page, harness, devtoolsPanelUrl }) => {
   const devtoolsPanel = new DevtoolsPanelModel(page, devtoolsPanelUrl);

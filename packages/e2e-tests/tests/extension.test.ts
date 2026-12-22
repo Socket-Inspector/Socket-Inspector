@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures';
-import { DevtoolsPanelModel, type TableCloseRow } from '../models/devtoolsPanelModel';
-import { SidebarModel } from '../models/sidebarPageModel';
+import { DevtoolsPanelModel, type TableCloseRow } from '../models/devtoolsModel';
+import { SidebarModel } from '../models/sidebarModel';
 import { assertVisible } from '../playwrightHelpers';
 
 test("if page has no websockets, then 'No WebSockets Detected' text displays", async ({

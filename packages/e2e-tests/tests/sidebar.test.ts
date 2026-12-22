@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures';
-import { DevtoolsPanelModel, type TableMessage } from '../models/devtoolsPanelModel';
-import { SidebarModel } from '../models/sidebarPageModel';
+import { DevtoolsPanelModel, type TableMessage } from '../models/devtoolsModel';
+import { SidebarModel } from '../models/sidebarModel';
 import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
 test('it can select an open socket from the sidebar', async ({

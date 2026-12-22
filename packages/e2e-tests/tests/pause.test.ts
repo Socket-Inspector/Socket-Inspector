@@ -20,7 +20,7 @@ test('using the pause function', async ({ extension, harness }) => {
   await extension.table.clearMessages();
   await extension.table.assertMessages([]);
 
-  await extension.table.togglePauseCapture();
+  await extension.table.pauseCapture();
   await connection.client.send('ping 2');
   await connection.server.send('pong 2');
 
@@ -30,7 +30,7 @@ test('using the pause function', async ({ extension, harness }) => {
   ]);
   await extension.table.assertMessages([]);
 
-  await extension.table.togglePauseCapture();
+  await extension.table.resumeCapture();
   await connection.client.send('ping 3');
   await connection.server.expectMessages(['ping 1', 'ping 3']);
   await connection.server.send('pong 3');

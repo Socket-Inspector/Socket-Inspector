@@ -423,7 +423,7 @@ test('pausing capture does not hide the close row', async ({ extension, harness 
   await connection.client.send('ping');
   await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 
-  await extension.table.togglePauseCapture();
+  await extension.table.pauseCapture();
   await connection.server.close({ code: 1000 });
 
   await extension.table.assertMessages([

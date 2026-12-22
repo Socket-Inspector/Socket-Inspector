@@ -42,6 +42,28 @@ test('table can capture messages from host page', async ({ extension, harness })
   await expect(extension.detail.selectMessageText).toBeVisible();
 });
 
+test('selecting a message in the table populates the message detail panel', async ({
+  extension,
+  harness,
+}) => {
+  const hostPage = await harness.openHostPage();
+  const connection = hostPage.connection;
+
+  await connection.client.send('ping');
+
+  await extension.focus();
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
+  await expect(extension.detail.selectMessageText).toBeVisible();
+
+  await extension.table.selectMessage({
+    type: 'message',
+    text: 'ping',
+    direction: 'outgoing',
+  });
+  await expect(extension.detail.selectMessageText).not.toBeVisible();
+  await extension.detail.assertPayload('ping');
+});
+
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
   extension,
   harness,

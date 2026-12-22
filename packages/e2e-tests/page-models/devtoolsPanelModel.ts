@@ -15,9 +15,9 @@ export type TableCloseRow = {
 export type TableRowQuery = TableMessage | TableCloseRow;
 
 export class DevtoolsPanelModel {
-  public readonly page: Page;
-  public readonly devtoolsPanelUrl: string;
   public readonly locators;
+  private readonly page: Page;
+  private readonly devtoolsPanelUrl: string;
 
   constructor(page: Page, devtoolsPanelUrl: string) {
     this.page = page;

@@ -1,7 +1,8 @@
 import type { SocketMessage } from '@/domain/socket';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
-import { MessageDetailWebSocket } from './MessageDetailWebSocket';
+import { MessageDetailActions } from './MessageDetailActions';
+import { MessageDetailRawDisplay } from './MessageDetailRawDisplay';
 import { copyToClipboard } from '@/utils/helpers';
 
 export type MessageDetailProps = {
@@ -52,15 +53,17 @@ function MessageDetailContent({
   return (
     <div className="h-full w-full">
       <ScrollArea className="h-full w-full">
-        <MessageDetailWebSocket
-          rawText={selectedMessage.payload}
-          onCopyToClipboardClicked={() => {
-            void copyToClipboard(selectedMessage.payload);
-          }}
-          onCopyToComposerClicked={() => {
-            onCopyToComposer(selectedMessage);
-          }}
-        ></MessageDetailWebSocket>
+        <div className="flex items-center justify-end px-2">
+          <MessageDetailActions
+            onCopyToClipboardClicked={() => {
+              void copyToClipboard(selectedMessage.payload);
+            }}
+            onCopyToComposerClicked={() => {
+              onCopyToComposer(selectedMessage);
+            }}
+          ></MessageDetailActions>
+        </div>
+        <MessageDetailRawDisplay rawText={selectedMessage.payload}></MessageDetailRawDisplay>
       </ScrollArea>
     </div>
   );

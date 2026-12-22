@@ -1,6 +1,5 @@
 import { test, expect } from '../fixtures';
 import type { TableMessage } from '../models/messageTableModel';
-import { assertNotVisible, assertVisible } from '../playwrightHelpers';
 
 test('it can select an open socket from the sidebar', async ({ extension, harness }) => {
   const hostPage = await harness.openHostPage();
@@ -9,7 +8,7 @@ test('it can select an open socket from the sidebar', async ({ extension, harnes
   await extension.sidebar.clickSocketLink({ url: connection.url, status: 'Connected' });
   await extension.sidebar.assertSockets([{ url: connection.url, status: 'Connected' }]);
   await extension.table.assertMessages([]);
-  await assertVisible(extension.detail.noMessagesCapturedText);
+  await expect(extension.detail.noMessagesCapturedText).toBeVisible();
 });
 
 test('it can select a socket closed by the client from the sidebar', async ({
@@ -193,7 +192,7 @@ test('selecting a message and then switching sockets clears the message selectio
   const firstPing: TableMessage = { type: 'message', text: 'first_ping', direction: 'outgoing' };
   await extension.table.selectMessage(firstPing);
   await expect(extension.table.locateMessage(firstPing)).toHaveAttribute('aria-selected', 'true');
-  await assertNotVisible(extension.detail.selectMessageText);
+  await expect(extension.detail.selectMessageText).not.toBeVisible();
 
   // switch to the second socket: no message is selected
   await extension.sidebar.clickSocketLink({ url: secondConnection.url, status: 'Connected' });
@@ -201,5 +200,5 @@ test('selecting a message and then switching sockets clears the message selectio
     { type: 'message', text: 'second_ping', direction: 'outgoing' },
   ]);
   await expect(extension.table.selectedRows).toHaveCount(0);
-  await assertVisible(extension.detail.selectMessageText);
+  await expect(extension.detail.selectMessageText).toBeVisible();
 });

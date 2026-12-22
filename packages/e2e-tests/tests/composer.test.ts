@@ -136,7 +136,7 @@ test('it can still send a message when the websocket is paused', async ({ extens
 
   await extension.table.clearMessages();
   await extension.table.assertMessages([]);
-  await extension.table.togglePauseCapture();
+  await extension.table.pauseCapture();
 
   const toServer = JSON.stringify({ from: 'composer', to: 'server' });
   await extension.composer.selectDestination('Server');

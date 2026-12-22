@@ -34,14 +34,18 @@ export class MessageTableModel {
       .click();
   }
 
-  public async togglePauseCapture() {
-    const button = this.page.getByRole('button', {
-      name: /Allow non-custom messages|Block non-custom messages/,
-    });
-    const isPaused = (await button.getAttribute('aria-label')) === 'Allow non-custom messages';
-    await button.click();
-    const expectedLabel = isPaused ? 'Block non-custom messages' : 'Allow non-custom messages';
-    await expect(button).toHaveAttribute('aria-label', expectedLabel);
+  public async pauseCapture() {
+    await this.page.getByRole('button', { name: 'Block non-custom messages' }).click();
+    await expect(
+      this.page.getByRole('button', { name: 'Allow non-custom messages' }),
+    ).toBeVisible();
+  }
+
+  public async resumeCapture() {
+    await this.page.getByRole('button', { name: 'Allow non-custom messages' }).click();
+    await expect(
+      this.page.getByRole('button', { name: 'Block non-custom messages' }),
+    ).toBeVisible();
   }
 
   public async selectDirectionFilter(filterOption: 'All' | 'Sent' | 'Received') {

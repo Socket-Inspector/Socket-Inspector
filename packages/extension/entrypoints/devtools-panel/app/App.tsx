@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useImmer } from 'use-immer';
 import type { ServiceWorkerConnector } from '@/transport/serviceWorkerConnector';
 import type { CloseConnectionPacket, Packet } from '@/transport/packet';
 import type { SocketDetails, SocketMessage } from '@/domain/socket';
@@ -36,9 +37,11 @@ type SelectedSocketState = {
 export function App({ serviceWorkerConnector }: AppProps) {
   const theme = useTheme();
 
-  const [sockets, setSockets] = useState<Array<SocketDetails>>([]);
-  const [socketMessages, setSocketMessages] = useState<SocketMessages>({});
-  const [selectedSocket, setSelectedSocket] = useState<SelectedSocketState | undefined>(undefined);
+  const [sockets, updateSockets] = useImmer<Array<SocketDetails>>([]);
+  const [socketMessages, updateSocketMessages] = useImmer<SocketMessages>({});
+  const [selectedSocket, updateSelectedSocket] = useImmer<SelectedSocketState | undefined>(
+    undefined,
+  );
 
   const selectedSocketDetails: SocketDetails | undefined = selectedSocket
     ? sockets.find((s) => s.id === selectedSocket.id)
@@ -56,40 +59,43 @@ export function App({ serviceWorkerConnector }: AppProps) {
     serviceWorkerConnector.subscribe((packet: Packet) => {
       if (packet.type === 'SocketDetailsPacket') {
         const { socket } = packet.payload;
-        setSockets((prev) => {
-          const exists = prev.some((s) => s.id === socket.id);
-          if (exists) {
-            return prev.map((s) => (s.id === socket.id ? socket : s));
+        updateSockets((draft) => {
+          const index = draft.findIndex((s) => s.id === socket.id);
+          if (index !== -1) {
+            draft[index] = socket;
+          } else {
+            draft.push(socket);
           }
-          return [...prev, socket];
         });
       } else if (packet.type === 'SocketMessagePacket') {
         const { socket, message } = packet.payload;
 
-        setSocketMessages((prev) => {
-          const existingMessages = prev[socket.id];
+        updateSocketMessages((draft) => {
+          const existingMessages = draft[socket.id];
           if (existingMessages) {
-            if (existingMessages.some((m) => m.id === message.id)) {
-              return prev;
+            if (!existingMessages.some((m) => m.id === message.id)) {
+              existingMessages.push(message);
             }
-            return { ...prev, [socket.id]: [...existingMessages, message] };
+          } else {
+            draft[socket.id] = [message];
           }
-          return { ...prev, [socket.id]: [message] };
         });
 
         if (message.endpoints.source === 'chrome_extension') {
           // trigger MessageTable scroll so that user can see the custom message
-          setSelectedSocket((prev) =>
-            prev?.id === socket.id ? { ...prev, unseenCustomMessageId: message.id } : prev,
-          );
+          updateSelectedSocket((draft) => {
+            if (draft?.id === socket.id) {
+              draft.unseenCustomMessageId = message.id;
+            }
+          });
         }
       } else if (packet.type === 'ClearDevtoolsStatePacket') {
-        setSockets([]);
-        setSocketMessages({});
-        setSelectedSocket(undefined);
+        updateSockets([]);
+        updateSocketMessages({});
+        updateSelectedSocket(undefined);
       }
     });
-  }, [serviceWorkerConnector]);
+  }, [serviceWorkerConnector, updateSelectedSocket, updateSocketMessages, updateSockets]);
 
   const composerRef = useRef<MessageComposerHandle>(null);
   const copyMessageToComposer = (message: SocketMessage) => {
@@ -100,11 +106,10 @@ export function App({ serviceWorkerConnector }: AppProps) {
   };
 
   const clearSelectedMessage = () => {
-    setSelectedSocket((prev) => {
-      if (!prev || prev.selectedMessageId === undefined) {
-        return prev;
+    updateSelectedSocket((draft) => {
+      if (draft && draft.selectedMessageId !== undefined) {
+        draft.selectedMessageId = undefined;
       }
-      return { ...prev, selectedMessageId: undefined };
     });
   };
 
@@ -119,7 +124,7 @@ export function App({ serviceWorkerConnector }: AppProps) {
               if (socketId !== selectedSocket?.id) {
                 composerRef.current?.clearError();
               }
-              setSelectedSocket({ id: socketId });
+              updateSelectedSocket({ id: socketId });
             }}
             onCloseSocket={({ socketId, code, reason }) => {
               const packet: CloseConnectionPacket = {
@@ -143,17 +148,18 @@ export function App({ serviceWorkerConnector }: AppProps) {
                 selectedMessageId={selectedSocket.selectedMessageId}
                 unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
                 onSelectMessage={(messageId) => {
-                  setSelectedSocket((prev) =>
-                    prev ? { ...prev, selectedMessageId: messageId } : prev,
-                  );
+                  updateSelectedSocket((draft) => {
+                    if (draft) {
+                      draft.selectedMessageId = messageId;
+                    }
+                  });
                 }}
                 onFilterChange={clearSelectedMessage}
                 onSearchChange={clearSelectedMessage}
                 onClearMessages={() => {
-                  setSocketMessages((prev) => ({
-                    ...prev,
-                    [selectedSocket.id]: [],
-                  }));
+                  updateSocketMessages((draft) => {
+                    draft[selectedSocket.id] = [];
+                  });
                   clearSelectedMessage();
                 }}
                 onTogglePause={() => {
@@ -166,9 +172,11 @@ export function App({ serviceWorkerConnector }: AppProps) {
                 }}
                 onCopyToComposer={copyMessageToComposer}
                 onCustomMessageSeen={() => {
-                  setSelectedSocket((prev) =>
-                    prev ? { ...prev, unseenCustomMessageId: undefined } : prev,
-                  );
+                  updateSelectedSocket((draft) => {
+                    if (draft) {
+                      draft.unseenCustomMessageId = undefined;
+                    }
+                  });
                 }}
               ></MessageTable>
             </TopPane>

@@ -12,7 +12,14 @@ import {
   type MessageComposerHandle,
 } from '../features/MessageComposer/MessageComposer';
 import { MessageDetail } from '../features/MessageDetail/MessageDetail';
-import { AppLayout } from '../layout/AppLayout';
+import {
+  AppLayout,
+  MiddlePane,
+  RightOrBottomPane,
+  SinglePaneLayout,
+  ThreePaneLayout,
+  TopPane,
+} from '../layout/AppLayout';
 
 export type AppProps = {
   serviceWorkerConnector: ServiceWorkerConnector;
@@ -126,80 +133,79 @@ export function App({ serviceWorkerConnector }: AppProps) {
             }}
           ></SocketSidebar>
         }
-        content={
-          selectedSocket && selectedSocketDetails
-            ? {
-                layout: 'three-pane',
-                top: (
-                  <MessageTable
-                    socket={selectedSocketDetails}
-                    messages={selectedSocketMessages}
-                    selectedMessageId={selectedSocket.selectedMessageId}
-                    unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
-                    onSelectMessage={(messageId) => {
-                      setSelectedSocket((prev) =>
-                        prev ? { ...prev, selectedMessageId: messageId } : prev,
-                      );
-                    }}
-                    onFilterChange={clearSelectedMessage}
-                    onSearchChange={clearSelectedMessage}
-                    onClearMessages={() => {
-                      setSocketMessages((prev) => ({
-                        ...prev,
-                        [selectedSocket.id]: [],
-                      }));
-                      clearSelectedMessage();
-                    }}
-                    onTogglePause={() => {
-                      serviceWorkerConnector.sendPacket({
-                        type: selectedSocketDetails.isPaused
-                          ? 'ResumeSocketPacket'
-                          : 'PauseSocketPacket',
-                        payload: { socketId: selectedSocketDetails.id },
-                      });
-                    }}
-                    onCopyToComposer={copyMessageToComposer}
-                    onCustomMessageSeen={() => {
-                      setSelectedSocket((prev) =>
-                        prev ? { ...prev, unseenCustomMessageId: undefined } : prev,
-                      );
-                    }}
-                  ></MessageTable>
-                ),
-                middle: (
-                  <MessageDetail
-                    isSocketClosed={selectedSocketDetails.status === 'CLOSED'}
-                    socketHasMessages={selectedSocketMessages.length > 0}
-                    selectedMessage={selectedMessage}
-                    onCopyToComposer={copyMessageToComposer}
-                  ></MessageDetail>
-                ),
-                rightOrBottom: (
-                  <MessageComposer
-                    ref={composerRef}
-                    theme={theme}
-                    socketStatus={selectedSocketDetails.status}
-                    onSubmit={({ destination, payload }) => {
-                      serviceWorkerConnector.sendPacket({
-                        type: 'UserInjectedSocketMessagePacket',
-                        payload: {
-                          message: {
-                            socketId: selectedSocketDetails.id,
-                            destination,
-                            payload,
-                          },
-                        },
-                      });
-                    }}
-                  ></MessageComposer>
-                ),
-              }
-            : {
-                layout: 'single-pane',
-                pane: <EmptySocketSelection hasSockets={sockets.length > 0}></EmptySocketSelection>,
-              }
-        }
-      ></AppLayout>
+      >
+        {selectedSocket && selectedSocketDetails ? (
+          <ThreePaneLayout>
+            <TopPane>
+              <MessageTable
+                socket={selectedSocketDetails}
+                messages={selectedSocketMessages}
+                selectedMessageId={selectedSocket.selectedMessageId}
+                unseenCustomMessageId={selectedSocket.unseenCustomMessageId}
+                onSelectMessage={(messageId) => {
+                  setSelectedSocket((prev) =>
+                    prev ? { ...prev, selectedMessageId: messageId } : prev,
+                  );
+                }}
+                onFilterChange={clearSelectedMessage}
+                onSearchChange={clearSelectedMessage}
+                onClearMessages={() => {
+                  setSocketMessages((prev) => ({
+                    ...prev,
+                    [selectedSocket.id]: [],
+                  }));
+                  clearSelectedMessage();
+                }}
+                onTogglePause={() => {
+                  serviceWorkerConnector.sendPacket({
+                    type: selectedSocketDetails.isPaused
+                      ? 'ResumeSocketPacket'
+                      : 'PauseSocketPacket',
+                    payload: { socketId: selectedSocketDetails.id },
+                  });
+                }}
+                onCopyToComposer={copyMessageToComposer}
+                onCustomMessageSeen={() => {
+                  setSelectedSocket((prev) =>
+                    prev ? { ...prev, unseenCustomMessageId: undefined } : prev,
+                  );
+                }}
+              ></MessageTable>
+            </TopPane>
+            <MiddlePane>
+              <MessageDetail
+                isSocketClosed={selectedSocketDetails.status === 'CLOSED'}
+                socketHasMessages={selectedSocketMessages.length > 0}
+                selectedMessage={selectedMessage}
+                onCopyToComposer={copyMessageToComposer}
+              ></MessageDetail>
+            </MiddlePane>
+            <RightOrBottomPane>
+              <MessageComposer
+                ref={composerRef}
+                theme={theme}
+                socketStatus={selectedSocketDetails.status}
+                onSubmit={({ destination, payload }) => {
+                  serviceWorkerConnector.sendPacket({
+                    type: 'UserInjectedSocketMessagePacket',
+                    payload: {
+                      message: {
+                        socketId: selectedSocketDetails.id,
+                        destination,
+                        payload,
+                      },
+                    },
+                  });
+                }}
+              ></MessageComposer>
+            </RightOrBottomPane>
+          </ThreePaneLayout>
+        ) : (
+          <SinglePaneLayout>
+            <EmptySocketSelection hasSockets={sockets.length > 0}></EmptySocketSelection>
+          </SinglePaneLayout>
+        )}
+      </AppLayout>
     </SidebarProvider>
   );
 }

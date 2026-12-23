@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: 'tests',
   testMatch: '*.test.ts',
   outputDir: 'output/test-results',
   forbidOnly: !!process.env.CI,
@@ -16,7 +15,17 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testDir: 'tests',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'harness',
+      testDir: 'harness-tests',
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chromium',
+        headless: !process.env.USE_HEADED,
+      },
     },
   ],
   maxFailures: 1,

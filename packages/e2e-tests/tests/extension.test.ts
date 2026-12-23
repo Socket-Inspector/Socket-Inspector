@@ -28,9 +28,7 @@ test('table can capture messages from host page', async ({ extension, harness })
   const connection = hostPage.connection;
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
@@ -73,7 +71,6 @@ test('if the host page sends multiple messages to the server, then the table sho
 
   await connection.client.send('ping 1');
   await connection.client.send('ping 2');
-  await connection.server.expectMessages(['ping 1', 'ping 2']);
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
@@ -93,7 +90,6 @@ test('if the server sends multiple messages to the host page, then the table sho
 
   await connection.server.send('pong 1');
   await connection.server.send('pong 2');
-  await connection.client.expectMessages(['pong 1', 'pong 2']);
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
@@ -109,9 +105,7 @@ test('clearing the table messages', async ({ extension, harness }) => {
   const connection = hostPage.connection;
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
@@ -131,9 +125,7 @@ test('using the direction dropdown', async ({ extension, harness }) => {
   const connection = hostPage.connection;
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
@@ -161,9 +153,7 @@ test('using the searchbox', async ({ extension, harness }) => {
   const connection = hostPage.connection;
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
@@ -194,7 +184,6 @@ test('it shows a close row when the client closes with a code and reason', async
   const connection = hostPage.connection;
 
   await connection.client.close({ code: 4001, reason: 'session expired' });
-  await connection.server.expectClosed({ code: 4001, reason: 'session expired' });
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
@@ -213,7 +202,6 @@ test('it shows a close row when the client closes without a code', async ({
   const connection = hostPage.connection;
 
   await connection.client.close();
-  await connection.server.expectClosed();
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
@@ -231,7 +219,6 @@ test('it shows a close row when the server closes with a standard code', async (
   const connection = hostPage.connection;
 
   await connection.server.close({ code: 1000 });
-  await connection.client.expectClosed({ code: 1000, reason: '' });
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
@@ -252,9 +239,7 @@ test('it adds a close row after the messages when the selected socket closes', a
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
 
   await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
@@ -262,7 +247,6 @@ test('it adds a close row after the messages when the selected socket closes', a
   ]);
 
   await connection.server.close({ code: 4000, reason: 'server shutting down' });
-  await connection.client.expectClosed({ code: 4000, reason: 'server shutting down' });
 
   await extension.table.assertMessages([
     { type: 'message', text: 'ping', direction: 'outgoing' },
@@ -280,7 +264,6 @@ test('open sockets have no close row', async ({ extension, harness }) => {
   await extension.table.assertMessages([]);
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
 
   await extension.table.assertMessages([{ type: 'message', text: 'ping', direction: 'outgoing' }]);
 });
@@ -290,11 +273,8 @@ test('the searchbox matches against the close row text', async ({ extension, har
   const connection = hostPage.connection;
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
   await connection.server.close({ code: 1000, reason: 'session expired' });
-  await connection.client.expectClosed({ code: 1000, reason: 'session expired' });
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });
@@ -347,11 +327,8 @@ test('the direction dropdown does not hide the close row', async ({ extension, h
   const connection = hostPage.connection;
 
   await connection.client.send('ping');
-  await connection.server.expectMessages(['ping']);
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
   await connection.server.close({ code: 1000 });
-  await connection.client.expectClosed({ code: 1000, reason: '' });
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });

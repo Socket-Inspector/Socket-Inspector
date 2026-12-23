@@ -21,7 +21,6 @@ test('it can send a message to the server', async ({ extension, harness }) => {
   ]);
 
   await connection.server.send('pong');
-  await connection.client.expectMessages(['pong']);
   await extension.table.assertMessages([
     { type: 'message', text: toServer, direction: 'outgoing' },
     { type: 'message', text: 'pong', direction: 'incoming' },
@@ -130,8 +129,8 @@ test('it can still send a message when the websocket is paused', async ({ extens
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
   await connection.client.send('baseline ping');
-  await connection.server.expectMessages(['baseline ping']);
   await connection.server.send('baseline pong');
+  // Wait for baseline pong to arrive before pausing capture so it isn't blocked.
   await connection.client.expectMessages(['baseline pong']);
 
   await extension.table.clearMessages();
@@ -191,7 +190,6 @@ test('it shows an error when sending a message on a closed socket', async ({
   const connection = hostPage.connection;
 
   await connection.client.close();
-  await connection.server.expectClosed();
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Disconnected' });

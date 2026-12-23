@@ -1,12 +1,13 @@
-import type { SocketDetails, SocketMessage } from '@/domain/socket';
+import type { SocketMessage } from '@/domain/socket';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
 import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
-import { MessageDetailWebSocket } from './MessageDetailWebSocket';
+import { MessageDetailActions } from './MessageDetailActions';
+import { MessageDetailRawDisplay } from './MessageDetailRawDisplay';
 import { copyToClipboard } from '@/utils/helpers';
 
 export type MessageDetailProps = {
-  socketStatus: SocketDetails['status'];
-  hasMessages: boolean;
+  isSocketClosed: boolean;
+  socketHasMessages: boolean;
   selectedMessage?: SocketMessage;
   onCopyToComposer: (message: SocketMessage) => void;
 };
@@ -23,13 +24,13 @@ export function MessageDetail(props: MessageDetailProps) {
 }
 
 function MessageDetailContent({
-  socketStatus,
-  hasMessages,
+  isSocketClosed,
+  socketHasMessages,
   selectedMessage,
   onCopyToComposer,
 }: MessageDetailProps) {
-  if (!hasMessages) {
-    if (socketStatus === 'CLOSED') {
+  if (!socketHasMessages) {
+    if (isSocketClosed) {
       return <MessageDetailEmptyView headline="Connection closed"></MessageDetailEmptyView>;
     }
     return (
@@ -49,20 +50,20 @@ function MessageDetailContent({
     );
   }
 
-  const copyPayloadToClipboard = () => {
-    void copyToClipboard(selectedMessage.payload);
-  };
-
   return (
     <div className="h-full w-full">
       <ScrollArea className="h-full w-full">
-        <MessageDetailWebSocket
-          rawText={selectedMessage.payload}
-          onCopyToClipboardClicked={copyPayloadToClipboard}
-          onCopyToComposerClicked={() => {
-            onCopyToComposer(selectedMessage);
-          }}
-        ></MessageDetailWebSocket>
+        <div className="flex items-center justify-end px-2">
+          <MessageDetailActions
+            onCopyToClipboardClicked={() => {
+              void copyToClipboard(selectedMessage.payload);
+            }}
+            onCopyToComposerClicked={() => {
+              onCopyToComposer(selectedMessage);
+            }}
+          ></MessageDetailActions>
+        </div>
+        <MessageDetailRawDisplay rawText={selectedMessage.payload}></MessageDetailRawDisplay>
       </ScrollArea>
     </div>
   );

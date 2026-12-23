@@ -1,10 +1,10 @@
-import { harnessExpect, harnessTest } from '../fixtures';
+import { expect, test } from '../harnessFixtures';
 
-harnessTest('client and server can exchange messages', async ({ harness }) => {
+test('client and server can exchange messages', async ({ harness }) => {
   const hostPage = await harness.openHostPage();
   const { client, server, url } = hostPage.connection;
 
-  harnessExpect(url).toMatch(/^ws:/);
+  expect(url).toMatch(/^ws:/);
 
   await client.send('ping');
   await server.expectMessages(['ping']);

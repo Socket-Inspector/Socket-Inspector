@@ -29,6 +29,50 @@ test('client and server can close a connection with a code and reason', async ({
   await secondConnection.server.expectClosed({ code: 4002, reason: 'server done' });
 });
 
+test('client and server can close without a code or reason', async ({ harness }) => {
+  const hostPage = await harness.openHostPage();
+  const clientNoCode = hostPage.connection;
+  const serverNoCode = await hostPage.addConnection();
+  const clientCodeOnly = await hostPage.addConnection();
+  const serverCodeOnly = await hostPage.addConnection();
+
+  await clientNoCode.client.close();
+  await clientNoCode.server.expectClosed({ code: 1005, reason: '' });
+  await clientNoCode.client.expectClosed({ code: 1005, reason: '' });
+
+  await serverNoCode.server.close();
+  await serverNoCode.client.expectClosed({ code: 1005, reason: '' });
+  await serverNoCode.server.expectClosed({ code: 1005, reason: '' });
+
+  await clientCodeOnly.client.close({ code: 4001 });
+  await clientCodeOnly.server.expectClosed({ code: 4001, reason: '' });
+  await clientCodeOnly.client.expectClosed({ code: 4001, reason: '' });
+
+  await serverCodeOnly.server.close({ code: 1000 });
+  await serverCodeOnly.client.expectClosed({ code: 1000, reason: '' });
+  await serverCodeOnly.server.expectClosed({ code: 1000, reason: '' });
+});
+
+test('messages sent immediately before closing are delivered before the close frame', async ({
+  harness,
+}) => {
+  const hostPage = await harness.openHostPage();
+  const clientClosing = hostPage.connection;
+  const serverClosing = await hostPage.addConnection();
+
+  await clientClosing.client.send('ping 1');
+  await clientClosing.client.send('ping 2');
+  await clientClosing.client.close({ code: 1000 });
+  await clientClosing.server.expectMessages(['ping 1', 'ping 2']);
+  await clientClosing.server.expectClosed({ code: 1000, reason: '' });
+
+  await serverClosing.server.send('pong 1');
+  await serverClosing.server.send('pong 2');
+  await serverClosing.server.close({ code: 1000, reason: 'done' });
+  await serverClosing.client.expectMessages(['pong 1', 'pong 2']);
+  await serverClosing.client.expectClosed({ code: 1000, reason: 'done' });
+});
+
 test('sending or closing on a closed endpoint throws', async ({ harness }) => {
   const hostPage = await harness.openHostPage();
   const { client, server } = hostPage.connection;

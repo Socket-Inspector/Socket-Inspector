@@ -48,3 +48,11 @@ export const test = base.extend<{
 });
 
 export const expect = test.expect;
+
+export const harnessTest = base.extend<{
+  harness: Harness;
+}>({
+  harness: harnessFixture,
+});
+
+export const harnessExpect = harnessTest.expect;

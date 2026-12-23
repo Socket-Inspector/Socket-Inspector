@@ -7,6 +7,7 @@ test('using the pause function', async ({ extension, harness }) => {
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
 
+  // these "expectMessages" calls check that the extension doesn't block messages while capture is running.
   await connection.client.send('ping 1');
   await connection.server.expectMessages(['ping 1']);
   await connection.server.send('pong 1');

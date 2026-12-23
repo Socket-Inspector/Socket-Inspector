@@ -1,7 +1,7 @@
 import { harnessFixture } from '../harness/harnessFixture';
 import { expect, test } from '../harnessFixtures';
 
-// These tests validate the harness itself
+/** These tests validate the harness itself, in isolation from the extension */
 
 test('client and server can exchange messages', async ({ harness }) => {
   const hostPage = await harness.openHostPage();

@@ -1,4 +1,3 @@
-import { harnessFixture } from '../harness/harnessFixture';
 import { expect, test } from '../harnessFixtures';
 
 /** These tests validate the harness itself, in isolation from the extension */

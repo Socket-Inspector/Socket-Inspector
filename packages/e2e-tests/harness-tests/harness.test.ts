@@ -119,9 +119,10 @@ test('expectMessagesToStay passes when quiet and fails if a new message arrives'
   await server.expectMessages(['first']);
   await server.expectMessagesToStay(['first']);
 
+  // delay the send so that a shortened wait window would miss it
   await Promise.all([
     expect(server.expectMessagesToStay(['first'])).rejects.toThrow(),
-    client.send('second'),
+    sleep(150).then(async () => client.send('second')),
   ]);
 });
 
@@ -140,3 +141,9 @@ test('fixture teardown fails on host page error', async ({ context }) => {
     }),
   ).rejects.toThrow('boom');
 });
+
+async function sleep(ms: number): Promise<void> {
+  await new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}

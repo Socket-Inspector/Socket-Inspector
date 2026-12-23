@@ -41,7 +41,7 @@ export class SidebarModel {
         name: socket.url,
       })
       .filter({
-        has: this.page.getByRole('img', { name: socket.status }),
+        has: this.page.getByRole('img', { name: socket.status, exact: true }),
       })
       .nth(index);
   }

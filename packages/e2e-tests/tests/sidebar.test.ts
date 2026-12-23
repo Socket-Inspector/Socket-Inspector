@@ -201,4 +201,10 @@ test('selecting a message and then switching sockets clears the message selectio
   ]);
   await expect(extension.table.selectedRows).toHaveCount(0);
   await expect(extension.detail.selectMessageText).toBeVisible();
+
+  // switch back to the first socket: previous message selection remains cleared
+  await extension.sidebar.selectSocket({ url: firstConnection.url, status: 'Connected' });
+  await extension.table.assertMessages([firstPing]);
+  await expect(extension.table.selectedRows).toHaveCount(0);
+  await expect(extension.detail.selectMessageText).toBeVisible();
 });

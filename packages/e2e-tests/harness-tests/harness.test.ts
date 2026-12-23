@@ -126,6 +126,36 @@ test('expectMessagesToStay passes when quiet and fails if a new message arrives'
   ]);
 });
 
+test('expectMessages fails when received messages differ', async ({ harness }) => {
+  const hostPage = await harness.openHostPage();
+  const { client, server } = hostPage.connection;
+
+  await client.send('first');
+  await client.send('second');
+  await server.expectMessages(['first', 'second']);
+
+  await Promise.all([
+    expect(server.expectMessages(['first'])).rejects.toThrow(),
+    expect(server.expectMessages(['second', 'first'])).rejects.toThrow(),
+    expect(server.expectMessages(['first', 'other'])).rejects.toThrow(),
+  ]);
+});
+
+test('expectClosed fails when not closed or the close frame differs', async ({ harness }) => {
+  const hostPage = await harness.openHostPage();
+  const { client, server } = hostPage.connection;
+
+  await expect(server.expectClosed()).rejects.toThrow();
+
+  await client.close({ code: 4001, reason: 'client done' });
+  await server.expectClosed({ code: 4001, reason: 'client done' });
+
+  await Promise.all([
+    expect(server.expectClosed({ code: 4002 })).rejects.toThrow(),
+    expect(server.expectClosed({ reason: 'other' })).rejects.toThrow(),
+  ]);
+});
+
 test('fixture teardown fails on host page error', async ({ context }) => {
   await expect(
     harnessFixture({ context }, async (harness) => {

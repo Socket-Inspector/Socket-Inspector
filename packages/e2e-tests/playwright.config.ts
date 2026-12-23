@@ -21,6 +21,7 @@ export default defineConfig({
     {
       name: 'harness',
       testDir: 'harness-tests',
+      expect: { timeout: 1000 },
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chromium',

@@ -1,5 +1,7 @@
 import { expect, test } from '../harnessFixtures';
 
+// These tests validate the harness itself
+
 test('client and server can exchange messages', async ({ harness }) => {
   const hostPage = await harness.openHostPage();
   const { client, server, url } = hostPage.connection;

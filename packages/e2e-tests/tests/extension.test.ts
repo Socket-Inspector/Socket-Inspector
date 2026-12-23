@@ -376,7 +376,14 @@ test('the direction dropdown does not hide the close row', async ({ extension, h
     closeRow,
   ]);
 
-  // the direction filter and search combine: the close row still needs to match the search
+  // 'n' matches both 'ping' and 'pong', but only 'pong' should be in the table
+  //  because the direction filter is set to 'Received'
+  await extension.table.enterSearchText('n');
+  await extension.table.assertMessages([
+    { type: 'message', text: 'pong', direction: 'incoming' },
+    closeRow,
+  ]);
+
   await extension.table.enterSearchText('pong');
   await extension.table.assertMessages([{ type: 'message', text: 'pong', direction: 'incoming' }]);
 

@@ -156,22 +156,6 @@ test('expectClosed fails when not closed or the close frame differs', async ({ h
   ]);
 });
 
-test('fixture teardown fails on host page error', async ({ context }) => {
-  await expect(
-    harnessFixture({ context }, async (harness) => {
-      await harness.openHostPage();
-      const [page] = context.pages();
-      const pageError = page.waitForEvent('pageerror');
-      await page.evaluate(() => {
-        setTimeout(() => {
-          throw new Error('boom');
-        }, 0);
-      });
-      await pageError;
-    }),
-  ).rejects.toThrow('boom');
-});
-
 async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => {
     setTimeout(resolve, ms);

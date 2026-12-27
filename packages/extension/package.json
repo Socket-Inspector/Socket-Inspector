@@ -40,7 +40,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
-    "playwright": "1.66.0",
+    "playwright": "catalog:",
     "typescript": "catalog:",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",

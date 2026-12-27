@@ -2,7 +2,9 @@ packages:
   - packages/*
 
 catalog:
-  '@playwright/test': ^1.66.0
+  '@playwright/test': 1.66.0
+  # Used by Vitest Browser Mode. Keep in sync with @playwright/test.
+  playwright: 1.66.0
   '@types/node': ^24.0.0
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0

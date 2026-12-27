@@ -89,14 +89,16 @@ export type DataGridProps<TRow> = {
   'data-testid'?: string;
 };
 
-export type DataGridRowProps = ComponentProps<'tr'> & {
-  rowContext: DataGridRowContext;
-};
+export type DataGridRowProps = Omit<
+  ComponentProps<'tr'>,
+  'id' | 'role' | 'aria-rowindex' | 'aria-selected' | 'data-state'
+>;
 
-export type DataGridCellProps = {
-  id?: string;
-  className?: string;
-  children?: ReactNode;
+export type DataGridCellProps = Omit<
+  ComponentProps<'td'>,
+  'role' | 'aria-colindex' | 'colSpan'
+> & {
+  columnId: string;
 };
 
 export function DataGrid<TRow>(props: DataGridProps<TRow>): ReactNode;
@@ -104,7 +106,7 @@ export function DataGridRow(props: DataGridRowProps): ReactNode;
 export function DataGridCell(props: DataGridCellProps): ReactNode;
 ```
 
-*(Internal metadata needed to connect `DataGrid`, `DataGridRow`, and `DataGridCell`—such as ARIA row/column indices, active-descendant cell IDs, or click-selection handlers—is an implementation detail and does not need to be part of the consumer-facing contract.)*
+*(Internal metadata needed to connect `DataGrid`, `DataGridRow`, and `DataGridCell`—such as per-row context, ARIA row/column indices, active-descendant row IDs, fixed row height, or click-selection handlers—is an implementation detail and does not need to be part of the consumer-facing contract.)*
 
 ### Key Contract Decisions
 
@@ -114,16 +116,18 @@ export function DataGridCell(props: DataGridCellProps): ReactNode;
    - Rendering per row (rather than per-column `renderCell` callbacks) keeps heterogeneous row variants (e.g., `message` vs. `close`) co-located and makes per-row `<ContextMenu>` wrapping natural JSX.
 2. **Selection and identity props live on `<DataGrid>`, not `<DataGridRow>`**:
    - Because rows are virtualized, `<DataGridRow>` is only mounted for visible rows. `DataGrid` needs `getRowKey`, `isRowSelectable`, `selectedRowKey`, and `onSelectRow` over the full `rows` array to support off-screen keyboard navigation, `scrollToKey`, and active-descendant tracking.
+   - `getRowKey` must return a unique, non-empty string for every row in `rows`.
 3. **`headerHeight` and `rowHeight` are required**:
    - Fixed-height virtualization depends on accurate pixel dimensions; making both required keeps the layout contract explicit and prevents header/virtualizer drift.
-4. **Minimal `<DataGridCell>` API**:
-   - Without consumer `colSpan`, each row's `<DataGridCell>` children map 1-to-1 to `columns`, so column indices are managed automatically rather than passed manually by consumers.
+4. **Explicit `columnId` on `<DataGridCell>` & structurally restricted ARIA props**:
+   - Without consumer `colSpan`, each row's `<DataGridCell>` children map 1-to-1 to `columns`. Passing `columnId` (matching `DataGridColumnDef['id']`) lets `DataGridCell` resolve its 1-based `aria-colindex` purely from grid context—safe under React 19 StrictMode and React Compiler, and resilient to fragments or wrapper components without `React.Children` cloning.
+   - `DataGridRowProps` and `DataGridCellProps` omit grid-owned ARIA/state attributes (`id` on rows, `role`, `aria-rowindex`, `aria-selected`, `aria-colindex`, `data-state`, `colSpan`) while preserving standard HTML attributes (such as `data-testid`, `title`, and optional `aria-label`).
 5. **Consumer-owned `<ContextMenu>`**:
    - Keeps `DataGrid` free of Radix `ContextMenu` coupling and lets consumers conditionally wrap only interactive rows with full access to Radix features.
-6. **Grid-managed React keys**:
-   - `DataGrid` manages React reconciliation keys for each rendered row using `getRowKey`, so consumers do not need to manually attach `key` to the root element returned by `renderRow`.
+6. **Grid-managed React keys & per-row context**:
+   - `DataGrid` wraps each rendered row to manage React reconciliation keys (via `getRowKey`) and provide internal per-row context to `<DataGridRow>`. Consumers do not need to manually attach `key` to the root element returned by `renderRow` or thread `rowContext` back into `<DataGridRow>`, while `renderRow(row, rowContext)` still exposes `rowContext` for conditional consumer logic or styling.
 7. **Standard HTML attribute names**:
-   - Uses `'aria-label'` and `'data-testid'` on `DataGridProps` for consistency with `DataGridRowProps` (`ComponentProps<'tr'>`).
+   - Uses `'aria-label'` and `'data-testid'` on `DataGridProps` for consistency with `DataGridRowProps` and `DataGridCellProps`.
 
 ---
 
@@ -131,22 +135,25 @@ export function DataGridCell(props: DataGridCellProps): ReactNode;
 
 ### 4.1 Layout & Virtualization
 
-- `DataGrid` fills the available height and width of its parent flex container and renders a scrollable table region.
+- `DataGrid` fills the available height and width of its parent flex container and renders a scrollable table region using fixed table layout (`table-fixed`) so column widths set via `headerClassName` govern column sizing and cell text truncation (`truncate`) works reliably.
 - Only rows within the visible scroll window (plus an optional `overscan` buffer) are mounted at a time.
-- The rendered header height matches `headerHeight`, and scrolling accounts for the header offset so scrolled-to rows are not obscured beneath the header.
-- Each row's `<DataGridCell>` children correspond 1-to-1 in order with `columns`.
+- The table header is sticky (`position: sticky; top: 0` with an opaque background) at height `headerHeight`, and scrolling accounts for the `headerHeight` offset so scrolled-to rows are not obscured beneath the header. The DOM hierarchy between the scroll viewport and `<thead>` must not introduce an intermediate `overflow-x-auto` wrapper that breaks sticky positioning (note that `@socket-inspector/shadcn`'s `Table` primitive includes an `overflow-x-auto` container by default).
+- Rendered body rows enforce `rowHeight` (constraining height, cell padding, and overflow rather than relying on `<tr>` min-height alone) so actual DOM row heights match fixed-height virtualization calculations.
+- Each row's `<DataGridCell>` children correspond 1-to-1 in order with `columns`, with each cell passing a `columnId` matching its `DataGridColumnDef['id']`. Consumers should keep `<DataGridCell>` as a `table-cell` (place flex layouts on an inner `<div>`, not directly on `<DataGridCell>`).
 
 ### 4.2 Selection & Keyboard Navigation
 
 - Selection is controlled via `selectedRowKey` and `onSelectRow`.
+- `getRowKey` must return a unique, non-empty string for every row in `rows`.
 - `isRowSelectable` defaults to treating all rows as selectable when omitted. Non-selectable rows may appear at any position in `rows`.
 - **Click selection**:
   - Clicking a selectable `<DataGridRow>` invokes `onSelectRow({ key, row })`.
   - Any consumer-supplied `onClick` handler on `<DataGridRow>` is still invoked.
   - Clicking a non-selectable `<DataGridRow>` does not trigger `onSelectRow`.
 - **Keyboard navigation** (when the grid has focus):
+  - When `onSelectRow` is omitted or `rows` contains no selectable rows, `DataGrid` must not prevent default scroll behavior on `ArrowUp`/`ArrowDown`.
   - **`ArrowDown`**: Prevents default scroll behavior. If `selectedRowKey` is unset or not present in `rows`, selects the first selectable row. Otherwise, selects the next selectable row after the current selection, skipping non-selectable rows. Scrolls the newly selected row into view.
-  - **`ArrowUp`**: Prevents default scroll behavior. If `selectedRowKey` is present in `rows`, selects the previous selectable row before the current selection, skipping non-selectable rows. Scrolls the newly selected row into view.
+  - **`ArrowUp`**: Prevents default scroll behavior. If `selectedRowKey` is present in `rows`, selects the previous selectable row before the current selection, skipping non-selectable rows. Scrolls the newly selected row into view. When `selectedRowKey` is unset or absent from `rows`, selection remains unchanged.
   - If no selectable target exists in the requested direction, selection remains unchanged.
 
 ### 4.3 Imperative Scrolling (`DataGridHandle`)
@@ -156,8 +163,9 @@ export function DataGridCell(props: DataGridCellProps): ReactNode;
 
 ### 4.4 Composition with `asChild` Wrappers
 
-- `<DataGridRow>` forwards its `ref`, event handlers, and HTML attributes to its underlying `<tr>` element so it composes with `asChild` triggers such as Radix `<ContextMenuTrigger asChild>`.
-- **Selected-state resilience**: Opening or closing a Radix `ContextMenu` on a selected row overwrites the element's `data-state` attribute (`"open"` / `"closed"`). Selected-row visual styling must not break when `data-state` is overwritten.
+- `<DataGridRow>` forwards its `ref`, event handlers, and HTML attributes to its underlying `<tr>` element, **merging** `style`, `className`, and event handlers (e.g., `onClick`) rather than overwriting them, so it composes cleanly with `asChild` triggers such as Radix `<ContextMenuTrigger asChild>` (which injects `style={{ WebkitTouchCallout: 'none' }}` and pointer/context-menu handlers).
+- **Selected-state resilience**: Opening or closing a Radix `ContextMenu` on a selected row overwrites the element's `data-state` attribute (`"open"` / `"closed"`). Selected-row visual styling must not depend on `data-state` (e.g., style via `aria-selected="true"` instead).
+- **Post-menu focus note**: Because keyboard focus resides on `<table tabIndex={0}>` rather than `<tr>`, Radix closing a `<ContextMenu>` may attempt to refocus the non-focusable `<tr>` trigger and drop focus to `<body>`. Consumers using `<ContextMenu>` that want seamless post-menu keyboard navigation should handle focus return (e.g., via `ContextMenuContent`'s `onCloseAutoFocus`).
 
 ---
 
@@ -171,16 +179,16 @@ The rendered DOM must satisfy the following observable contract:
   - `role="grid"`, keyboard-focusable (`tabIndex={0}`), `aria-label`, `aria-multiselectable="false"`, and optional `data-testid`.
   - `aria-colcount` equals `columns.length`.
   - `aria-rowcount` equals `rows.length + 1` (header row plus all rows in `rows`, including unmounted virtualized rows).
-  - `aria-activedescendant` references the active cell ID of the selected row **only while that row is currently mounted**; when no row is selected or the selected row is scrolled out of the virtual window, `aria-activedescendant` must be omitted so it never references a missing DOM node.
+  - `aria-activedescendant` references the grid-owned `id` of the selected `<DataGridRow>` (`<tr role="row">`) **only while that row is currently mounted**; when no row is selected or the selected row is scrolled out of the virtual window, `aria-activedescendant` must be omitted so it never references a missing DOM node. Targeting the row (rather than column 1's cell) ensures screen readers announce all columns and the row's `aria-selected` state for 1D row-navigation grids.
 - **Header**:
   - Header group has `role="rowgroup"`.
   - Header row has `role="row"` and `aria-rowindex="1"`.
   - Column header cells have `role="columnheader"` and 1-based `aria-colindex`.
 - **Body & data rows**:
   - Body group has `role="rowgroup"`.
-  - Rendered `<DataGridRow>` elements have `role="row"` and 1-based `aria-rowindex` equal to `index + 2`.
-  - Selectable rows expose `aria-selected` (`"true"` when selected, `"false"` otherwise).
-  - Rendered `<DataGridCell>` elements have `role="gridcell"` and 1-based `aria-colindex`.
+  - Rendered `<DataGridRow>` elements have `role="row"`, a grid-owned `id` scoped per grid instance (e.g., via `useId()`) and derived from a sanitized/encoded `rowKey` (not `index`, so insertions/filtering above the selection do not trigger spurious screen reader re-announcements), and 1-based `aria-rowindex` equal to `index + 2`.
+  - Selectable rows expose `aria-selected` (`"true"` when selected, `"false"` otherwise); non-selectable rows omit `aria-selected`.
+  - Rendered `<DataGridCell>` elements have `role="gridcell"` and 1-based `aria-colindex` resolved from `columnId` against `columns`.
   - Any non-data rows rendered inside `<tbody>` (for example, virtualization spacers) must have `aria-hidden="true"` and `role="presentation"`.
 
 ### 5.2 Existing Test & Platform Compatibility
@@ -190,7 +198,7 @@ The rendered DOM must satisfy the following observable contract:
   - visible data rows via `tbody tr:not([aria-hidden="true"])`
   - selected rows via `tbody tr[aria-selected="true"]`
   - rows and cells via `role="row"` and `role="gridcell"`
-- **Tooling & style**: Must work cleanly with React 19, React Compiler (`babel-plugin-react-compiler`), `@socket-inspector/shadcn` primitives, and repository coding guidelines (no `switch` statements, <= 2 parameters per function, internal helpers below exports).
+- **Tooling & style**: Must work cleanly with React 19, React Compiler (`babel-plugin-react-compiler`), `@socket-inspector/shadcn` primitives, and repository coding guidelines (no `switch` statements, <= 2 parameters per function, internal helpers below exports). Note that `@tanstack/react-virtual`'s `useVirtualizer` mutates internal state on a stable object reference, so the virtualizer integration inside `DataGrid` must explicitly account for React Compiler (e.g., `"use no memo"` at the virtualizer boundary) so scroll updates are not memoized away.
 
 ---
 
@@ -235,19 +243,20 @@ return (
       rowHeight={25}
       aria-label="Captured Messages"
       data-testid="message-table"
-      renderRow={(row, rowContext) => {
+      renderRow={(row) => {
         if (row.type === 'close') {
           return (
             <DataGridRow
-              rowContext={rowContext}
               className="text-muted-foreground hover:bg-transparent"
               data-testid="message-table-close-row"
             >
-              <DataGridCell className="flex items-center space-x-2">
-                <Ban aria-hidden className="h-4 w-4 flex-none shrink-0 text-red-400" />
-                <span className="min-w-0 flex-1 truncate">{row.displayText}</span>
+              <DataGridCell columnId="data">
+                <div className="flex items-center space-x-2">
+                  <Ban aria-hidden className="h-4 w-4 flex-none shrink-0 text-red-400" />
+                  <span className="min-w-0 flex-1 truncate">{row.displayText}</span>
+                </div>
               </DataGridCell>
-              <DataGridCell className="tabular-nums">
+              <DataGridCell columnId="time" className="tabular-nums">
                 {formatTimestamp(row.timestampISO)}
               </DataGridCell>
             </DataGridRow>
@@ -258,21 +267,19 @@ return (
         return (
           <ContextMenu>
             <ContextMenuTrigger asChild>
-              <DataGridRow
-                rowContext={rowContext}
-                id={`row-${message.id}`}
-                className="cursor-pointer"
-              >
-                <DataGridCell className="flex items-center space-x-2">
-                  <MessageDirectionIcon
-                    direction={message.endpoints.destination === 'server' ? 'up' : 'down'}
-                  />
-                  {message.endpoints.source === 'chrome_extension' && <CustomMessageBadge />}
-                  <span className="min-w-0 flex-1 truncate" id={getPayloadPreviewId(message.id)}>
-                    {payloadPreview(message.payload)}
-                  </span>
+              <DataGridRow className="cursor-pointer">
+                <DataGridCell columnId="data">
+                  <div className="flex items-center space-x-2">
+                    <MessageDirectionIcon
+                      direction={message.endpoints.destination === 'server' ? 'up' : 'down'}
+                    />
+                    {message.endpoints.source === 'chrome_extension' && <CustomMessageBadge />}
+                    <span className="min-w-0 flex-1 truncate" id={getPayloadPreviewId(message.id)}>
+                      {payloadPreview(message.payload)}
+                    </span>
+                  </div>
                 </DataGridCell>
-                <DataGridCell className="tabular-nums">
+                <DataGridCell columnId="time" className="tabular-nums">
                   {formatTimestamp(message.timestampISO)}
                 </DataGridCell>
               </DataGridRow>
@@ -310,14 +317,18 @@ const SOCKET_IO_COLUMNS: ReadonlyArray<DataGridColumnDef> = [
   rowHeight={25}
   aria-label="Captured Socket.IO Packets"
   data-testid="message-table"
-  renderRow={(row, rowContext) => {
+  renderRow={(row) => {
     if (row.type === 'lifecycle') {
       return (
-        <DataGridRow rowContext={rowContext} className="text-muted-foreground hover:bg-transparent">
-          <DataGridCell>{row.eventLabel}</DataGridCell>
-          <DataGridCell>{row.namespace}</DataGridCell>
-          <DataGridCell className="truncate">{row.summary}</DataGridCell>
-          <DataGridCell className="tabular-nums">{formatTimestamp(row.timestampISO)}</DataGridCell>
+        <DataGridRow className="text-muted-foreground hover:bg-transparent">
+          <DataGridCell columnId="event">{row.eventLabel}</DataGridCell>
+          <DataGridCell columnId="namespace">{row.namespace}</DataGridCell>
+          <DataGridCell columnId="data" className="truncate">
+            {row.summary}
+          </DataGridCell>
+          <DataGridCell columnId="time" className="tabular-nums">
+            {formatTimestamp(row.timestampISO)}
+          </DataGridCell>
         </DataGridRow>
       );
     }
@@ -325,11 +336,13 @@ const SOCKET_IO_COLUMNS: ReadonlyArray<DataGridColumnDef> = [
     return (
       <ContextMenu>
         <ContextMenuTrigger asChild>
-          <DataGridRow rowContext={rowContext} className="cursor-pointer">
-            <DataGridCell>{/* direction icon + event name */}</DataGridCell>
-            <DataGridCell>{row.packet.namespace}</DataGridCell>
-            <DataGridCell className="truncate">{row.packet.argsPreview}</DataGridCell>
-            <DataGridCell className="tabular-nums">
+          <DataGridRow className="cursor-pointer">
+            <DataGridCell columnId="event">{/* direction icon + event name */}</DataGridCell>
+            <DataGridCell columnId="namespace">{row.packet.namespace}</DataGridCell>
+            <DataGridCell columnId="data" className="truncate">
+              {row.packet.argsPreview}
+            </DataGridCell>
+            <DataGridCell columnId="time" className="tabular-nums">
               {formatTimestamp(row.packet.timestampISO)}
             </DataGridCell>
           </DataGridRow>

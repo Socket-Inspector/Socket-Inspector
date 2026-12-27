@@ -1,5 +1,5 @@
 import type { Browser } from '#imports';
-import { touchLastError } from '@/utils/helpers';
+import { touchLastError } from '@/utils/touchLastError';
 import { isPacket, type Packet } from './packet';
 
 export type RelayArgs = {

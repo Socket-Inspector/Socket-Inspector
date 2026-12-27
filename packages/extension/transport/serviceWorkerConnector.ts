@@ -1,6 +1,6 @@
 import { browser, type Browser } from '#imports';
 import type { LogFn } from '@/utils/customLogger';
-import { touchLastError } from '@/utils/helpers';
+import { touchLastError } from '@/utils/touchLastError';
 import { createDebugPacket } from './packetFactory';
 import type { Packet } from './packet';
 

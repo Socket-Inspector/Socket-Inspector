@@ -69,14 +69,6 @@ export const CloseConnectionPacketSchema = z.object({
 });
 export type CloseConnectionPacket = z.infer<typeof CloseConnectionPacketSchema>;
 
-export const DetectedSocketIOPacketSchema = z.object({
-  type: z.literal('DetectedSocketIOPacket'),
-  payload: z.object({
-    socketId: z.string(),
-  }),
-});
-export type DetectedSocketIOPacket = z.infer<typeof DetectedSocketIOPacketSchema>;
-
 /** Union of all Packet Types */
 export const PacketSchema = z.discriminatedUnion('type', [
   SocketDetailsPacketSchema,
@@ -87,7 +79,6 @@ export const PacketSchema = z.discriminatedUnion('type', [
   PauseSocketPacketSchema,
   ResumeSocketPacketSchema,
   CloseConnectionPacketSchema,
-  DetectedSocketIOPacketSchema,
 ]);
 export type Packet = z.infer<typeof PacketSchema>;
 

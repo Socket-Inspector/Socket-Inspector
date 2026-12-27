@@ -1,7 +1,6 @@
 import { defineContentScript } from '#imports';
 import type { SocketDetails } from '@/domain/socket';
 import type { Packet } from '@/transport/packet';
-import { isSocketIO } from '@/utils/socketIO/isSocketIO';
 import { WindowConnector } from '@/transport/windowConnector';
 import {
   type CloseDetails,
@@ -113,13 +112,6 @@ const patchSocketSync = () => {
         type: 'SocketDetailsPacket',
         payload: { socket: connection.socket },
       });
-
-      if (isSocketIO(socketUrl)) {
-        windowConnector.sendPacket({
-          type: 'DetectedSocketIOPacket',
-          payload: { socketId },
-        });
-      }
 
       return observer;
     },

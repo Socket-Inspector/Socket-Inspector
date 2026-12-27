@@ -32,17 +32,17 @@ This document defines the **public API, responsibility boundary, and behavioral 
 
 ## 2. Responsibility Boundary
 
-| Concern | Owner |
-| --- | --- |
-| Scrollable container & row virtualization | `DataGrid` |
-| Column header rendering & fixed header/row height alignment | `DataGrid` |
-| WCAG 2.1 AA ARIA grid attributes & mounted-only `aria-activedescendant` | `DataGrid` / `DataGridRow` / `DataGridCell` |
-| Single-row selection coordination & `ArrowUp`/`ArrowDown` navigation | `DataGrid` |
-| Imperative scrolling (`scrollToKey`, `scrollToIndex`) | `DataGrid` (`ref` handle) |
-| Landmark structure, heading, toolbar, search & filtering | Protocol consumer (`MessageTable`, etc.) |
-| Building `rows` (e.g., union of data & status rows) and deciding selectability | Protocol consumer |
-| Row styling variants, cell contents, and row `<ContextMenu>` wrapping | Protocol consumer (`renderRow`) |
-| Domain-driven scroll triggers (e.g., scrolling to a newly sent custom message) | Protocol consumer (via `DataGridHandle`) |
+| Concern                                                                        | Owner                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------- |
+| Scrollable container & row virtualization                                      | `DataGrid`                                  |
+| Column header rendering & fixed header/row height alignment                    | `DataGrid`                                  |
+| WCAG 2.1 AA ARIA grid attributes & mounted-only `aria-activedescendant`        | `DataGrid` / `DataGridRow` / `DataGridCell` |
+| Single-row selection coordination & `ArrowUp`/`ArrowDown` navigation           | `DataGrid`                                  |
+| Imperative scrolling (`scrollToKey`, `scrollToIndex`)                          | `DataGrid` (`ref` handle)                   |
+| Landmark structure, heading, toolbar, search & filtering                       | Protocol consumer (`MessageTable`, etc.)    |
+| Building `rows` (e.g., union of data & status rows) and deciding selectability | Protocol consumer                           |
+| Row styling variants, cell contents, and row `<ContextMenu>` wrapping          | Protocol consumer (`renderRow`)             |
+| Domain-driven scroll triggers (e.g., scrolling to a newly sent custom message) | Protocol consumer (via `DataGridHandle`)    |
 
 ---
 
@@ -94,10 +94,7 @@ export type DataGridRowProps = Omit<
   'id' | 'role' | 'aria-rowindex' | 'aria-selected' | 'data-state'
 >;
 
-export type DataGridCellProps = Omit<
-  ComponentProps<'td'>,
-  'role' | 'aria-colindex' | 'colSpan'
-> & {
+export type DataGridCellProps = Omit<ComponentProps<'td'>, 'role' | 'aria-colindex' | 'colSpan'> & {
   columnId: string;
 };
 
@@ -106,7 +103,7 @@ export function DataGridRow(props: DataGridRowProps): ReactNode;
 export function DataGridCell(props: DataGridCellProps): ReactNode;
 ```
 
-*(Internal metadata needed to connect `DataGrid`, `DataGridRow`, and `DataGridCell`—such as per-row context, ARIA row/column indices, active-descendant row IDs, fixed row height, or click-selection handlers—is an implementation detail and does not need to be part of the consumer-facing contract.)*
+_(Internal metadata needed to connect `DataGrid`, `DataGridRow`, and `DataGridCell`—such as per-row context, ARIA row/column indices, active-descendant row IDs, fixed row height, or click-selection handlers—is an implementation detail and does not need to be part of the consumer-facing contract.)_
 
 ### Key Contract Decisions
 

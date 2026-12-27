@@ -38,6 +38,7 @@ export default defineConfig({
               },
             }),
             headless: true,
+            screenshotFailures: false,
             instances: [{ browser: 'chromium' }],
           },
         },

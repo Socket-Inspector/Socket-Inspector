@@ -13,7 +13,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['**/*.spec.ts', '**/*.spec.tsx'],
-          exclude: [...configDefaults.exclude, '**/*.browser.spec.{ts,tsx}', '**/playwright/**'],
+          exclude: [...configDefaults.exclude, '**/*.component.spec.{ts,tsx}', '**/playwright/**'],
           environment: 'node',
         },
       },
@@ -27,7 +27,7 @@ export default defineConfig({
         },
         test: {
           name: 'browser',
-          include: ['**/*.browser.spec.ts', '**/*.browser.spec.tsx'],
+          include: ['**/*.component.spec.ts', '**/*.component.spec.tsx'],
           exclude: [...configDefaults.exclude, '**/playwright/**'],
           setupFiles: ['./vitest.browser.setup.ts'],
           browser: {

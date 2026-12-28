@@ -149,16 +149,15 @@ export function MessageTable({
             );
           }
           const { message } = row;
+          const { source, destination } = message.endpoints;
           return (
             <ContextMenu>
               <ContextMenuTrigger asChild>
                 <DataGridRow className="cursor-pointer">
                   <DataGridCell columnId="data">
                     <div className="flex items-center space-x-2">
-                      <MessageDirectionIcon
-                        direction={message.endpoints.destination === 'server' ? 'up' : 'down'}
-                      />
-                      {message.endpoints.source === 'chrome_extension' && <CustomMessageBadge />}
+                      <MessageDirectionIcon direction={destination === 'server' ? 'up' : 'down'} />
+                      {source === 'chrome_extension' && <CustomMessageBadge />}
                       <span className="min-w-0 flex-1 truncate">
                         {payloadPreview(message.payload)}
                       </span>

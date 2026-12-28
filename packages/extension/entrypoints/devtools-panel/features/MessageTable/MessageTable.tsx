@@ -6,13 +6,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@socket-inspector/shadcn/ContextMenu';
-import {
-  DataGrid,
-  DataGridCell,
-  DataGridRow,
-  type DataGridColumnDef,
-  type DataGridHandle,
-} from '@/components/DataGrid';
+import { DataGrid, DataGridCell, DataGridRow, type DataGridHandle } from '@/components/DataGrid';
 import type { SocketCloseDetails, SocketDetails, SocketMessage } from '@/domain/socket';
 import { copyToClipboard } from '@/utils/helpers';
 import { CustomMessageBadge } from './CustomMessageBadge';
@@ -52,13 +46,6 @@ export function MessageTable({
   onCustomMessageSeen,
 }: MessageTableProps) {
   const gridRef = useRef<DataGridHandle>(null);
-
-  const MESSAGE_TABLE_COLUMNS: ReadonlyArray<DataGridColumnDef> = [
-    { id: 'data', header: 'Data' },
-    { id: 'time', header: 'Time', headerClassName: 'w-25' },
-  ];
-  const TABLE_HEADER_HEIGHT = 32;
-  const TABLE_BODY_ROW_HEIGHT = 25;
 
   const [searchText, setSearchText] = useState('');
   const [filterValue, setFilterValue] = useState<MessageFilterOption>('all');
@@ -128,15 +115,18 @@ export function MessageTable({
       <DataGrid
         ref={gridRef}
         rows={rows}
-        columns={MESSAGE_TABLE_COLUMNS}
+        columns={[
+          { id: 'data', header: 'Data' },
+          { id: 'time', header: 'Time', headerClassName: 'w-25' },
+        ]}
         getRowKey={getRowKey}
         isRowSelectable={(row) => row.type === 'message'}
         selectedRowKey={selectedMessageId}
         onSelectRow={({ key }) => {
           onSelectMessage(key);
         }}
-        headerHeight={TABLE_HEADER_HEIGHT}
-        rowHeight={TABLE_BODY_ROW_HEIGHT}
+        headerHeight={32}
+        rowHeight={25}
         aria-label="Captured Messages"
         data-testid="message-table"
         renderRow={(row) => {

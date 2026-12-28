@@ -148,9 +148,9 @@ _(Internal metadata needed to connect `DataGrid`, `DataGridRow`, and `DataGridCe
   - Any consumer-supplied `onClick` handler on `<DataGridRow>` is still invoked.
   - Clicking a non-selectable `<DataGridRow>` does not trigger `onSelectRow`.
 - **Keyboard navigation** (when the grid has focus):
-  - When `onSelectRow` is omitted or `rows` contains no selectable rows, `DataGrid` must not prevent default scroll behavior on `ArrowUp`/`ArrowDown`.
-  - **`ArrowDown`**: Prevents default scroll behavior. If `selectedRowKey` is unset or not present in `rows`, selects the first selectable row. Otherwise, selects the next selectable row after the current selection, skipping non-selectable rows. Scrolls the newly selected row into view.
-  - **`ArrowUp`**: Prevents default scroll behavior. If `selectedRowKey` is present in `rows`, selects the previous selectable row before the current selection, skipping non-selectable rows. Scrolls the newly selected row into view. When `selectedRowKey` is unset or absent from `rows`, selection remains unchanged.
+  - `ArrowUp`/`ArrowDown` always prevent default scroll behavior, even when `rows` is empty, contains no selectable rows, or `onSelectRow` is omitted.
+  - **`ArrowDown`**: If `selectedRowKey` is unset or not present in `rows`, selects the first selectable row. Otherwise, selects the next selectable row after the current selection, skipping non-selectable rows. Scrolls the newly selected row into view.
+  - **`ArrowUp`**: If `selectedRowKey` is present in `rows`, selects the previous selectable row before the current selection, skipping non-selectable rows. Scrolls the newly selected row into view. When `selectedRowKey` is unset or absent from `rows`, selection remains unchanged.
   - If no selectable target exists in the requested direction, selection remains unchanged.
 
 ### 4.3 Imperative Scrolling (`DataGridHandle`)
@@ -161,7 +161,8 @@ _(Internal metadata needed to connect `DataGrid`, `DataGridRow`, and `DataGridCe
 ### 4.4 Composition with `asChild` Wrappers
 
 - `<DataGridRow>` forwards its `ref`, event handlers, and HTML attributes to its underlying `<tr>` element, **merging** `style`, `className`, and event handlers (e.g., `onClick`) rather than overwriting them, so it composes cleanly with `asChild` triggers such as Radix `<ContextMenuTrigger asChild>` (which injects `style={{ WebkitTouchCallout: 'none' }}` and pointer/context-menu handlers).
-- **Selected-state resilience**: Opening or closing a Radix `ContextMenu` on a selected row overwrites the element's `data-state` attribute (`"open"` / `"closed"`). Selected-row visual styling must not depend on `data-state` (e.g., style via `aria-selected="true"` instead).
+- **Grid-owned attributes take precedence**: `asChild` wrappers inject props into `<DataGridRow>` that collide with grid-owned attributes (for example, Radix `<ContextMenuTrigger asChild>` injects `data-state="open"` / `"closed"`). `<DataGridRow>` must apply its grid-owned attributes (`id`, `role`, `aria-rowindex`, `aria-selected`, `data-state`) after any received props so they always win, rather than letting a wrapper overwrite them.
+- **Selected-row styling**: Selected-row visual styling uses `data-state="selected"`, matching the built-in `data-[state=selected]` styling of `@socket-inspector/shadcn`'s `TableRow`. Because grid-owned attributes take precedence, opening or closing a row `<ContextMenu>` must not change a row's `data-state` or its selected styling.
 - **Post-menu focus note**: Because keyboard focus resides on `<table tabIndex={0}>` rather than `<tr>`, Radix closing a `<ContextMenu>` may attempt to refocus the non-focusable `<tr>` trigger and drop focus to `<body>`. Consumers using `<ContextMenu>` that want seamless post-menu keyboard navigation should handle focus return (e.g., via `ContextMenuContent`'s `onCloseAutoFocus`).
 
 ---
@@ -185,6 +186,7 @@ The rendered DOM must satisfy the following observable contract:
   - Body group has `role="rowgroup"`.
   - Rendered `<DataGridRow>` elements have `role="row"`, a grid-owned `id` scoped per grid instance (e.g., via `useId()`) and derived from a sanitized/encoded `rowKey` (not `index`, so insertions/filtering above the selection do not trigger spurious screen reader re-announcements), and 1-based `aria-rowindex` equal to `index + 2`.
   - Selectable rows expose `aria-selected` (`"true"` when selected, `"false"` otherwise); non-selectable rows omit `aria-selected`.
+  - The selected row has `data-state="selected"`; all other rows omit `data-state`, including while a wrapping `<ContextMenu>` is open.
   - Rendered `<DataGridCell>` elements have `role="gridcell"` and 1-based `aria-colindex` resolved from `columnId` against `columns`.
   - Any non-data rows rendered inside `<tbody>` (for example, virtualization spacers) must have `aria-hidden="true"` and `role="presentation"`.
 

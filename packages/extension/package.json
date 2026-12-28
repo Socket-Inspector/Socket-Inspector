@@ -13,6 +13,7 @@
     "postinstall": "wxt prepare",
     "prepare": "wxt prepare",
     "test:unit": "vitest run",
+    "test:watch": "vitest --browser.headless=false",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"
   },

@@ -71,11 +71,12 @@ describe('MessageTable', () => {
     await expect.element(firstRow.getByText('Custom')).not.toBeInTheDocument();
   });
 
-  it('renders a non-selectable close row for closed sockets', async () => {
+  it('renders a non-selectable close row for closed sockets and preserves selection when clicked', async () => {
     const messages = [createMessage({ id: 'msg-1', payload: 'ping' })];
     const screen = await renderMessageTable({
       socket: createClosedSocket(),
       messages,
+      manageSelection: true,
     });
 
     const grid = screen.getByTestId('message-table');
@@ -95,6 +96,20 @@ describe('MessageTable', () => {
 
     await closeRow.click();
     expect(screen.callbacks.onSelectMessage).not.toHaveBeenCalled();
+
+    const firstRow = screen.getByRole('row', { name: /ping/ });
+    await firstRow.click();
+    expect(screen.callbacks.onSelectMessage).toHaveBeenCalledTimes(1);
+    await expect.element(firstRow).toHaveAttribute('aria-selected', 'true');
+    await expect.element(firstRow).toHaveAttribute('data-state', 'selected');
+
+    await closeRow.click();
+    expect(screen.callbacks.onSelectMessage).toHaveBeenCalledTimes(1);
+    await expect.element(firstRow).toHaveAttribute('aria-selected', 'true');
+    await expect.element(firstRow).toHaveAttribute('data-state', 'selected');
+    await expect.element(closeRow).not.toHaveAttribute('aria-selected');
+    await expect.element(closeRow).not.toHaveAttribute('data-state');
+    await expectActiveDescendantInSelectedRow(grid.element());
   });
 
   it('selects rows on click and maintains aria-selected and aria-activedescendant', async () => {
@@ -165,7 +180,7 @@ describe('MessageTable', () => {
     expect(screen.callbacks.onSelectMessage).toHaveBeenCalledTimes(3);
   });
 
-  it('virtualizes large lists and omits aria-activedescendant when the selected row scrolls out of view', async () => {
+  it('virtualizes large lists and toggles aria-activedescendant as the selected row scrolls out of and back into view', async () => {
     const messages = Array.from({ length: 120 }, (_, index) =>
       createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
     );
@@ -182,13 +197,16 @@ describe('MessageTable', () => {
     expect(initialVisibleRows.length).toBeGreaterThan(0);
     expect(initialVisibleRows.length).toBeLessThan(messages.length);
 
-    const spacerRows = grid.element().querySelectorAll('tbody tr[aria-hidden="true"]');
-    expect(spacerRows.length).toBeGreaterThan(0);
-    for (const spacer of spacerRows) {
-      expect(spacer.getAttribute('role')).toBe('presentation');
+    // Any non-data rows used for virtualization padding must be hidden from assistive tech
+    for (const tr of grid.element().querySelectorAll('tbody tr')) {
+      if (tr.getAttribute('aria-hidden') === 'true') {
+        expect(['presentation', 'none']).toContain(tr.getAttribute('role'));
+      } else {
+        expect(tr.getAttribute('role')).toBe('row');
+      }
     }
 
-    await expect.element(grid).toHaveAttribute('aria-activedescendant');
+    await expectActiveDescendantInSelectedRow(grid.element());
 
     const scrollContainer = findScrollContainer(grid.element());
     scrollContainer.scrollTop = 2000;
@@ -200,31 +218,50 @@ describe('MessageTable', () => {
     const scrolledRows = getVisibleBodyRows(grid.element());
     expect(scrolledRows.length).toBeGreaterThan(0);
     expect(scrolledRows.length).toBeLessThan(messages.length);
+
+    scrollContainer.scrollTop = 0;
+    scrollContainer.dispatchEvent(new Event('scroll'));
+
+    await expect
+      .element(screen.getByRole('row', { name: /message-0\b/ }))
+      .toHaveAttribute('aria-selected', 'true');
+    await expectActiveDescendantInSelectedRow(grid.element());
   });
 
-  it('scrolls an off-screen custom message into view and invokes onCustomMessageSeen', async () => {
-    const messages = Array.from({ length: 120 }, (_, index) =>
+  it('scrolls a newly arrived off-screen custom message into view and invokes onCustomMessageSeen', async () => {
+    const initialMessages = Array.from({ length: 119 }, (_, index) =>
       createMessage({
         id: `msg-${index}`,
         payload: `message-${index}`,
-        endpoints:
-          index === 119
-            ? { source: 'chrome_extension', destination: 'server' }
-            : { source: 'client', destination: 'server' },
       }),
     );
+    const customMessage = createMessage({
+      id: 'msg-119',
+      payload: 'message-119',
+      endpoints: { source: 'chrome_extension', destination: 'server' },
+    });
 
     const screen = await renderMessageTable({
-      messages,
+      messages: initialMessages,
       containerHeight: 240,
     });
 
-    await expect.element(screen.getByText('message-119', { exact: true })).not.toBeInTheDocument();
+    const gridElement = screen.getByTestId('message-table').element();
 
-    await screen.rerenderWith({ unseenCustomMessageId: 'msg-119' });
+    await screen.rerenderWith({
+      messages: [...initialMessages, customMessage],
+      unseenCustomMessageId: customMessage.id,
+    });
 
     expect(screen.callbacks.onCustomMessageSeen).toHaveBeenCalledTimes(1);
-    await expect.element(screen.getByText('message-119', { exact: true })).toBeVisible();
+    await screen.rerenderWith({ unseenCustomMessageId: undefined });
+
+    const customRow = screen.getByRole('row', { name: /message-119\b/ });
+    await expect.element(customRow).toBeVisible();
+    await expect
+      .poll(() => isRowFullyVisible({ row: customRow.element(), gridElement }))
+      .toBe(true);
+    expect(screen.callbacks.onCustomMessageSeen).toHaveBeenCalledTimes(1);
   });
 
   it('filters messages by direction and search text while preserving close row search rules', async () => {
@@ -453,7 +490,7 @@ describe('MessageTable', () => {
     expect(getVisibleBodyRows(grid.element())).toEqual([closeRow.element()]);
   });
 
-  it('filters to received messages, treats custom messages as sent, and keeps the close row', async () => {
+  it('filters messages by destination including custom messages to client or server and keeps the close row', async () => {
     const screen = await renderMessageTable({
       socket: createClosedSocket(),
       messages: [
@@ -469,30 +506,41 @@ describe('MessageTable', () => {
         }),
         createMessage({
           id: 'msg-3',
-          payload: 'from extension',
+          payload: 'custom to server',
           endpoints: { source: 'chrome_extension', destination: 'server' },
+        }),
+        createMessage({
+          id: 'msg-4',
+          payload: 'custom to client',
+          endpoints: { source: 'chrome_extension', destination: 'client' },
         }),
       ],
     });
 
     const grid = screen.getByTestId('message-table');
 
+    const customToClientRow = screen.getByRole('row', { name: /custom to client/ });
+    await expect.element(customToClientRow.getByRole('img', { name: 'incoming' })).toBeVisible();
+    await expect.element(customToClientRow.getByText('Custom')).toBeVisible();
+
     await selectDirectionFilter(screen, 'Received');
     await expect.element(screen.getByText('from server')).toBeVisible();
+    await expect.element(screen.getByText('custom to client')).toBeVisible();
     await expect.element(screen.getByText('from client')).not.toBeInTheDocument();
-    await expect.element(screen.getByText('from extension')).not.toBeInTheDocument();
+    await expect.element(screen.getByText('custom to server')).not.toBeInTheDocument();
     await expect.element(screen.getByTestId('message-table-close-row')).toBeVisible();
-    await expect.element(grid).toHaveAttribute('aria-rowcount', '3');
+    await expect.element(grid).toHaveAttribute('aria-rowcount', '4');
 
     await selectDirectionFilter(screen, 'Sent');
     await expect.element(screen.getByText('from client')).toBeVisible();
-    await expect.element(screen.getByText('from extension')).toBeVisible();
+    await expect.element(screen.getByText('custom to server')).toBeVisible();
     await expect.element(screen.getByText('from server')).not.toBeInTheDocument();
+    await expect.element(screen.getByText('custom to client')).not.toBeInTheDocument();
     await expect.element(grid).toHaveAttribute('aria-rowcount', '4');
 
     // aria-rowindex reflects the filtered position, not the unfiltered message index
     await expect
-      .element(screen.getByRole('row', { name: /from extension/ }))
+      .element(screen.getByRole('row', { name: /custom to server/ }))
       .toHaveAttribute('aria-rowindex', '3');
     await expect
       .element(screen.getByTestId('message-table-close-row'))
@@ -719,6 +767,37 @@ describe('MessageTable', () => {
     await expectActiveDescendantInSelectedRow(grid.element());
   });
 
+  it('scrolls to an unmounted selected row when navigating with ArrowDown', async () => {
+    const messages = Array.from({ length: 120 }, (_, index) =>
+      createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
+    );
+    const screen = await renderMessageTable({
+      messages,
+      selectedMessageId: 'msg-0',
+      manageSelection: true,
+      containerHeight: 240,
+    });
+
+    const grid = screen.getByTestId('message-table');
+    const scrollContainer = findScrollContainer(grid.element());
+    scrollContainer.scrollTop = scrollContainer.scrollHeight;
+    scrollContainer.dispatchEvent(new Event('scroll'));
+
+    await expect.element(screen.getByText('message-0', { exact: true })).not.toBeInTheDocument();
+    await expect.element(grid).not.toHaveAttribute('aria-activedescendant');
+
+    (grid.element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(screen.callbacks.onSelectMessage).toHaveBeenLastCalledWith('msg-1');
+    const row1 = screen.getByRole('row', { name: /message-1\b/ });
+    await expect.element(row1).toHaveAttribute('aria-selected', 'true');
+    await expect
+      .poll(() => isRowFullyVisible({ row: row1.element(), gridElement: grid.element() }))
+      .toBe(true);
+    await expectActiveDescendantInSelectedRow(grid.element());
+  });
+
   it('keeps aria-rowindex aligned with absolute row position after scrolling', async () => {
     const messages = Array.from({ length: 120 }, (_, index) =>
       createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
@@ -750,34 +829,51 @@ describe('MessageTable', () => {
     await expect.element(closeRow).toHaveAttribute('aria-rowindex', '122');
   });
 
-  it('renders the header and body rows at the fixed heights used for virtualization', async () => {
-    const messages = Array.from({ length: 120 }, (_, index) =>
-      createMessage({
+  it('renders fixed column widths and row heights without horizontal overflow', async () => {
+    const messages = Array.from({ length: 120 }, (_, index) => {
+      let payload = `message-${index}`;
+      if (index === 1) {
+        payload = 'x'.repeat(3000);
+      } else if (index === 3) {
+        payload = 'line-1\nline-2\nline-3';
+      }
+      return createMessage({
         id: `msg-${index}`,
-        payload: index === 1 ? 'long payload '.repeat(200) : `message-${index}`,
+        payload,
         endpoints:
           index === 2
             ? { source: 'chrome_extension', destination: 'server' }
             : { source: 'client', destination: 'server' },
-      }),
-    );
+      });
+    });
     const screen = await renderMessageTable({
       socket: createClosedSocket(),
       messages,
       containerHeight: 240,
     });
 
-    const gridElement = screen.getByTestId('message-table').element();
+    const grid = screen.getByTestId('message-table');
+    const gridElement = grid.element();
+    const scrollContainer = findScrollContainer(gridElement);
+
     const headerRow = gridElement.querySelector('thead tr');
     expect(headerRow?.getBoundingClientRect().height).toBeCloseTo(32, 0);
 
+    const headers = grid.getByRole('columnheader');
+    const dataHeaderWidth = headers.nth(0).element().getBoundingClientRect().width;
+    const timeHeaderWidth = headers.nth(1).element().getBoundingClientRect().width;
+    expect(timeHeaderWidth).toBeCloseTo(100, 0);
+    expect(dataHeaderWidth).toBeGreaterThan(timeHeaderWidth);
+    expect(gridElement.getBoundingClientRect().width).toBeLessThanOrEqual(
+      scrollContainer.clientWidth + 1,
+    );
+
     const visibleRows = getVisibleBodyRows(gridElement);
-    expect(visibleRows.length).toBeGreaterThan(3);
+    expect(visibleRows.length).toBeGreaterThan(4);
     for (const row of visibleRows) {
       expect(row.getBoundingClientRect().height).toBeCloseTo(25, 0);
     }
 
-    const scrollContainer = findScrollContainer(gridElement);
     // header + 120 messages + close row
     expect(scrollContainer.scrollHeight).toBeCloseTo(32 + 121 * 25, -1);
 
@@ -910,7 +1006,31 @@ describe('MessageTable', () => {
     },
   );
 
-  // Pending DataGrid refactor (docs/data-grid-contract.md §4.2): ArrowDown with a selection that
+  it('leaves selection unchanged on ArrowUp when the selected message is filtered out', async () => {
+    const screen = await renderMessageTable({
+      socket: createClosedSocket(),
+      messages: [
+        createMessage({ id: 'msg-1', payload: 'alpha one' }),
+        createMessage({ id: 'msg-2', payload: 'beta' }),
+        createMessage({ id: 'msg-3', payload: 'alpha two' }),
+      ],
+      selectedMessageId: 'msg-2',
+      manageSelection: true,
+    });
+
+    await screen.getByRole('searchbox', { name: 'Search Messages' }).fill('alpha');
+    await expect.element(screen.getByText('beta')).not.toBeInTheDocument();
+
+    const grid = screen.getByTestId('message-table');
+    (grid.element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowUp}');
+
+    expect(screen.callbacks.onSelectMessage).not.toHaveBeenCalled();
+    expect(grid.element().querySelectorAll('tbody tr[aria-selected="true"]')).toHaveLength(0);
+    await expect.element(grid).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  // Pending DataGrid refactor (docs/data-grid-contract.md §2): ArrowDown with a selection that
   // is not among the displayed rows selects the first selectable row. Today's MessageTable does
   // nothing. Remove `.fails` once DataGrid implements the contract.
   it.fails(
@@ -938,13 +1058,72 @@ describe('MessageTable', () => {
       await expect
         .element(screen.getByRole('row', { name: /alpha one/ }))
         .toHaveAttribute('aria-selected', 'true');
+      await expectActiveDescendantInSelectedRow(grid.element());
+    },
+  );
 
-      // ArrowUp with a filtered-out selection leaves selection unchanged
-      screen.callbacks.onSelectMessage.mockClear();
-      await screen.getByRole('searchbox', { name: 'Search Messages' }).fill('two');
+  // Pending DataGrid refactor (docs/data-grid-contract.md §2): ArrowDown with no current
+  // selection in `rows` selects the first selectable row and scrolls it into view. Today's
+  // MessageTable selects msg-0 without scrolling back to index 0. Remove `.fails` once DataGrid
+  // implements the contract.
+  it.fails(
+    'scrolls the first selectable message into view on ArrowDown when scrolled away without a selection',
+    async () => {
+      const messages = Array.from({ length: 120 }, (_, index) =>
+        createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
+      );
+      const screen = await renderMessageTable({
+        messages,
+        manageSelection: true,
+        containerHeight: 240,
+      });
+
+      const grid = screen.getByTestId('message-table');
+      const scrollContainer = findScrollContainer(grid.element());
+      scrollContainer.scrollTop = 2000;
+      scrollContainer.dispatchEvent(new Event('scroll'));
+      await expect.element(screen.getByText('message-0', { exact: true })).not.toBeInTheDocument();
+
       (grid.element() as HTMLElement).focus();
-      await userEvent.keyboard('{ArrowUp}');
-      expect(screen.callbacks.onSelectMessage).not.toHaveBeenCalled();
+      await userEvent.keyboard('{ArrowDown}');
+
+      expect(screen.callbacks.onSelectMessage).toHaveBeenCalledWith('msg-0');
+      const row0 = screen.getByRole('row', { name: /message-0\b/ });
+      await expect.element(row0, { timeout: 500 }).toHaveAttribute('aria-selected', 'true');
+      await expect
+        .poll(() => isRowFullyVisible({ row: row0.element(), gridElement: grid.element() }))
+        .toBe(true);
+      await expectActiveDescendantInSelectedRow(grid.element());
+    },
+  );
+
+  // Pending DataGrid refactor (docs/data-grid-contract.md §2): DataGrid renders a sticky header
+  // of `headerHeight` pixels. Today's MessageTable header scrolls out of view. Remove `.fails`
+  // once DataGrid implements the contract.
+  it.fails(
+    'keeps the header row sticky at the top of the scroll viewport while scrolling',
+    async () => {
+      const messages = Array.from({ length: 120 }, (_, index) =>
+        createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
+      );
+      const screen = await renderMessageTable({
+        messages,
+        containerHeight: 240,
+      });
+
+      const grid = screen.getByTestId('message-table');
+      const scrollContainer = findScrollContainer(grid.element());
+      scrollContainer.scrollTop = 500;
+      scrollContainer.dispatchEvent(new Event('scroll'));
+      await expect.element(screen.getByText('message-0', { exact: true })).not.toBeInTheDocument();
+
+      const viewportTop = scrollContainer.getBoundingClientRect().top;
+      const headers = grid.getByRole('columnheader');
+      for (const header of [headers.nth(0).element(), headers.nth(1).element()]) {
+        const rect = header.getBoundingClientRect();
+        expect(rect.height).toBeCloseTo(32, 0);
+        expect(rect.top).toBeCloseTo(viewportTop, 0);
+      }
     },
   );
 });
@@ -1106,7 +1285,7 @@ async function selectDirectionFilter(
     .toBe(screen.getByRole('combobox', { name: 'Filter messages' }).element());
 }
 
-/** Asserts that aria-activedescendant resolves to a mounted element inside the selected row */
+/** Asserts that aria-activedescendant resolves to a mounted grid row or cell inside the selected row */
 async function expectActiveDescendantInSelectedRow(gridElement: Element) {
   await expect.poll(() => gridElement.getAttribute('aria-activedescendant')).toBeTruthy();
   const activeId = gridElement.getAttribute('aria-activedescendant') ?? '';
@@ -1114,16 +1293,18 @@ async function expectActiveDescendantInSelectedRow(gridElement: Element) {
   const selectedRows = gridElement.querySelectorAll('tbody tr[aria-selected="true"]');
   expect(selectedRows).toHaveLength(1);
   expect(activeElement).not.toBeNull();
+  expect(['row', 'gridcell']).toContain(activeElement?.getAttribute('role'));
   expect(selectedRows[0]?.contains(activeElement)).toBe(true);
 }
 
 /**
  * True when the row is entirely within the scroll viewport and not covered by the table header
- * (whether or not the header is sticky).
+ * (whether sticky positioning is applied to `thead` or `th`, or not sticky at all).
  */
 function isRowFullyVisible({ row, gridElement }: { row: Element; gridElement: Element }): boolean {
   const viewportRect = findScrollContainer(gridElement).getBoundingClientRect();
-  const headerRect = gridElement.querySelector('thead')?.getBoundingClientRect();
+  const headerElement = gridElement.querySelector('thead th') ?? gridElement.querySelector('thead');
+  const headerRect = headerElement?.getBoundingClientRect();
   const topBound = Math.max(viewportRect.top, headerRect?.bottom ?? viewportRect.top);
   const rowRect = row.getBoundingClientRect();
   return rowRect.top >= topBound - 1 && rowRect.bottom <= viewportRect.bottom + 1;

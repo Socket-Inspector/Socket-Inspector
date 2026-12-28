@@ -1030,102 +1030,83 @@ describe('MessageTable', () => {
     await expect.element(grid).not.toHaveAttribute('aria-activedescendant');
   });
 
-  // Pending DataGrid refactor (docs/data-grid-contract.md §2): ArrowDown with a selection that
-  // is not among the displayed rows selects the first selectable row. Today's MessageTable does
-  // nothing. Remove `.fails` once DataGrid implements the contract.
-  it.fails(
-    'selects the first displayed message on ArrowDown when the selected message is filtered out',
-    async () => {
-      const screen = await renderMessageTable({
-        socket: createClosedSocket(),
-        messages: [
-          createMessage({ id: 'msg-1', payload: 'alpha one' }),
-          createMessage({ id: 'msg-2', payload: 'beta' }),
-          createMessage({ id: 'msg-3', payload: 'alpha two' }),
-        ],
-        selectedMessageId: 'msg-2',
-        manageSelection: true,
-      });
+  it('selects the first displayed message on ArrowDown when the selected message is filtered out', async () => {
+    const screen = await renderMessageTable({
+      socket: createClosedSocket(),
+      messages: [
+        createMessage({ id: 'msg-1', payload: 'alpha one' }),
+        createMessage({ id: 'msg-2', payload: 'beta' }),
+        createMessage({ id: 'msg-3', payload: 'alpha two' }),
+      ],
+      selectedMessageId: 'msg-2',
+      manageSelection: true,
+    });
 
-      await screen.getByRole('searchbox', { name: 'Search Messages' }).fill('alpha');
-      await expect.element(screen.getByText('beta')).not.toBeInTheDocument();
+    await screen.getByRole('searchbox', { name: 'Search Messages' }).fill('alpha');
+    await expect.element(screen.getByText('beta')).not.toBeInTheDocument();
 
-      const grid = screen.getByTestId('message-table');
-      (grid.element() as HTMLElement).focus();
-      await userEvent.keyboard('{ArrowDown}');
+    const grid = screen.getByTestId('message-table');
+    (grid.element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowDown}');
 
-      expect(screen.callbacks.onSelectMessage).toHaveBeenCalledWith('msg-1');
-      await expect
-        .element(screen.getByRole('row', { name: /alpha one/ }))
-        .toHaveAttribute('aria-selected', 'true');
-      await expectActiveDescendantInSelectedRow(grid.element());
-    },
-  );
+    expect(screen.callbacks.onSelectMessage).toHaveBeenCalledWith('msg-1');
+    await expect
+      .element(screen.getByRole('row', { name: /alpha one/ }))
+      .toHaveAttribute('aria-selected', 'true');
+    await expectActiveDescendantInSelectedRow(grid.element());
+  });
 
-  // Pending DataGrid refactor (docs/data-grid-contract.md §2): ArrowDown with no current
-  // selection in `rows` selects the first selectable row and scrolls it into view. Today's
-  // MessageTable selects msg-0 without scrolling back to index 0. Remove `.fails` once DataGrid
-  // implements the contract.
-  it.fails(
-    'scrolls the first selectable message into view on ArrowDown when scrolled away without a selection',
-    async () => {
-      const messages = Array.from({ length: 120 }, (_, index) =>
-        createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
-      );
-      const screen = await renderMessageTable({
-        messages,
-        manageSelection: true,
-        containerHeight: 240,
-      });
+  it('scrolls the first selectable message into view on ArrowDown when scrolled away without a selection', async () => {
+    const messages = Array.from({ length: 120 }, (_, index) =>
+      createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
+    );
+    const screen = await renderMessageTable({
+      messages,
+      manageSelection: true,
+      containerHeight: 240,
+    });
 
-      const grid = screen.getByTestId('message-table');
-      const scrollContainer = findScrollContainer(grid.element());
-      scrollContainer.scrollTop = 2000;
-      scrollContainer.dispatchEvent(new Event('scroll'));
-      await expect.element(screen.getByText('message-0', { exact: true })).not.toBeInTheDocument();
+    const grid = screen.getByTestId('message-table');
+    const scrollContainer = findScrollContainer(grid.element());
+    scrollContainer.scrollTop = 2000;
+    scrollContainer.dispatchEvent(new Event('scroll'));
+    await expect.element(screen.getByText('message-0', { exact: true })).not.toBeInTheDocument();
 
-      (grid.element() as HTMLElement).focus();
-      await userEvent.keyboard('{ArrowDown}');
+    (grid.element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowDown}');
 
-      expect(screen.callbacks.onSelectMessage).toHaveBeenCalledWith('msg-0');
-      const row0 = screen.getByRole('row', { name: /message-0\b/ });
-      await expect.element(row0, { timeout: 500 }).toHaveAttribute('aria-selected', 'true');
-      await expect
-        .poll(() => isRowFullyVisible({ row: row0.element(), gridElement: grid.element() }))
-        .toBe(true);
-      await expectActiveDescendantInSelectedRow(grid.element());
-    },
-  );
+    expect(screen.callbacks.onSelectMessage).toHaveBeenCalledWith('msg-0');
+    const row0 = screen.getByRole('row', { name: /message-0\b/ });
+    await expect.element(row0, { timeout: 500 }).toHaveAttribute('aria-selected', 'true');
+    await expect
+      .poll(() => isRowFullyVisible({ row: row0.element(), gridElement: grid.element() }))
+      .toBe(true);
+    await expectActiveDescendantInSelectedRow(grid.element());
+  });
 
-  // Pending DataGrid refactor (docs/data-grid-contract.md §2): DataGrid renders a sticky header
-  // of `headerHeight` pixels. Today's MessageTable header scrolls out of view. Remove `.fails`
-  // once DataGrid implements the contract.
-  it.fails(
-    'keeps the header row sticky at the top of the scroll viewport while scrolling',
-    async () => {
-      const messages = Array.from({ length: 120 }, (_, index) =>
-        createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
-      );
-      const screen = await renderMessageTable({
-        messages,
-        containerHeight: 240,
-      });
+  it('keeps the header row sticky at the top of the scroll viewport while scrolling', async () => {
+    const messages = Array.from({ length: 120 }, (_, index) =>
+      createMessage({ id: `msg-${index}`, payload: `message-${index}` }),
+    );
+    const screen = await renderMessageTable({
+      messages,
+      containerHeight: 240,
+    });
 
-      const grid = screen.getByTestId('message-table');
-      const scrollContainer = findScrollContainer(grid.element());
-      scrollContainer.scrollTop = 500;
-      scrollContainer.dispatchEvent(new Event('scroll'));
-      await expect.element(screen.getByText('message-0', { exact: true })).not.toBeInTheDocument();
+    const grid = screen.getByTestId('message-table');
+    const scrollContainer = findScrollContainer(grid.element());
+    scrollContainer.scrollTop = 500;
+    scrollContainer.dispatchEvent(new Event('scroll'));
+    await expect.element(screen.getByText('message-0', { exact: true })).not.toBeInTheDocument();
 
-      const viewportTop = scrollContainer.getBoundingClientRect().top;
-      const headers = grid.getByRole('columnheader');
-      for (const header of [headers.nth(0).element(), headers.nth(1).element()]) {
-        const rect = header.getBoundingClientRect();
-        expect(rect.height).toBeCloseTo(32, 0);
-        expect(rect.top).toBeCloseTo(viewportTop, 0);
-      }
-    },
-  );
+    const viewportTop = scrollContainer.getBoundingClientRect().top;
+    const headers = grid.getByRole('columnheader');
+    for (const header of [headers.nth(0).element(), headers.nth(1).element()]) {
+      const rect = header.getBoundingClientRect();
+      expect(rect.height).toBeCloseTo(32, 0);
+      expect(rect.top).toBeCloseTo(viewportTop, 0);
+    }
+  });
 });
 
 type RenderMessageTableOptions = Partial<MessageTableProps> & {

@@ -13,6 +13,7 @@
     "postinstall": "wxt prepare",
     "prepare": "wxt prepare",
     "test:unit": "vitest run",
+    "test:watch": "vitest --browser.headless=false",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"
   },
@@ -35,13 +36,16 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
     "@wxt-dev/module-react": "^1.2.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "playwright": "catalog:",
     "typescript": "catalog:",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
+    "vitest-browser-react": "^2.3.0",
     "wxt": "^0.21.5"
   }
 }

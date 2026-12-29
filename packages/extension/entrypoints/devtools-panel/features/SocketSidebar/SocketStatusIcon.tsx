@@ -1,51 +1,39 @@
+import type { ReactNode } from 'react';
 import type { SocketDetails } from '@/domain/socket';
+import { SimpleTooltip } from '@/components/SimpleTooltip';
 import { Ban, Circle, Loader2 } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
 
 export type SocketStatusIconProps = {
   socketStatus: SocketDetails['status'];
 };
 
 export function SocketStatusIcon({ socketStatus }: SocketStatusIconProps) {
+  let tooltipText: string;
+  let icon: ReactNode;
+
   if (socketStatus === 'CONNECTING') {
-    return (
-      <TooltipIcon tooltipText="Connecting">
-        <Loader2 className="animate-spin" aria-label="Connecting" strokeWidth={2}></Loader2>
-      </TooltipIcon>
-    );
+    tooltipText = 'Connecting';
+    icon = <Loader2 className="animate-spin" aria-label="Connecting" strokeWidth={2}></Loader2>;
   } else if (socketStatus === 'OPEN') {
-    return (
-      <TooltipIcon tooltipText="Connected">
-        <Circle
-          className="text-green-500"
-          fill="currentColor"
-          aria-label="Connected"
-          strokeWidth={2}
-        ></Circle>
-      </TooltipIcon>
+    tooltipText = 'Connected';
+    icon = (
+      <Circle
+        className="text-green-500"
+        fill="currentColor"
+        aria-label="Connected"
+        strokeWidth={2}
+      ></Circle>
     );
   } else if (socketStatus === 'CLOSED') {
-    return (
-      <TooltipIcon tooltipText="Disconnected">
-        <Ban className="text-red-400" aria-label="Disconnected" strokeWidth={2}></Ban>
-      </TooltipIcon>
-    );
+    tooltipText = 'Disconnected';
+    icon = <Ban className="text-red-400" aria-label="Disconnected" strokeWidth={2}></Ban>;
+  } else {
+    return null;
   }
-  return null;
-}
 
-type TooltipIconProps = {
-  children: React.ReactNode;
-  tooltipText: string;
-};
-
-function TooltipIcon({ children, tooltipText }: TooltipIconProps) {
   return (
-    <Tooltip delayDuration={500}>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4} collisionPadding={{ left: 5 }}>
-        {tooltipText}
-      </TooltipContent>
-    </Tooltip>
+    <SimpleTooltip content={tooltipText} side="top" sideOffset={4} collisionPadding={{ left: 5 }}>
+      {icon}
+    </SimpleTooltip>
   );
 }

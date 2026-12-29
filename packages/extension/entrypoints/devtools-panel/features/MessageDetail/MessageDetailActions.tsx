@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
+import { SimpleTooltip } from '@/components/SimpleTooltip';
 import { Copy, ClipboardPaste } from 'lucide-react';
 import { Button } from '@socket-inspector/shadcn/Button';
 
@@ -13,36 +13,30 @@ export function MessageDetailActions({
 }: MessageDetailActionsProps) {
   return (
     <div>
-      <Tooltip delayDuration={500}>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Copy to Clipboard"
-            onClick={() => {
-              onCopyToClipboardClicked();
-            }}
-          >
-            <Copy className="size-5" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>Copy to Clipboard</TooltipContent>
-      </Tooltip>
-      <Tooltip delayDuration={500}>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Copy to Message Composer"
-            onClick={() => {
-              onCopyToComposerClicked();
-            }}
-          >
-            <ClipboardPaste className="size-5" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>Copy to Message Composer</TooltipContent>
-      </Tooltip>
+      <SimpleTooltip content="Copy to Clipboard">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Copy to Clipboard"
+          onClick={() => {
+            onCopyToClipboardClicked();
+          }}
+        >
+          <Copy className="size-5" />
+        </Button>
+      </SimpleTooltip>
+      <SimpleTooltip content="Copy to Message Composer">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Copy to Message Composer"
+          onClick={() => {
+            onCopyToComposerClicked();
+          }}
+        >
+          <ClipboardPaste className="size-5" />
+        </Button>
+      </SimpleTooltip>
     </div>
   );
 }

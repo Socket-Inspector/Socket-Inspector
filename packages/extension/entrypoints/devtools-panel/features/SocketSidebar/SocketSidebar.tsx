@@ -16,7 +16,7 @@ import { SocketStatusIcon } from './SocketStatusIcon';
 import { X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@socket-inspector/shadcn/Popover';
 import { useId, useState } from 'react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@socket-inspector/shadcn/Tooltip';
+import { SimpleTooltip } from '@/components/SimpleTooltip';
 import {
   CloseSocketForm,
   type CloseSocketFormSubmitData,
@@ -109,17 +109,14 @@ function SocketConnectionMenuItem({
         <span>{socket.url}</span>
       </SidebarMenuButton>
       <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-        <Tooltip delayDuration={500}>
-          <TooltipTrigger asChild>
-            <PopoverTrigger asChild>
-              <SidebarMenuAction className="hover:bg-primary/13 dark:hover:bg-primary/20 data-[state=open]:bg-primary/10 dark:data-[state=open]:bg-primary/13">
-                <X className="h-4 w-4"></X>
-                <span className="sr-only">Close connection to {socket.url}</span>
-              </SidebarMenuAction>
-            </PopoverTrigger>
-          </TooltipTrigger>
-          <TooltipContent>Close Connection</TooltipContent>
-        </Tooltip>
+        <SimpleTooltip content="Close Connection">
+          <PopoverTrigger asChild>
+            <SidebarMenuAction className="hover:bg-primary/13 dark:hover:bg-primary/20 data-[state=open]:bg-primary/10 dark:data-[state=open]:bg-primary/13">
+              <X className="h-4 w-4"></X>
+              <span className="sr-only">Close connection to {socket.url}</span>
+            </SidebarMenuAction>
+          </PopoverTrigger>
+        </SimpleTooltip>
         <PopoverContent
           side="right"
           align="start"

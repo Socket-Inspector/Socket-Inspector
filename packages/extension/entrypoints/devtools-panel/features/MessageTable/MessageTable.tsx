@@ -45,7 +45,9 @@ export function MessageTable({
   const [searchText, setSearchText] = useState('');
   const [filterValue, setFilterValue] = useState<MessageFilterOption>('all');
 
-  const matchesSearch = (text: string) => text.toLowerCase().includes(searchText.toLowerCase());
+  const lowerSearch = searchText.toLowerCase();
+  const matchesSearch = (text: string) =>
+    lowerSearch === '' || text.toLowerCase().includes(lowerSearch);
 
   const filteredMessages = messages
     .filter((message) => matchesSearch(message.payload))

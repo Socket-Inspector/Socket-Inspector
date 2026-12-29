@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ban } from 'lucide-react';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from '@socket-inspector/shadcn/ContextMenu';
 import { DataGrid, DataGridCell, DataGridRow, type DataGridHandle } from '@/components/DataGrid';
+import { SimpleContextMenu } from '@/components/SimpleContextMenu';
 import type { SocketCloseDetails, SocketDetails, SocketMessage } from '@/domain/socket';
 import { copyToClipboard } from '@/utils/helpers';
 import { CustomMessageBadge } from './CustomMessageBadge';
@@ -151,40 +146,37 @@ export function MessageTable({
           const { message } = row;
           const { source, destination } = message.endpoints;
           return (
-            <ContextMenu>
-              <ContextMenuTrigger asChild>
-                <DataGridRow className="cursor-pointer">
-                  <DataGridCell columnId="data">
-                    <div className="flex items-center space-x-2">
-                      <MessageDirectionIcon direction={destination === 'server' ? 'up' : 'down'} />
-                      {source === 'chrome_extension' && <CustomMessageBadge />}
-                      <span className="min-w-0 flex-1 truncate">
-                        {payloadPreview(message.payload)}
-                      </span>
-                    </div>
-                  </DataGridCell>
-                  <DataGridCell columnId="time" className="tabular-nums">
-                    {formatTimestamp(message.timestampISO)}
-                  </DataGridCell>
-                </DataGridRow>
-              </ContextMenuTrigger>
-              <ContextMenuContent>
-                <ContextMenuItem
-                  onSelect={() => {
+            <SimpleContextMenu
+              items={[
+                {
+                  label: 'Copy to Clipboard',
+                  onSelect: () => {
                     void copyToClipboard(message.payload);
-                  }}
-                >
-                  Copy to Clipboard
-                </ContextMenuItem>
-                <ContextMenuItem
-                  onSelect={() => {
+                  },
+                },
+                {
+                  label: 'Copy to Message Composer',
+                  onSelect: () => {
                     onCopyToComposer(message);
-                  }}
-                >
-                  Copy to Message Composer
-                </ContextMenuItem>
-              </ContextMenuContent>
-            </ContextMenu>
+                  },
+                },
+              ]}
+            >
+              <DataGridRow className="cursor-pointer">
+                <DataGridCell columnId="data">
+                  <div className="flex items-center space-x-2">
+                    <MessageDirectionIcon direction={destination === 'server' ? 'up' : 'down'} />
+                    {source === 'chrome_extension' && <CustomMessageBadge />}
+                    <span className="min-w-0 flex-1 truncate">
+                      {payloadPreview(message.payload)}
+                    </span>
+                  </div>
+                </DataGridCell>
+                <DataGridCell columnId="time" className="tabular-nums">
+                  {formatTimestamp(message.timestampISO)}
+                </DataGridCell>
+              </DataGridRow>
+            </SimpleContextMenu>
           );
         }}
       />

@@ -186,15 +186,16 @@ export function MessageTable({
   );
 }
 
+const timestampFormat = new Intl.DateTimeFormat(undefined, {
+  hour12: false,
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  fractionalSecondDigits: 3,
+});
+
 function formatTimestamp(timestampISO: string): string {
-  const date = new Date(timestampISO);
-  return date.toLocaleTimeString(undefined, {
-    hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    fractionalSecondDigits: 3,
-  });
+  return timestampFormat.format(new Date(timestampISO));
 }
 
 /** Prevent enormous strings from being inserted into DOM */

@@ -210,7 +210,7 @@ export function DataGrid<TRow>({
     <div ref={containerRef} className="flex h-full min-h-0 w-full flex-1">
       <ScrollArea className="min-h-0 w-full flex-1 [&_[data-slot=table-container]]:overflow-visible">
         <Table
-          className="table-fixed"
+          className="isolate table-fixed"
           role="grid"
           tabIndex={0}
           aria-label={ariaLabel}

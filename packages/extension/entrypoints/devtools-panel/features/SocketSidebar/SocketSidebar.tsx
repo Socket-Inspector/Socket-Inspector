@@ -69,16 +69,10 @@ export function SocketSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarSeparator />
-      <SocketSidebarFooter />
+      <SidebarFooter className="flex-row justify-center">
+        <ExternalLinkFooter></ExternalLinkFooter>
+      </SidebarFooter>
     </Sidebar>
-  );
-}
-
-function SocketSidebarFooter() {
-  return (
-    <SidebarFooter className="flex-row justify-center">
-      <ExternalLinkFooter></ExternalLinkFooter>
-    </SidebarFooter>
   );
 }
 

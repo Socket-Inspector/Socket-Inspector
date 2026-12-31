@@ -1,6 +1,11 @@
 'use client';
 
 /**
+ * Based on shadcn/ui new-york-v4:
+ * https://github.com/shadcn-ui/ui/blob/7869defd429cd8451407c8925e2dd0b55242d569/apps/v4/registry/new-york-v4/ui/resizable.tsx
+ *
+ * Changes: None (aside from relative import paths and doc comments)
+ *
  * @see https://ui.shadcn.com/docs/components/resizable
  * @see https://github.com/bvaughn/react-resizable-panels/tree/main/packages/react-resizable-panels#react-resizable-panels
  */

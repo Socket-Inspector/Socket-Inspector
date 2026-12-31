@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * Based on shadcn/ui new-york-v4:
+ * https://github.com/shadcn-ui/ui/blob/84bd724d97005f98b54d064aed5883b79aac1fd3/apps/v4/registry/new-york-v4/ui/input-group.tsx
+ *
+ * Changes: None (aside from relative import paths)
+ */
+
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../lib/cn';

@@ -1,5 +1,16 @@
 'use client';
 
+/**
+ * Based on shadcn/ui new-york-v4:
+ * https://github.com/shadcn-ui/ui/blob/7869defd429cd8451407c8925e2dd0b55242d569/apps/v4/registry/new-york-v4/ui/sidebar.tsx
+ *
+ * Changes:
+ * - Updated imports to relative paths
+ * - Changed `VariantProps` to a type-only import
+ * - Removed `document.cookie` state persistence (`SIDEBAR_COOKIE_NAME`, `SIDEBAR_COOKIE_MAX_AGE`) to avoid side effects
+ * - Removed redundant `<TooltipProvider>` wrapper from `SidebarProvider`
+ */
+
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';

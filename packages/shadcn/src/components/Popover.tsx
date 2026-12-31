@@ -1,5 +1,16 @@
 'use client';
 
+/**
+ * Based on shadcn/ui new-york-v4:
+ * https://github.com/shadcn-ui/ui/blob/84bd724d97005f98b54d064aed5883b79aac1fd3/apps/v4/registry/new-york-v4/ui/popover.tsx
+ *
+ * Changes:
+ * - Updated imports to relative paths
+ * - Added `data-slot="popover-portal"` to `PopoverPrimitive.Portal`
+ * - Changed `PopoverContent` classes: `bg-background` instead of `bg-popover text-popover-foreground`, `outline-none` instead of `outline-hidden`, and omitted `origin-(--radix-popover-content-transform-origin)`
+ * - Moved `PopoverAnchor` above `PopoverContent` and reordered exports
+ */
+
 import * as React from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { cn } from '../lib/cn';

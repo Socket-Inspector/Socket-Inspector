@@ -19,6 +19,10 @@ export default defineConfig({
       },
       {
         plugins: [react(), tailwindcss(), babel({ presets: [reactCompilerPreset()] })],
+        optimizeDeps: {
+          entries: ['**/*.component.spec.{ts,tsx}'],
+          include: ['@monaco-editor/react', '@radix-ui/react-tabs'],
+        },
         resolve: {
           alias: {
             '@': import.meta.dirname,

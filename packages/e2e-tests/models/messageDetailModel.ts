@@ -23,8 +23,35 @@ export class MessageDetailModel {
   }
 
   public async assertPayload(expectedPayload: string) {
-    const viewLines = this.panel.getByRole('code').nth(0).locator('.view-lines');
-    await expect(viewLines).toHaveText(expectedPayload);
+    const lines = this.panel.getByRole('code').nth(0).locator('.view-line');
+    await expect
+      .poll(async () => {
+        const lineTexts = await lines.allTextContents();
+        if (lineTexts.length === 0) {
+          return null;
+        }
+        return lineTexts.map((line) => line.replaceAll('\u00a0', ' ')).join('\n');
+      })
+      .toBe(expectedPayload);
+  }
+
+  public async selectTab(tab: 'Raw' | 'JSON') {
+    await this.panel.getByRole('tab', { name: tab, exact: true }).click();
+  }
+
+  public async assertActiveTab(tab: 'Raw' | 'JSON') {
+    await expect(this.panel.getByRole('tab', { name: tab, exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  }
+
+  public async assertTabEnabled(tab: 'Raw' | 'JSON') {
+    await expect(this.panel.getByRole('tab', { name: tab, exact: true })).toBeEnabled();
+  }
+
+  public async assertTabDisabled(tab: 'Raw' | 'JSON') {
+    await expect(this.panel.getByRole('tab', { name: tab, exact: true })).toBeDisabled();
   }
 
   public async tryTypeInPayload(text: string) {

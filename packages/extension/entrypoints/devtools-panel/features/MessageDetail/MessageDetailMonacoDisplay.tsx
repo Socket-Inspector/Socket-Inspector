@@ -4,6 +4,7 @@ import type { monaco } from '../../monaco';
 
 export type MessageDetailMonacoDisplayProps = {
   payload: string;
+  language: 'plaintext' | 'json';
   theme: 'light' | 'dark';
 };
 
@@ -20,19 +21,23 @@ const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   overviewRulerLanes: 0,
 };
 
-export function MessageDetailMonacoDisplay({ payload, theme }: MessageDetailMonacoDisplayProps) {
+export function MessageDetailMonacoDisplay({
+  payload,
+  language,
+  theme,
+}: MessageDetailMonacoDisplayProps) {
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
 
   useEffect(() => {
     editorRef.current?.setScrollPosition({ scrollTop: 0, scrollLeft: 0 });
-  }, [payload]);
+  }, [payload, language]);
 
   return (
     <Editor
       theme={theme === 'dark' ? 'vs-dark' : 'light'}
       height="100%"
       width="100%"
-      language="plaintext"
+      language={language}
       loading={null}
       options={EDITOR_OPTIONS}
       onMount={(editor) => {

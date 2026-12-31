@@ -1,8 +1,10 @@
+import { useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@socket-inspector/shadcn/Tabs';
 import type { SocketMessage } from '@/domain/socket';
-import { MessageDetailEmptyView } from './MessageDetailEmptyView';
-import { MessageDetailActions } from './MessageDetailActions';
-import { MessageDetailMonacoDisplay } from './MessageDetailMonacoDisplay';
 import { copyToClipboard } from '@/utils/helpers';
+import { MessageDetailActions } from './MessageDetailActions';
+import { MessageDetailEmptyView } from './MessageDetailEmptyView';
+import { MessageDetailMonacoDisplay } from './MessageDetailMonacoDisplay';
 
 export type MessageDetailProps = {
   theme: 'light' | 'dark';
@@ -11,6 +13,10 @@ export type MessageDetailProps = {
   selectedMessage?: SocketMessage;
   onCopyToComposer: (message: SocketMessage) => void;
 };
+
+type PayloadTab = 'raw' | 'json';
+
+type FormatJsonResult = { success: true; formattedJson: string } | { success: false };
 
 export function MessageDetail(props: MessageDetailProps) {
   return (
@@ -30,6 +36,8 @@ function MessageDetailContent({
   selectedMessage,
   onCopyToComposer,
 }: MessageDetailProps) {
+  const [preferredTab, setPreferredTab] = useState<PayloadTab>('raw');
+
   if (!socketHasMessages) {
     if (isSocketClosed) {
       return <MessageDetailEmptyView headline="Connection closed"></MessageDetailEmptyView>;
@@ -51,24 +59,84 @@ function MessageDetailContent({
     );
   }
 
+  const formatResult = tryFormatJsonPayload(selectedMessage.payload);
+  const activeTab: PayloadTab = preferredTab === 'json' && formatResult.success ? 'json' : 'raw';
+  const displayedPayload =
+    activeTab === 'json' && formatResult.success
+      ? formatResult.formattedJson
+      : selectedMessage.payload;
+
   return (
-    <div className="flex h-full min-h-0 w-full flex-col">
-      <div className="flex shrink-0 items-center justify-end px-2">
+    <Tabs
+      value={activeTab}
+      onValueChange={(value) => {
+        if (value === 'json') {
+          setPreferredTab('json');
+        } else {
+          setPreferredTab('raw');
+        }
+      }}
+      className="flex h-full min-h-0 w-full flex-col gap-0"
+    >
+      <div className="flex shrink-0 items-center justify-between px-2">
+        <TabsList aria-label="Payload format" className="h-7">
+          <TabsTrigger value="raw" className="px-2.5 text-xs">
+            Raw
+          </TabsTrigger>
+          <TabsTrigger value="json" disabled={!formatResult.success} className="px-2.5 text-xs">
+            JSON
+          </TabsTrigger>
+        </TabsList>
         <MessageDetailActions
           onCopyToClipboardClicked={() => {
-            void copyToClipboard(selectedMessage.payload);
+            void copyToClipboard(displayedPayload);
           }}
           onCopyToComposerClicked={() => {
-            onCopyToComposer(selectedMessage);
+            onCopyToComposer({
+              ...selectedMessage,
+              payload: displayedPayload,
+            });
           }}
         ></MessageDetailActions>
       </div>
-      <div className="min-h-0 w-full min-w-0 flex-1">
+      <TabsContent
+        value="raw"
+        className="focus-visible:ring-ring/50 min-h-0 w-full min-w-0 flex-1 focus-visible:ring-[3px] focus-visible:ring-inset"
+      >
         <MessageDetailMonacoDisplay
           payload={selectedMessage.payload}
+          language="plaintext"
           theme={theme}
         ></MessageDetailMonacoDisplay>
-      </div>
-    </div>
+      </TabsContent>
+      <TabsContent
+        value="json"
+        className="focus-visible:ring-ring/50 min-h-0 w-full min-w-0 flex-1 focus-visible:ring-[3px] focus-visible:ring-inset"
+      >
+        {formatResult.success && (
+          <MessageDetailMonacoDisplay
+            payload={formatResult.formattedJson}
+            language="json"
+            theme={theme}
+          ></MessageDetailMonacoDisplay>
+        )}
+      </TabsContent>
+    </Tabs>
   );
+}
+
+function tryFormatJsonPayload(payload: string): FormatJsonResult {
+  if (!payload.trim()) {
+    return { success: false };
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(payload);
+    return {
+      success: true,
+      formattedJson: JSON.stringify(parsed, null, 2),
+    };
+  } catch {
+    return { success: false };
+  }
 }

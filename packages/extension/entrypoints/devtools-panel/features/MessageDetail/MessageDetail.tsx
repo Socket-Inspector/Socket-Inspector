@@ -14,10 +14,6 @@ export type MessageDetailProps = {
   onCopyToComposer: (message: SocketMessage) => void;
 };
 
-type PayloadTab = 'raw' | 'json';
-
-type FormatJsonResult = { success: true; formattedJson: string } | { success: false };
-
 export function MessageDetail(props: MessageDetailProps) {
   return (
     <aside className="h-full w-full" aria-labelledby="message-detail-heading">
@@ -28,6 +24,8 @@ export function MessageDetail(props: MessageDetailProps) {
     </aside>
   );
 }
+
+type PayloadTab = 'raw' | 'json';
 
 function MessageDetailContent({
   theme,
@@ -128,6 +126,8 @@ function MessageDetailContent({
     </Tabs>
   );
 }
+
+type FormatJsonResult = { success: true; formattedJson: string } | { success: false };
 
 function tryFormatJsonPayload(payload: string): FormatJsonResult {
   if (!payload.trim()) {

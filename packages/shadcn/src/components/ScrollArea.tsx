@@ -1,5 +1,14 @@
 'use client';
 
+/**
+ * Based on shadcn/ui new-york-v4:
+ * https://github.com/shadcn-ui/ui/blob/7869defd429cd8451407c8925e2dd0b55242d569/apps/v4/registry/new-york-v4/ui/scroll-area.tsx
+ *
+ * Changes:
+ * - Updated imports to relative paths
+ * - Added comment noting that the Message table depends on `data-slot="scroll-area-viewport"` for virtualization
+ */
+
 import * as React from 'react';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { cn } from '../lib/cn';

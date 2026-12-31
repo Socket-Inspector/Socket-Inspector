@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * Based on shadcn/ui new-york-v4:
+ * https://github.com/shadcn-ui/ui/blob/25e88fe4e9395e69616c05561a812e59b1cbeee0/apps/v4/registry/new-york-v4/ui/tabs.tsx
+ *
+ * Changes: None (aside from relative import paths)
+ */
+
 import * as React from 'react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '../lib/cn';

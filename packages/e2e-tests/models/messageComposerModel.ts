@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures';
 
 export class MessageComposerModel {
+  public readonly form: Locator;
   public readonly header: Locator;
   public readonly error: Locator;
 
@@ -9,6 +10,9 @@ export class MessageComposerModel {
 
   constructor(page: Page) {
     this.page = page;
+    this.form = page.getByRole('form', {
+      name: 'Compose Custom Message',
+    });
     this.header = page.getByRole('heading', {
       name: 'Compose Message',
     });
@@ -32,14 +36,14 @@ export class MessageComposerModel {
   }
 
   public async enterPayload(payload: string) {
-    const editor = this.page.getByRole('code').nth(0);
+    const editor = this.form.getByRole('code').nth(0);
     await editor.click();
     await this.page.keyboard.press('ControlOrMeta+KeyA');
     await this.page.keyboard.type(payload);
   }
 
   public async assertPayload(expectedPayload: string) {
-    const viewLines = this.page.getByRole('code').nth(0).locator('.view-lines');
+    const viewLines = this.form.getByRole('code').nth(0).locator('.view-lines');
     await expect(viewLines).toHaveText(expectedPayload);
   }
 

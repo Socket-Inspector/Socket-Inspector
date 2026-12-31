@@ -192,6 +192,7 @@ export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageC
           height="100%"
           width="100%"
           language={formValues.payloadType === 'json' ? 'json' : 'plaintext'}
+          loading={null}
           options={{
             ariaLabel: 'Payload Editor',
             minimap: { enabled: false },
@@ -200,18 +201,35 @@ export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageC
             wordWrap: 'on',
             wrappingIndent: 'same',
             ariaRequired: true,
+            overviewRulerLanes: 0,
           }}
           onMount={(editor, monaco) => {
             editorRef.current = editor;
-            editor.addCommand(monaco.KeyCode.Escape, () => {
-              submitButton.current?.focus();
+            const focusNextAction = editor.addAction({
+              id: 'message-composer.focus-next',
+              label: 'Focus Send Message Button',
+              keybindings: [monaco.KeyCode.Escape],
+              keybindingContext: 'editorTextFocus && !findWidgetVisible',
+              run: () => {
+                submitButton.current?.focus();
+              },
             });
-            editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Escape, () => {
-              if (isFormatButtonDisabledRef.current) {
-                payloadTypeRadioGroup.current?.focus();
-              } else {
-                formatButton.current?.focus();
-              }
+            const focusPreviousAction = editor.addAction({
+              id: 'message-composer.focus-previous',
+              label: 'Focus Previous Control',
+              keybindings: [monaco.KeyMod.Shift | monaco.KeyCode.Escape],
+              keybindingContext: 'editorTextFocus && !findWidgetVisible',
+              run: () => {
+                if (isFormatButtonDisabledRef.current) {
+                  payloadTypeRadioGroup.current?.focus();
+                } else {
+                  formatButton.current?.focus();
+                }
+              },
+            });
+            editor.onDidDispose(() => {
+              focusNextAction.dispose();
+              focusPreviousAction.dispose();
             });
           }}
           value={formValues.payload}

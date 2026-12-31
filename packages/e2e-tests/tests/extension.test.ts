@@ -76,6 +76,71 @@ test('selecting a message in the table populates the message detail panel', asyn
   await extension.detail.assertPayload(jsonPayload);
 });
 
+test('toggling between Raw and JSON tabs in message detail formats JSON and persists tab selection', async ({
+  extension,
+  harness,
+}) => {
+  const hostPage = await harness.openHostPage();
+  const connection = hostPage.connection;
+
+  const jsonPayload = JSON.stringify({ greeting: 'hello', count: 2 });
+  const formattedJsonPayload = JSON.stringify({ greeting: 'hello', count: 2 }, null, 2);
+
+  await connection.client.send('ping');
+  await connection.server.send(jsonPayload);
+
+  await extension.focus();
+  await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
+
+  // Plain-text payload defaults to Raw with JSON disabled
+  await extension.table.selectMessage({
+    type: 'message',
+    text: 'ping',
+    direction: 'outgoing',
+  });
+  await extension.detail.assertActiveTab('Raw');
+  await extension.detail.assertTabDisabled('JSON');
+  await extension.detail.assertPayload('ping');
+
+  // JSON payload keeps Raw active initially and enables JSON
+  await extension.table.selectMessage({
+    type: 'message',
+    text: jsonPayload,
+    direction: 'incoming',
+  });
+  await extension.detail.assertActiveTab('Raw');
+  await extension.detail.assertTabEnabled('JSON');
+  await extension.detail.assertPayload(jsonPayload);
+
+  // Switching to JSON formats the payload and copies formatted text to composer
+  await extension.detail.selectTab('JSON');
+  await extension.detail.assertActiveTab('JSON');
+  await extension.detail.assertPayload(formattedJsonPayload);
+
+  await extension.detail.copyToComposer();
+  await extension.composer.assertDestination('Client');
+  await extension.composer.assertPayloadType('JSON');
+  await extension.composer.assertPayload(formattedJsonPayload);
+
+  // Switching back to a non-JSON message falls back to Raw, then resumes JSON on valid JSON
+  await extension.table.selectMessage({
+    type: 'message',
+    text: 'ping',
+    direction: 'outgoing',
+  });
+  await extension.detail.assertActiveTab('Raw');
+  await extension.detail.assertTabDisabled('JSON');
+  await extension.detail.assertPayload('ping');
+
+  await extension.table.selectMessage({
+    type: 'message',
+    text: jsonPayload,
+    direction: 'incoming',
+  });
+  await extension.detail.assertActiveTab('JSON');
+  await extension.detail.assertPayload(formattedJsonPayload);
+});
+
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({
   extension,
   harness,

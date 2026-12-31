@@ -43,8 +43,16 @@ export class MessageComposerModel {
   }
 
   public async assertPayload(expectedPayload: string) {
-    const viewLines = this.form.getByRole('code').nth(0).locator('.view-lines');
-    await expect(viewLines).toHaveText(expectedPayload);
+    const lines = this.form.getByRole('code').nth(0).locator('.view-line');
+    await expect
+      .poll(async () => {
+        const lineTexts = await lines.allTextContents();
+        if (lineTexts.length === 0) {
+          return null;
+        }
+        return lineTexts.map((line) => line.replaceAll('\u00a0', ' ')).join('\n');
+      })
+      .toBe(expectedPayload);
   }
 
   public async clearPayload() {

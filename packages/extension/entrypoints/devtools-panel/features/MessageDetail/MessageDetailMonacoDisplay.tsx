@@ -13,6 +13,7 @@ const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   readOnly: true,
   domReadOnly: true,
   lineNumbersMinChars: 3,
+  lineNumbers: 'off',
   minimap: { enabled: false },
   automaticLayout: true,
   fontSize: 12,

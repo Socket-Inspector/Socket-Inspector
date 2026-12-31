@@ -192,6 +192,7 @@ export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageC
           height="100%"
           width="100%"
           language={formValues.payloadType === 'json' ? 'json' : 'plaintext'}
+          loading={null}
           options={{
             ariaLabel: 'Payload Editor',
             minimap: { enabled: false },

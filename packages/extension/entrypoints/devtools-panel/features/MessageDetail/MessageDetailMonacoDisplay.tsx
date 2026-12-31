@@ -32,6 +32,7 @@ export function MessageDetailMonacoDisplay({ payload, theme }: MessageDetailMona
       height="100%"
       width="100%"
       language="plaintext"
+      loading={null}
       options={EDITOR_OPTIONS}
       onMount={(editor) => {
         editorRef.current = editor;

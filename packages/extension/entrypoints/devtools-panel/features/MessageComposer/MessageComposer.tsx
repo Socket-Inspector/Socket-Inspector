@@ -202,7 +202,6 @@ export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageC
             wrappingIndent: 'same',
             ariaRequired: true,
             overviewRulerLanes: 0,
-            lineNumbersMinChars: 3,
             lineNumbers: 'off',
           }}
           onMount={(editor, monaco) => {

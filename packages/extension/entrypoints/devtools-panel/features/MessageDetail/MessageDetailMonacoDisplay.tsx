@@ -16,7 +16,6 @@ const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   wordWrap: 'on',
   wrappingIndent: 'same',
   overviewRulerLanes: 0,
-  lineNumbersMinChars: 3,
   lineNumbers: 'off',
   readOnly: true,
   domReadOnly: true,

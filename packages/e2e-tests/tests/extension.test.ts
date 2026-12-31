@@ -47,7 +47,9 @@ test('selecting a message in the table populates the message detail panel', asyn
   const hostPage = await harness.openHostPage();
   const connection = hostPage.connection;
 
+  const jsonPayload = JSON.stringify({ greeting: 'hello' });
   await connection.client.send('ping');
+  await connection.server.send(jsonPayload);
 
   await extension.focus();
   await extension.sidebar.selectSocket({ url: connection.url, status: 'Connected' });
@@ -60,6 +62,18 @@ test('selecting a message in the table populates the message detail panel', asyn
   });
   await expect(extension.detail.selectMessageText).not.toBeVisible();
   await extension.detail.assertPayload('ping');
+
+  // Message detail editor is read-only
+  await extension.detail.tryTypeInPayload('edited');
+  await extension.detail.assertPayload('ping');
+
+  // Selecting another message updates the read-only editor
+  await extension.table.selectMessage({
+    type: 'message',
+    text: jsonPayload,
+    direction: 'incoming',
+  });
+  await extension.detail.assertPayload(jsonPayload);
 });
 
 test('if the host page sends multiple messages to the server, then the table shows all of them', async ({

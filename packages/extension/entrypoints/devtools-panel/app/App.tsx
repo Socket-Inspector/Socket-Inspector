@@ -174,6 +174,7 @@ export function App({ serviceWorkerConnector }: AppProps) {
             </TopPane>
             <MiddlePane>
               <MessageDetail
+                theme={theme}
                 isSocketClosed={selectedSocketDetails.status === 'CLOSED'}
                 socketHasMessages={selectedSocketMessages.length > 0}
                 selectedMessage={selectedMessage}

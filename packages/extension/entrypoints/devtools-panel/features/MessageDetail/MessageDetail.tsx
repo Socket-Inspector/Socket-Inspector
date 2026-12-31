@@ -1,11 +1,11 @@
 import type { SocketMessage } from '@/domain/socket';
 import { MessageDetailEmptyView } from './MessageDetailEmptyView';
-import { ScrollArea } from '@socket-inspector/shadcn/ScrollArea';
 import { MessageDetailActions } from './MessageDetailActions';
-import { MessageDetailRawDisplay } from './MessageDetailRawDisplay';
+import { MessageDetailMonacoDisplay } from './MessageDetailMonacoDisplay';
 import { copyToClipboard } from '@/utils/helpers';
 
 export type MessageDetailProps = {
+  theme: 'light' | 'dark';
   isSocketClosed: boolean;
   socketHasMessages: boolean;
   selectedMessage?: SocketMessage;
@@ -24,6 +24,7 @@ export function MessageDetail(props: MessageDetailProps) {
 }
 
 function MessageDetailContent({
+  theme,
   isSocketClosed,
   socketHasMessages,
   selectedMessage,
@@ -51,20 +52,23 @@ function MessageDetailContent({
   }
 
   return (
-    <div className="h-full w-full">
-      <ScrollArea className="h-full w-full">
-        <div className="flex items-center justify-end px-2">
-          <MessageDetailActions
-            onCopyToClipboardClicked={() => {
-              void copyToClipboard(selectedMessage.payload);
-            }}
-            onCopyToComposerClicked={() => {
-              onCopyToComposer(selectedMessage);
-            }}
-          ></MessageDetailActions>
-        </div>
-        <MessageDetailRawDisplay rawText={selectedMessage.payload}></MessageDetailRawDisplay>
-      </ScrollArea>
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <div className="flex shrink-0 items-center justify-end px-2">
+        <MessageDetailActions
+          onCopyToClipboardClicked={() => {
+            void copyToClipboard(selectedMessage.payload);
+          }}
+          onCopyToComposerClicked={() => {
+            onCopyToComposer(selectedMessage);
+          }}
+        ></MessageDetailActions>
+      </div>
+      <div className="min-h-0 w-full min-w-0 flex-1">
+        <MessageDetailMonacoDisplay
+          payload={selectedMessage.payload}
+          theme={theme}
+        ></MessageDetailMonacoDisplay>
+      </div>
     </div>
   );
 }

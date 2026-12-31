@@ -23,7 +23,14 @@ export class MessageDetailModel {
   }
 
   public async assertPayload(expectedPayload: string) {
-    await expect(this.panel.locator('pre')).toHaveText(expectedPayload);
+    const viewLines = this.panel.getByRole('code').nth(0).locator('.view-lines');
+    await expect(viewLines).toHaveText(expectedPayload);
+  }
+
+  public async tryTypeInPayload(text: string) {
+    const editor = this.panel.getByRole('code').nth(0);
+    await editor.click();
+    await editor.page().keyboard.type(text);
   }
 
   public async copyToComposer() {

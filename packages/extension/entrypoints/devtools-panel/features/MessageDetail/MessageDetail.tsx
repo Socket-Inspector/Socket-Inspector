@@ -78,13 +78,13 @@ function MessageDetailContent({
     >
       <div className="flex shrink-0 items-center justify-between border-b px-2 py-1">
         <TabsList aria-label="Payload format" className="h-6 rounded-md p-0.5">
-          <TabsTrigger value="raw" className="h-full rounded-sm px-2 py-0 text-xs">
+          <TabsTrigger className="h-full rounded-sm px-2 py-0 text-xs" value="raw">
             Raw
           </TabsTrigger>
           <TabsTrigger
+            className="h-full rounded-sm px-2 py-0 text-xs"
             value="json"
             disabled={!formatResult.success}
-            className="h-full rounded-sm px-2 py-0 text-xs"
           >
             JSON
           </TabsTrigger>

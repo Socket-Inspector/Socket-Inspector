@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@socket-inspector/shadcn/Tabs';
+import { useId, useState } from 'react';
+import { Tabs, TabsList, TabsTrigger } from '@socket-inspector/shadcn/Tabs';
 import type { SocketMessage } from '@/domain/socket';
 import { copyToClipboard } from '@/utils/helpers';
 import { MessageDetailActions } from './MessageDetailActions';
@@ -33,6 +33,7 @@ function MessageDetailContent({
   onCopyToComposer,
 }: MessageDetailProps) {
   const [preferredTab, setPreferredTab] = useState<'raw' | 'json'>('raw');
+  const baseId = useId();
 
   if (!socketHasMessages) {
     if (isSocketClosed) {
@@ -64,6 +65,10 @@ function MessageDetailContent({
       ? formatResult.formattedJson
       : selectedMessage.payload;
 
+  const rawTabId = `${baseId}-tab-raw`;
+  const jsonTabId = `${baseId}-tab-json`;
+  const tabPanelId = `${baseId}-tabpanel`;
+
   return (
     <Tabs
       className="flex h-full min-h-0 w-full flex-col gap-0"
@@ -78,11 +83,18 @@ function MessageDetailContent({
     >
       <div className="flex shrink-0 items-center justify-between border-b px-2 py-1">
         <TabsList aria-label="Payload format" className="h-6 rounded-md p-0.5">
-          <TabsTrigger className="h-full rounded-sm px-2 py-0 text-xs" value="raw">
+          <TabsTrigger
+            className="h-full rounded-sm px-2 py-0 text-xs"
+            id={rawTabId}
+            aria-controls={tabPanelId}
+            value="raw"
+          >
             Raw
           </TabsTrigger>
           <TabsTrigger
             className="h-full rounded-sm px-2 py-0 text-xs"
+            id={jsonTabId}
+            aria-controls={tabPanelId}
             value="json"
             disabled={!formatResult.success}
           >
@@ -101,28 +113,19 @@ function MessageDetailContent({
           }}
         ></MessageDetailActions>
       </div>
-      <TabsContent
-        className="focus-visible:ring-ring/50 min-h-0 w-full min-w-0 flex-1 focus-visible:ring-[3px] focus-visible:ring-inset"
-        value="raw"
+      <div
+        className="focus-visible:ring-ring/50 min-h-0 w-full min-w-0 flex-1 outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
+        id={tabPanelId}
+        role="tabpanel"
+        aria-labelledby={activeTab === 'json' ? jsonTabId : rawTabId}
+        tabIndex={0}
       >
         <MessageDetailMonacoDisplay
-          payload={selectedMessage.payload}
-          language="plaintext"
+          payload={displayedPayload}
+          language={activeTab === 'json' ? 'json' : 'plaintext'}
           theme={theme}
         ></MessageDetailMonacoDisplay>
-      </TabsContent>
-      <TabsContent
-        className="focus-visible:ring-ring/50 min-h-0 w-full min-w-0 flex-1 focus-visible:ring-[3px] focus-visible:ring-inset"
-        value="json"
-      >
-        {formatResult.success && (
-          <MessageDetailMonacoDisplay
-            payload={formatResult.formattedJson}
-            language="json"
-            theme={theme}
-          ></MessageDetailMonacoDisplay>
-        )}
-      </TabsContent>
+      </div>
     </Tabs>
   );
 }

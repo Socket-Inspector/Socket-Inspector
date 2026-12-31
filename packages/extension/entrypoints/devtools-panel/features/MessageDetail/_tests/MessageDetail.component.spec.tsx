@@ -68,7 +68,7 @@ describe('MessageDetail', () => {
     expect(getActiveEditorLanguage()).toBe('plaintext');
   });
 
-  it('toggles between Raw text and 2-space formatted JSON with valid ARIA tab semantics', async () => {
+  it('toggles between Raw text and 2-space formatted JSON without remounting the Monaco editor', async () => {
     const rawJson = JSON.stringify({ greeting: 'hello', items: [1, 2] });
     const formattedJson = JSON.stringify({ greeting: 'hello', items: [1, 2] }, null, 2);
 
@@ -79,30 +79,41 @@ describe('MessageDetail', () => {
     const rawTab = screen.getByRole('tab', { name: 'Raw' });
     const jsonTab = screen.getByRole('tab', { name: 'JSON' });
 
-    // Both aria-controls targets exist in the DOM even when one panel is inactive
-    assertValidTabPanelWiring(rawTab.element());
-    assertValidTabPanelWiring(jsonTab.element());
+    expect(screen.container.querySelectorAll('[role="tabpanel"]')).toHaveLength(1);
+    assertSharedTabPanelWiring({ activeTab: rawTab.element(), inactiveTab: jsonTab.element() });
 
     await expect.element(rawTab).toHaveAttribute('aria-selected', 'true');
     await expect.element(jsonTab).toBeEnabled();
+    await expect.element(screen.getByRole('tabpanel', { name: 'Raw' })).toBeVisible();
     await expectEditorPayload(screen.container, rawJson);
     expect(getActiveEditorLanguage()).toBe('plaintext');
+
+    const initialEditorElement = screen.container.querySelector('[role="code"]');
+    const initialModel = monaco.editor.getModels().at(-1);
+    expect(initialEditorElement).not.toBeNull();
+    expect(initialModel).toBeDefined();
 
     await jsonTab.click();
 
     await expect.element(jsonTab).toHaveAttribute('aria-selected', 'true');
     await expect.element(rawTab).toHaveAttribute('aria-selected', 'false');
     await expect.element(screen.getByRole('tabpanel', { name: 'JSON' })).toBeVisible();
+    assertSharedTabPanelWiring({ activeTab: jsonTab.element(), inactiveTab: rawTab.element() });
     await expectEditorPayload(screen.container, formattedJson);
     expect(getActiveEditorLanguage()).toBe('json');
+    expect(screen.container.querySelector('[role="code"]')).toBe(initialEditorElement);
+    expect(monaco.editor.getModels().at(-1)).toBe(initialModel);
 
     await rawTab.click();
 
     await expect.element(rawTab).toHaveAttribute('aria-selected', 'true');
     await expect.element(jsonTab).toHaveAttribute('aria-selected', 'false');
     await expect.element(screen.getByRole('tabpanel', { name: 'Raw' })).toBeVisible();
+    assertSharedTabPanelWiring({ activeTab: rawTab.element(), inactiveTab: jsonTab.element() });
     await expectEditorPayload(screen.container, rawJson);
     expect(getActiveEditorLanguage()).toBe('plaintext');
+    expect(screen.container.querySelector('[role="code"]')).toBe(initialEditorElement);
+    expect(monaco.editor.getModels().at(-1)).toBe(initialModel);
   });
 
   it.each([
@@ -310,11 +321,20 @@ function getActiveEditorLanguage(): string | undefined {
   return models.at(-1)?.getLanguageId();
 }
 
-function assertValidTabPanelWiring(tabElement: Element) {
-  const controlsId = tabElement.getAttribute('aria-controls');
-  expect(controlsId).toBeTruthy();
-  const panel = controlsId ? document.getElementById(controlsId) : null;
+function assertSharedTabPanelWiring({
+  activeTab,
+  inactiveTab,
+}: {
+  activeTab: Element;
+  inactiveTab: Element;
+}) {
+  const activeControlsId = activeTab.getAttribute('aria-controls');
+  const inactiveControlsId = inactiveTab.getAttribute('aria-controls');
+  expect(activeControlsId).toBeTruthy();
+  expect(inactiveControlsId).toBe(activeControlsId);
+
+  const panel = activeControlsId ? document.getElementById(activeControlsId) : null;
   expect(panel).not.toBeNull();
   expect(panel?.getAttribute('role')).toBe('tabpanel');
-  expect(panel?.getAttribute('aria-labelledby')).toBe(tabElement.id);
+  expect(panel?.getAttribute('aria-labelledby')).toBe(activeTab.id);
 }

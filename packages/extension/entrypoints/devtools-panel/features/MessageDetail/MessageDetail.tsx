@@ -25,8 +25,6 @@ export function MessageDetail(props: MessageDetailProps) {
   );
 }
 
-type PayloadTab = 'raw' | 'json';
-
 function MessageDetailContent({
   theme,
   isSocketClosed,
@@ -34,7 +32,7 @@ function MessageDetailContent({
   selectedMessage,
   onCopyToComposer,
 }: MessageDetailProps) {
-  const [preferredTab, setPreferredTab] = useState<PayloadTab>('raw');
+  const [preferredTab, setPreferredTab] = useState<'raw' | 'json'>('raw');
 
   if (!socketHasMessages) {
     if (isSocketClosed) {
@@ -58,7 +56,9 @@ function MessageDetailContent({
   }
 
   const formatResult = tryFormatJsonPayload(selectedMessage.payload);
-  const activeTab: PayloadTab = preferredTab === 'json' && formatResult.success ? 'json' : 'raw';
+
+  const activeTab = preferredTab === 'json' && formatResult.success ? 'json' : 'raw';
+
   const displayedPayload =
     activeTab === 'json' && formatResult.success
       ? formatResult.formattedJson

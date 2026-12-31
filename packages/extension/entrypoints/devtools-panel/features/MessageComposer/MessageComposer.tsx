@@ -201,6 +201,7 @@ export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageC
             wordWrap: 'on',
             wrappingIndent: 'same',
             ariaRequired: true,
+            overviewRulerLanes: 0,
           }}
           onMount={(editor, monaco) => {
             editorRef.current = editor;

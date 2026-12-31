@@ -17,6 +17,7 @@ const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   wordWrap: 'on',
   wrappingIndent: 'same',
   scrollBeyondLastLine: false,
+  overviewRulerLanes: 0,
 };
 
 export function MessageDetailMonacoDisplay({ payload, theme }: MessageDetailMonacoDisplayProps) {

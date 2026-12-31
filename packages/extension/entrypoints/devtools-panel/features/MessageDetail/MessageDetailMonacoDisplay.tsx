@@ -10,20 +10,20 @@ export type MessageDetailMonacoDisplayProps = {
 
 const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   ariaLabel: 'Message Payload',
+  minimap: { enabled: false },
+  automaticLayout: true,
+  fontSize: 12,
+  wordWrap: 'on',
+  wrappingIndent: 'same',
+  overviewRulerLanes: 0,
   readOnly: true,
   domReadOnly: true,
   lineNumbersMinChars: 3,
   lineNumbers: 'off',
-  minimap: { enabled: false },
-  automaticLayout: true,
-  fontSize: 12,
   padding: { top: 6, bottom: 6 },
   renderLineHighlight: 'none',
   occurrencesHighlight: 'off',
-  wordWrap: 'on',
-  wrappingIndent: 'same',
   scrollBeyondLastLine: false,
-  overviewRulerLanes: 0,
 };
 
 export function MessageDetailMonacoDisplay({

@@ -66,6 +66,7 @@ function MessageDetailContent({
 
   return (
     <Tabs
+      className="flex h-full min-h-0 w-full flex-col gap-0"
       value={activeTab}
       onValueChange={(value) => {
         if (value === 'json') {
@@ -74,7 +75,6 @@ function MessageDetailContent({
           setPreferredTab('raw');
         }
       }}
-      className="flex h-full min-h-0 w-full flex-col gap-0"
     >
       <div className="flex shrink-0 items-center justify-between border-b px-2 py-1">
         <TabsList aria-label="Payload format" className="h-6 rounded-md p-0.5">
@@ -102,8 +102,8 @@ function MessageDetailContent({
         ></MessageDetailActions>
       </div>
       <TabsContent
-        value="raw"
         className="focus-visible:ring-ring/50 min-h-0 w-full min-w-0 flex-1 focus-visible:ring-[3px] focus-visible:ring-inset"
+        value="raw"
       >
         <MessageDetailMonacoDisplay
           payload={selectedMessage.payload}
@@ -112,8 +112,8 @@ function MessageDetailContent({
         ></MessageDetailMonacoDisplay>
       </TabsContent>
       <TabsContent
-        value="json"
         className="focus-visible:ring-ring/50 min-h-0 w-full min-w-0 flex-1 focus-visible:ring-[3px] focus-visible:ring-inset"
+        value="json"
       >
         {formatResult.success && (
           <MessageDetailMonacoDisplay

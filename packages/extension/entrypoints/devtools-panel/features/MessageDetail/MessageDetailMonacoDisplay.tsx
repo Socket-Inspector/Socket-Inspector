@@ -12,6 +12,7 @@ const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   ariaLabel: 'Message Payload',
   readOnly: true,
   domReadOnly: true,
+  lineNumbersMinChars: 3,
   minimap: { enabled: false },
   automaticLayout: true,
   fontSize: 12,

@@ -79,11 +79,15 @@ function MessageDetailContent({
       className="flex h-full min-h-0 w-full flex-col gap-0"
     >
       <div className="flex shrink-0 items-center justify-between border-b px-2 py-1">
-        <TabsList aria-label="Payload format" className="h-7">
-          <TabsTrigger value="raw" className="px-2.5 text-xs">
+        <TabsList aria-label="Payload format" className="h-6 rounded-md p-0.5">
+          <TabsTrigger value="raw" className="h-full rounded-sm px-2 py-0 text-xs">
             Raw
           </TabsTrigger>
-          <TabsTrigger value="json" disabled={!formatResult.success} className="px-2.5 text-xs">
+          <TabsTrigger
+            value="json"
+            disabled={!formatResult.success}
+            className="h-full rounded-sm px-2 py-0 text-xs"
+          >
             JSON
           </TabsTrigger>
         </TabsList>

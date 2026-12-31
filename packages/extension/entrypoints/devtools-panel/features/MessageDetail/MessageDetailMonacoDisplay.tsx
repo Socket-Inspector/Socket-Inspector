@@ -15,6 +15,7 @@ const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   minimap: { enabled: false },
   automaticLayout: true,
   fontSize: 12,
+  padding: { top: 6, bottom: 6 },
   wordWrap: 'on',
   wrappingIndent: 'same',
   scrollBeyondLastLine: false,

@@ -12,29 +12,31 @@ export function MessageDetailActions({
   onCopyToComposerClicked,
 }: MessageDetailActionsProps) {
   return (
-    <div>
+    <div className="flex items-center gap-1">
       <SimpleTooltip content="Copy to Clipboard">
         <Button
           variant="ghost"
           size="icon"
+          className="text-muted-foreground h-6 w-6"
           aria-label="Copy to Clipboard"
           onClick={() => {
             onCopyToClipboardClicked();
           }}
         >
-          <Copy className="size-5" />
+          <Copy className="h-4 w-4" />
         </Button>
       </SimpleTooltip>
       <SimpleTooltip content="Copy to Message Composer">
         <Button
           variant="ghost"
           size="icon"
+          className="text-muted-foreground h-6 w-6"
           aria-label="Copy to Message Composer"
           onClick={() => {
             onCopyToComposerClicked();
           }}
         >
-          <ClipboardPaste className="size-5" />
+          <ClipboardPaste className="h-4 w-4" />
         </Button>
       </SimpleTooltip>
     </div>

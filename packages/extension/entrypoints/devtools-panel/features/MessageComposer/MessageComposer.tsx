@@ -36,6 +36,22 @@ type MessageComposerFormData = {
   payload: string;
 };
 
+const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
+  ariaLabel: 'Payload Editor',
+  minimap: { enabled: false },
+  automaticLayout: true,
+  fontSize: 12,
+  wordWrap: 'on',
+  wrappingIndent: 'same',
+  overviewRulerLanes: 0,
+  lineNumbers: 'off',
+  occurrencesHighlight: 'off',
+  scrollBeyondLastLine: false,
+  ariaRequired: true,
+  tabSize: 2,
+  renderLineHighlightOnlyWhenFocus: true,
+};
+
 export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageComposerProps) {
   const [formValues, setFormValues] = useState<MessageComposerFormData>({
     destination: 'client',
@@ -193,17 +209,7 @@ export function MessageComposer({ ref, theme, socketStatus, onSubmit }: MessageC
           width="100%"
           language={formValues.payloadType === 'json' ? 'json' : 'plaintext'}
           loading={null}
-          options={{
-            ariaLabel: 'Payload Editor',
-            minimap: { enabled: false },
-            automaticLayout: true,
-            fontSize: 12,
-            wordWrap: 'on',
-            wrappingIndent: 'same',
-            ariaRequired: true,
-            overviewRulerLanes: 0,
-            lineNumbers: 'off',
-          }}
+          options={EDITOR_OPTIONS}
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             const focusNextAction = editor.addAction({
